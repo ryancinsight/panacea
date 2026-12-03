@@ -5,3 +5,8 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "Evidence contracts for computational pharmacology"
+
+rust-version.workspace = true
+
+[dependencies]
+aequitas.workspace = true

@@ -2,9 +2,9 @@
 - [x] Asclepius boundary reviewed; Panacea selected
 - [x] Remote repository available
 - [x] Initial evidence contract drafted
-- [ ] Verify Rust compilation and formatting
-- [ ] Verify Atlas provider APIs and pin dependencies
-- [ ] Replace provisional scalar concentrations with Aequitas types
+- [x] Verify Rust compilation and formatting (v0.1.0 hosted CI)
+- [x] Verify and pin Aequitas concentration provider (other providers pending)
+- [x] Replace provisional scalar concentrations with Aequitas types (v0.1.1 candidate; CI pending)
 - [ ] Acquire independently verified PK and assay-specific affinity data
 - [ ] Import and qualify original exploratory Python model; correct and validate mass balance and injury assumptions before calibration
 - [ ] Register reviewed gitlink and provider metadata in Atlas
