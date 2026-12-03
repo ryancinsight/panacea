@@ -45,18 +45,14 @@ impl<'a> InchiKey<'a> {
     /// Validate the 14-10-1 uppercase ASCII block layout.
     #[must_use]
     pub fn new(value: &'a str) -> Option<Self> {
-        let bytes = value.as_bytes();
-        if bytes.len() != 27 {
+        let bytes = value.as_bytes().as_array::<27>()?;
+        if bytes[14] != b'-' || bytes[25] != b'-' || !bytes[26].is_ascii_uppercase() {
             return None;
         }
-        for (index, byte) in bytes.iter().copied().enumerate() {
-            if index == 14 || index == 25 {
-                if byte != b'-' {
-                    return None;
-                }
-            } else if !byte.is_ascii_uppercase() {
-                return None;
-            }
+        if !bytes[..14].iter().all(u8::is_ascii_uppercase)
+            || !bytes[15..25].iter().all(u8::is_ascii_uppercase)
+        {
+            return None;
         }
         Some(Self(value))
     }

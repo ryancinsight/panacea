@@ -1,7 +1,7 @@
 # Incremental roadmap
 
-The active sequence is **0.3.1, then 0.3.2, then the 0.4.0 evidence-ingestion
-milestone**. The active [checklist](../CHECKLIST.md) tracks the first patch.
+The next development sequence is **0.3.2, then the 0.4.0 evidence-ingestion
+milestone**. The [checklist](../CHECKLIST.md) records the 0.3.1 qualification.
 The [gap audit](../gap_audit.md) records the baseline findings.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
@@ -30,11 +30,11 @@ The [changelog](../CHANGELOG.md) records completed code changes.
 | --- | --- | --- |
 | 0.1.0–0.1.4 | Initial evidence contract, Aequitas, Eunomia, compound identity, and molecular target identity | Historical baseline. Open a compatible maintenance patch only for a confirmed consumer regression in this line. Verify the consumer against the exact historical dependency graph. |
 | [0.2.0](adr/0005-structured-assay-context.md) | Structured assay conditions and the analytical one-compartment PK reference | **0.2.1, conditional:** backport a parser or evidence-validation correction needed by a 0.2 consumer. Reproduce the defect on 0.2.0, then verify the fix with the existing assay and provider types and the affected consumer. |
-| [0.3.0](adr/0006-qualified-affinity-evidence.md) | Qualified affinity concentrations, shared assay storage, and registry-compatible packaging | **0.3.1, next:** qualify parser and assay-validation throughput and shared-assay memory. **0.3.2:** qualify the existing analytical PK model at numerical boundaries. **0.3.3, conditional:** correct a real compatibility or packaging regression found by downstream qualification. |
+| [0.3.0](adr/0006-qualified-affinity-evidence.md) | Qualified affinity concentrations, shared assay storage, and registry-compatible packaging | **0.3.1:** qualified validation throughput and shared-assay memory. **0.3.2, next:** qualify the existing analytical PK model at numerical boundaries. **0.3.3, conditional:** correct a real compatibility or packaging regression found by downstream qualification. |
 
-### Active 0.3.x patch gates
+### 0.3.x patch gates
 
-- **0.3.1 [patch]** Preserve identifier acceptance, validation results, and
+- **0.3.1 [patch]** The [gap audit](../gap_audit.md#031-validation-qualification) records the measurements. Preserve identifier acceptance, validation results, and
   first-error ordering across representative and adverse inputs. Reproduce
   throughput using the same workloads and build settings on the baseline and
   candidate. Record the hardware, toolchain, timings and sample spread.

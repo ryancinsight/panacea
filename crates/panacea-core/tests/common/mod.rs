@@ -6,15 +6,9 @@ use panacea_core::{
     Affinity, AssayContext, CompoundId, ConcentrationEstimate, EvidenceKind, Measure, ProteinId,
     ProteinTarget, TargetId, TaxonId,
 };
-use tracing_subscriber::fmt::format::FmtSpan;
+mod trace;
 
-pub fn traced(test: impl FnOnce()) {
-    let subscriber = tracing_subscriber::fmt()
-        .with_test_writer()
-        .with_span_events(FmtSpan::FULL)
-        .finish();
-    tracing::subscriber::with_default(subscriber, test);
-}
+pub use trace::traced;
 
 pub fn affinity_fixture<T: RealField>(assay: AssayContext<'_, T>) -> Affinity<'_, T> {
     Affinity {
