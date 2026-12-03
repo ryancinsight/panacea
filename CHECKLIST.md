@@ -1,17 +1,15 @@
-# Checklist
-- [x] Asclepius boundary reviewed; Panacea selected
-- [x] Remote repository available
-- [x] Initial evidence contract drafted
-- [x] Verify Rust compilation and formatting (v0.1.0 hosted CI)
-- [x] Verify and pin Aequitas concentration provider (other providers pending)
-- [x] Replace provisional scalar concentrations with Aequitas types (v0.1.1 merged; hosted CI passed)
-- [x] Qualify direct Eunomia generic scalar contract (v0.1.2 merged; hosted CI passed)
-- [x] Qualify chemical identity contract (v0.1.3 merged; hosted CI passed)
-- [ ] Qualify molecular target identity (v0.1.4 candidate; CI pending)
-- [ ] Verify protein accession, isoform, taxonomy and complex membership against source registries
-- [ ] Add sequence-versioned variants, binding sites and transporter conformations in subsequent patches
-- [ ] Verify registry identity and crosswalks against source records; preserve salt, stereo and protonation distinctions
-- [ ] Acquire independently verified PK and assay-specific affinity data
-- [ ] Import and qualify original exploratory Python model; correct and validate mass balance and injury assumptions before calibration
-- [ ] Register reviewed gitlink and provider metadata in Atlas
-- [ ] Establish CI and independent validation gates before release
+# Checklist · 0.2.0
+
+- [x] [patch] Qualify the bootstrap, Aequitas, Eunomia and chemical identity contracts through v0.1.3.
+- [x] [patch] Qualify v0.1.4 target identity syntax and taxonomy separation through hosted CI.
+- [x] [minor] Implement structured assay evidence and document the pre-1.0 migration in ADR 0005 and the changelog.
+- [x] [minor] Verify assay value domains, two native precisions, and the public affinity entry point.
+- [x] [minor] Integrate the analytical PK reference and verify its 14-test workspace and runnable example.
+- [ ] [minor] Add parameter uncertainty and measurement qualifiers from source evidence.
+- [ ] [minor] Verify identities and crosswalks against registries, including variants, binding sites, and complex stoichiometry.
+- [ ] [minor] Acquire independently verified PK and assay-specific affinity data.
+- [ ] [minor] Qualify the exploratory model against mass-balance and independent evidence criteria before calibration.
+- [ ] [arch] Qualify Atlas registration under ADR 0056, including an agreed first consumer and reviewed ownership boundary.
+- [ ] [minor] Resolve the crates.io packaging route for the pinned Aequitas source and verify fresh registry consumer resolution.
+
+Hosted CI must pass on the exact revision integrated for 0.2.0.

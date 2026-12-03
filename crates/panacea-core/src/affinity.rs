@@ -1,7 +1,7 @@
 use aequitas::systems::si::quantities::MolarConcentration;
 use eunomia::RealField;
 
-use crate::{CompoundId, TargetId};
+use crate::{AssayContext, CompoundId, TargetId};
 
 /// Distinct assay quantities; conversion requires an explicit scientific model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,27 +29,27 @@ pub struct Affinity<'a, T: RealField = f64> {
     pub concentration: MolarConcentration<T>,
     pub compound: CompoundId<'a>,
     pub target: TargetId<'a>,
-    pub assay: &'a str,
+    pub assay: AssayContext<'a, T>,
     pub source: &'a str,
     pub evidence: EvidenceKind,
 }
 
 impl<T: RealField> Affinity<'_, T> {
-    /// Reject missing provenance and nonphysical concentrations.
+    /// Validate the assay, source provenance and positive finite endpoint concentration.
     #[must_use]
     pub fn is_valid(&self) -> bool {
-        self.concentration.into_base().is_finite()
-            && self.concentration.into_base() > T::ZERO
-            && [self.assay, self.source]
-                .iter()
-                .all(|s| !s.trim().is_empty())
+        let concentration = self.concentration.into_base();
+        concentration.is_finite()
+            && concentration > T::ZERO
+            && !self.source.trim().is_empty()
+            && self.assay.validate().is_ok()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{ProteinId, ProteinTarget, TaxonId};
+    use crate::{AssayConditions, AssayMethod, ProteinId, ProteinTarget, TaxonId};
     use aequitas::systems::si::units::MicromolePerLiter;
     use core::num::NonZeroU32;
 
@@ -66,7 +66,11 @@ mod tests {
             concentration: MolarConcentration::from_base(T::ONE),
             compound: CompoundId::PubChem(core::num::NonZeroU64::MIN),
             target: fixture_target(),
-            assay: "synthetic test",
+            assay: AssayContext {
+                method: Some(AssayMethod::RadioligandBinding),
+                protocol: None,
+                conditions: AssayConditions::default(),
+            },
             source: "test",
             evidence: EvidenceKind::Assumed,
         };
@@ -101,7 +105,11 @@ mod tests {
             concentration: MolarConcentration::from_unit::<MicromolePerLiter>(1.0),
             compound: CompoundId::PubChem(core::num::NonZeroU64::MIN),
             target: fixture_target(),
-            assay: "synthetic test",
+            assay: AssayContext {
+                method: Some(AssayMethod::RadioligandBinding),
+                protocol: None,
+                conditions: AssayConditions::default(),
+            },
             source: "test",
             evidence: EvidenceKind::Assumed,
         };
