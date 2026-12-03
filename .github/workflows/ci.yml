@@ -12,4 +12,6 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --locked --workspace --all-features
+      - run: cargo build --locked -p panacea-core --features chembl --example chembl_snapshot
+      - run: python3 crates/panacea-core/tests/chembl_replay.py target/debug/examples/chembl_snapshot
       - run: cargo package --locked -p panacea-core --all-features
