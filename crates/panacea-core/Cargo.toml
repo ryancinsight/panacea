@@ -10,3 +10,4 @@ rust-version.workspace = true
 
 [dependencies]
 aequitas.workspace = true
+eunomia.workspace = true

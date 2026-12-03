@@ -1,6 +1,6 @@
 # Incremental roadmap
 Patch series expand as needed, never capped at nine. Each patch needs a scoped capability and evidence gate.
-- 0.1.x: 0.1.0 evidence contract; .1 units/provider audit; .2 stable compound identifiers; .3 target identities; .4 assay context; .5 uncertainty; .6 source ingestion; .7 provenance validation; .8 serialization; .9 reproducible evidence fixtures; further patches as required.
+- 0.1.x: 0.1.0 evidence contract; .1 units/provider audit; .2 Eunomia generic scalar contract; .3 stable compound identifiers; .4 target identities; .5 assay context; .6 uncertainty; .7 source ingestion; .8 provenance validation; .9 serialization; .10 reproducible evidence fixtures; further patches as required.
 - 0.2.x: binding, competitive inhibition, transport, enzyme kinetics; benchmark measured versus predicted affinities.
 - 0.3.x: compartment mass balance, stoichiometry, conservation and stiff integration using verified Atlas providers.
 - 0.4.x: PBPK, absorption, elimination, unbound plasma and brain exposure, BBB competition, metabolites; reference comparisons with PK-Sim/MoBi.

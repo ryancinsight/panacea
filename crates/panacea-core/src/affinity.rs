@@ -1,4 +1,5 @@
 use aequitas::systems::si::quantities::MolarConcentration;
+use eunomia::RealField;
 
 /// Distinct assay quantities; conversion requires an explicit scientific model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -21,9 +22,9 @@ pub enum EvidenceKind {
 
 /// Borrowed source and assay context with a typed molar concentration.
 #[derive(Clone, Copy, Debug)]
-pub struct Affinity<'a> {
+pub struct Affinity<'a, T: RealField = f64> {
     pub measure: Measure,
-    pub concentration: MolarConcentration,
+    pub concentration: MolarConcentration<T>,
     pub compound: &'a str,
     pub target: &'a str,
     pub species: &'a str,
@@ -32,12 +33,12 @@ pub struct Affinity<'a> {
     pub evidence: EvidenceKind,
 }
 
-impl Affinity<'_> {
+impl<T: RealField> Affinity<'_, T> {
     /// Reject missing provenance and nonphysical concentrations.
     #[must_use]
     pub fn is_valid(&self) -> bool {
         self.concentration.into_base().is_finite()
-            && self.concentration.into_base() > 0.0
+            && self.concentration.into_base() > T::ZERO
             && [
                 self.compound,
                 self.target,
@@ -55,9 +56,44 @@ mod tests {
     use super::*;
     use aequitas::systems::si::units::MicromolePerLiter;
 
+    fn validate_native<T: RealField>() {
+        let mut a = Affinity {
+            measure: Measure::Ki,
+            concentration: MolarConcentration::from_base(T::ONE),
+            compound: "fixture",
+            target: "fixture",
+            species: "human",
+            assay: "synthetic test",
+            source: "test",
+            evidence: EvidenceKind::Assumed,
+        };
+        assert!(a.is_valid());
+        for value in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
+            a.concentration = MolarConcentration::from_base(value);
+            assert!(!a.is_valid());
+        }
+        a.concentration = MolarConcentration::from_base(T::ONE);
+        a.source = " ";
+        assert!(!a.is_valid());
+    }
+
+    #[test]
+    fn native_precisions() {
+        validate_native::<f32>();
+        validate_native::<f64>();
+        assert_eq!(
+            core::mem::size_of::<MolarConcentration<f32>>(),
+            core::mem::size_of::<f32>()
+        );
+        assert_eq!(
+            core::mem::size_of::<MolarConcentration<f64>>(),
+            core::mem::size_of::<f64>()
+        );
+    }
+
     #[test]
     fn invalid_concentration_and_missing_source() {
-        let mut a = Affinity {
+        let mut a: Affinity<'_, f64> = Affinity {
             measure: Measure::Ki,
             concentration: MolarConcentration::from_unit::<MicromolePerLiter>(1.0),
             compound: "fixture",

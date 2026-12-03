@@ -3,7 +3,7 @@ members = ["crates/panacea-core"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 rust-version = "1.95"
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -11,3 +11,4 @@ repository = "https://github.com/ryancinsight/panacea"
 
 [workspace.dependencies]
 aequitas = { git = "https://github.com/ryancinsight/aequitas", rev = "4a3dd1d4cf79771c9d8af6c3540d80e47d3ba3b3", default-features = false }
+eunomia = { version = "=0.12.1", default-features = false }
