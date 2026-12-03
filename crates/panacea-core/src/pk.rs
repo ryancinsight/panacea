@@ -4,6 +4,8 @@ use aequitas::systems::si::quantities::{
 };
 use eunomia::RealField;
 
+mod underflow;
+
 use crate::validation::{finite_nonnegative, finite_positive};
 
 /// An invalid model input or an unrepresentable result.
@@ -74,6 +76,7 @@ impl<T: RealField> OneCompartment<T> {
     ///
     /// # Errors
     /// Returns an error for invalid time or unrepresentable concentration.
+    #[inline]
     pub fn at(&self, elapsed: Time<T>) -> Result<CompartmentState<T>, PkError> {
         let t = elapsed.into_base();
         if !finite_nonnegative(t) {
@@ -83,50 +86,18 @@ impl<T: RealField> OneCompartment<T> {
         let k = self.rate.into_base();
         let v = self.volume.into_base();
         let x = k * t;
-        let decay = (-x).exp();
-        // Eunomia's RealField implementations use binary32 or binary64. For
-        // these IEEE formats 4 / MAX is a conservative normal-value floor.
-        let normal_floor = T::from_f64(4.0) / T::max_value();
-        let remaining = if a > T::ZERO && decay < normal_floor {
-            (a.ln() - x).exp()
-        } else {
-            a * decay
-        };
-        // Avoid cancellation in 1 - exp(-x). Below the normal floor
-        // its first-order term is sufficient, but multiplying by the
-        // rounded k*t could magnify its lost bits into a normal result.
-        let eliminated = if a > T::ZERO && k > T::ZERO && t > T::ZERO && x < normal_floor {
-            let (small, large) = if k < t { (k, t) } else { (t, k) };
-            let scaled = a * small;
-            if scaled.is_finite() && scaled >= normal_floor {
-                scaled * large
+        // For the supported IEEE formats, 4 / MAX lies in the first normal
+        // binade. Use its exponent to recover the exact subnormal lattice.
+        let two = T::ONE + T::ONE;
+        let normal_floor = (two * two) / T::max_value();
+        let (remaining, eliminated, concentration) =
+            if x < normal_floor && a > T::ZERO && k > T::ZERO && t > T::ZERO {
+                underflow::amounts(a, k, t, v, normal_floor)
+            } else if x == T::ZERO {
+                // Multiplication retains the existing signed-zero result.
+                (a, a * x, a / v)
             } else {
-                let scaled = a * large;
-                if scaled.is_finite() && scaled >= normal_floor {
-                    scaled * small
-                } else {
-                    (a.ln() + k.ln() + t.ln()).exp()
-                }
-            }
-        } else {
-            a * -(-x).exp_m1()
-        };
-        // A rounded subnormal remaining amount can lose most of its
-        // significant bits even when concentration is well scaled.
-        let concentration =
-            if a == T::ZERO || x == T::ZERO || remaining >= normal_floor && decay >= normal_floor {
-                remaining / v
-            } else {
-                let initial_concentration = a / v;
-                if initial_concentration.is_finite() && initial_concentration >= normal_floor {
-                    if decay >= normal_floor {
-                        initial_concentration * decay
-                    } else {
-                        (initial_concentration.ln() - x).exp()
-                    }
-                } else {
-                    (a.ln() - v.ln() - x).exp()
-                }
+                regular_amounts(a, v, x, normal_floor)
             };
         if !concentration.is_finite() {
             return Err(PkError::ConcentrationOutOfRange);
@@ -137,6 +108,35 @@ impl<T: RealField> OneCompartment<T> {
             concentration: MolarConcentration::from_base(concentration),
         })
     }
+}
+
+#[inline]
+fn regular_amounts<T: RealField>(a: T, v: T, x: T, normal_floor: T) -> (T, T, T) {
+    let decay = (-x).exp();
+    let remaining = if a > T::ZERO && decay < normal_floor {
+        (a.ln() - x).exp()
+    } else {
+        a * decay
+    };
+    // exp_m1 avoids cancellation near zero.
+    let eliminated = a * -(-x).exp_m1();
+    // A rounded subnormal remaining amount can lose most of its
+    // significant bits even when concentration is well scaled.
+    let concentration = if a == T::ZERO || remaining >= normal_floor && decay >= normal_floor {
+        remaining / v
+    } else {
+        let initial_concentration = a / v;
+        if initial_concentration.is_finite() && initial_concentration >= normal_floor {
+            if decay >= normal_floor {
+                initial_concentration * decay
+            } else {
+                (initial_concentration.ln() - x).exp()
+            }
+        } else {
+            (a.ln() - v.ln() - x).exp()
+        }
+    };
+    (remaining, eliminated, concentration)
 }
 
 #[cfg(test)]

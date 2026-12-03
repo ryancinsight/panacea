@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.2
+
+### Fixed
+
+- Preserve elimination across subnormal rate-time products. Round the exact
+  dyadic product from below to account for the strict exponential correction
+  at a midpoint. Apply the same midpoint rule to subnormal concentration at
+  positive time in this regime.
+
+### Changed
+
+- Keep zero-rate and zero-time evaluation on a compact path. Consolidate the
+  ordinary and underflow evaluation paths into native-scalar implementations
+  and qualify them against independent fixtures in both precisions.
+
 ## 0.3.1
 
 ### Changed

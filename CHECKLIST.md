@@ -1,18 +1,19 @@
-# Checklist · 0.3.1
+# Checklist · 0.3.2
 
-Source baseline: 0.3.0 at `7a040082a6fb2796a8aea9cb81cb7f27fdc82b83`.
+Source baseline: 0.3.1 at `069fbe2ef1d78e37f4f06b368f6b5813887370df`.
 Future patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
 ## Active patch
 
-- [x] [patch] Record the v0.3.1 throughput baseline and fixed corpus for identifier and assay validation.
-- [x] [patch] Verify parser acceptance and first-error equivalence on the corpus.
-- [x] [patch] Measure inline and shared assay storage in both native precisions and account for the shared context.
-- [x] [patch] Repeat throughput measurements under matching conditions and record spread, environment, and trade-offs.
-- [x] [patch] Verify patch API compatibility and the locked test and package gates locally.
+- [x] [patch] Reproduce the draft's subnormal product regressions and the remaining elimination and concentration midpoint errors.
+- [x] [patch] Derive the underflow rounding rule and verify native-scalar output against analytical and independent fixtures.
+- [x] [patch] Verify signed zero, adjacent values, saturation, concentration overflow, and balance in both native precisions.
+- [x] [patch] Record ordinary, zero-rate, and subnormal evaluation costs and model/state storage.
+- [ ] [patch] Verify the packaged archive and exact integration revision before release.
 
-Hosted CI is required for the exact integration revision. The next planned
-development increment is [0.3.2 analytical PK qualification](docs/ROADMAP.md#03x-patch-gates).
+The 0.3.1 hosted integration run passed. The next planned capability is
+[0.4.0 evidence ingestion](docs/ROADMAP.md#planned-pre-10-lines).
+A 0.3.3 patch remains available for a confirmed compatibility or packaging defect.
 
 ## Completed work and later gates
 
@@ -30,5 +31,3 @@ development increment is [0.3.2 analytical PK qualification](docs/ROADMAP.md#03x
 - [ ] [minor] Qualify the exploratory model against mass-balance and independent evidence criteria before calibration.
 - [ ] [arch] Qualify Atlas registration under ADR 0056, including an agreed first consumer and reviewed ownership boundary.
 - [ ] [minor] Publish a qualified registry release and verify resolution from crates.io.
-
-Hosted CI passed on the 0.3.0 source baseline. The 0.3.2 PK qualification follows the active 0.3.1 patch.
