@@ -1,4 +1,4 @@
-//! Pharmacological evidence contracts and analytical reference models.
+//! Pharmacological evidence contracts.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -9,3 +9,6 @@ mod chemical;
 pub use chemical::{ChemblId, CompoundId, InchiKey};
 
 pub mod pk;
+
+mod target;
+pub use target::{ComplexId, GeneId, ProteinId, ProteinTarget, TargetId, TaxonId};
