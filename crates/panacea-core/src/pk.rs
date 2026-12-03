@@ -92,10 +92,22 @@ impl<T: RealField> OneCompartment<T> {
         } else {
             a * decay
         };
-        // Avoid cancellation in 1 - exp(-x). If k*t itself rounded
-        // to zero, the first-order term is sufficient in that regime.
-        let eliminated = if a > T::ZERO && k > T::ZERO && t > T::ZERO && x == T::ZERO {
-            (a.ln() + k.ln() + t.ln()).exp()
+        // Avoid cancellation in 1 - exp(-x). Below the normal floor
+        // its first-order term is sufficient, but multiplying by the
+        // rounded k*t could magnify its lost bits into a normal result.
+        let eliminated = if a > T::ZERO && k > T::ZERO && t > T::ZERO && x < normal_floor {
+            let (small, large) = if k < t { (k, t) } else { (t, k) };
+            let scaled = a * small;
+            if scaled.is_finite() && scaled >= normal_floor {
+                scaled * large
+            } else {
+                let scaled = a * large;
+                if scaled.is_finite() && scaled >= normal_floor {
+                    scaled * small
+                } else {
+                    (a.ln() + k.ln() + t.ln()).exp()
+                }
+            }
         } else {
             a * -(-x).exp_m1()
         };
