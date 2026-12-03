@@ -68,6 +68,33 @@ def fixtures(fraction_bits, exponent_bits, unpack):
     ]:
         yield "ordinary", values
 
+    # At late times the exponential alone may be subnormal or zero even
+    # though rescaling the amount or concentration yields a normal value.
+    ln_two = two.ln()
+    decay_boundary = (bias - 1) * ln_two
+    decay_zero = (bias + fraction_bits) * ln_two
+    ratio_boundary = (2 * bias + fraction_bits - 1) * ln_two
+    for values in [
+        (maximum, one, decay_boundary - half, Decimal("1.25")),
+        (maximum, one, decay_boundary + half, Decimal("1.25")),
+        (maximum, one, decay_zero - half, Decimal("1.25")),
+        (maximum, one, decay_zero + half, Decimal("1.25")),
+        (maximum, Decimal("1.1"), (decay_zero + two) / Decimal("1.1"), two),
+        (maximum, Decimal("0.7"), (decay_zero + two) / Decimal("0.7"), two),
+        (maximum, one, decay_zero + half, quantum),
+        (maximum, one, ratio_boundary, quantum),
+        (maximum, one, decay_boundary + half, quantum),
+        (normal_minimum, one, Decimal("0.5"), 3 * quantum),
+        (7 * quantum, one, Decimal("0.2"), 3 * quantum),
+        (normal_minimum, one, Decimal("0.5"), Decimal("1.25")),
+        (quantum, one, ln_two - Decimal("0.01"), quantum),
+        (quantum, one, ln_two + Decimal("0.01"), quantum),
+        (maximum, one, (3 * bias + 2 * fraction_bits) * ln_two, quantum),
+    ]:
+        yield "scaled", values
+
+    yield "exact", (maximum, one, Decimal(4096), quantum)
+
     for _ in range(32):
         significand = Decimal(rng.randrange(1 << fraction_bits, 2 << fraction_bits))
         amount = significand * Decimal(2) ** (

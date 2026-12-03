@@ -1,6 +1,6 @@
 # Checklist · 0.4.1
 
-Source baseline: 0.4.0 candidate at `b171d53891a70085207e6d889526ee72a345357a`.
+Source baseline: 0.4.0 candidate at `b83031e89aaa60b960f743c29b0f79c77b318a71`.
 Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
 ## Import validation
@@ -13,6 +13,9 @@ Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 Next patch target: [0.4.2 format compatibility](docs/ROADMAP.md#planned-pre-10-lines).
 
 ## 0.4.0 evidence ingestion
+
+The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
+`48dd06438023401751d3cf61f0ecd96e70564006`.
 
 - [x] [minor] Qualify one ChEMBL literature binding observation and verify its release, document, assay, molecule, and target identities.
 - [x] [minor] Preserve the reported value, unit, relation, and quality flags. Verify missing conditions and distinguish assay taxonomy from target taxonomy.

@@ -4,6 +4,7 @@ use aequitas::systems::si::quantities::{
 };
 use eunomia::RealField;
 
+mod scaled_decay;
 mod underflow;
 
 use crate::validation::{finite_nonnegative, finite_positive};
@@ -97,7 +98,7 @@ impl<T: RealField> OneCompartment<T> {
                 // Multiplication retains the existing signed-zero result.
                 (a, a * x, a / v)
             } else {
-                regular_amounts(a, v, x, normal_floor)
+                regular_amounts(a, v, k, t, x, normal_floor)
             };
         if !concentration.is_finite() {
             return Err(PkError::ConcentrationOutOfRange);
@@ -111,31 +112,15 @@ impl<T: RealField> OneCompartment<T> {
 }
 
 #[inline]
-fn regular_amounts<T: RealField>(a: T, v: T, x: T, normal_floor: T) -> (T, T, T) {
+fn regular_amounts<T: RealField>(a: T, v: T, k: T, t: T, x: T, normal_floor: T) -> (T, T, T) {
     let decay = (-x).exp();
-    let remaining = if a > T::ZERO && decay < normal_floor {
-        (a.ln() - x).exp()
-    } else {
-        a * decay
-    };
+    let remaining = a * decay;
     // exp_m1 avoids cancellation near zero.
     let eliminated = a * -(-x).exp_m1();
-    // A rounded subnormal remaining amount can lose most of its
-    // significant bits even when concentration is well scaled.
-    let concentration = if a == T::ZERO || remaining >= normal_floor && decay >= normal_floor {
-        remaining / v
-    } else {
-        let initial_concentration = a / v;
-        if initial_concentration.is_finite() && initial_concentration >= normal_floor {
-            if decay >= normal_floor {
-                initial_concentration * decay
-            } else {
-                (initial_concentration.ln() - x).exp()
-            }
-        } else {
-            (a.ln() - v.ln() - x).exp()
-        }
-    };
+    if a == T::ZERO || remaining >= normal_floor && decay >= normal_floor {
+        return (remaining, eliminated, remaining / v);
+    }
+    let (remaining, concentration) = scaled_decay::remaining_and_concentration(a, v, k, t, x);
     (remaining, eliminated, concentration)
 }
 

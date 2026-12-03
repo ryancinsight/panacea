@@ -37,6 +37,9 @@
   dyadic product from below to account for the strict exponential correction
   at a midpoint. Apply the same midpoint rule to subnormal concentration at
   positive time in this regime.
+- Preserve late-time concentration when decay or remaining amount passes
+  through the subnormal range. Scale amount and volume before division and
+  verify 70 independent cases per native precision.
 
 ### Changed
 
