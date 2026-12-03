@@ -2,7 +2,7 @@
 Computational pharmacology and therapeutic discovery for Atlas. Research use only; no clinical dosing or efficacy claims.
 
 The initial workspace separates assay evidence from predicted or assumed parameters. See [roadmap](docs/ROADMAP.md) and [engineering contract](AGENTS.md).
-Run `cargo test --locked --workspace`. The original dimensionless Parkinson feedback model is an exploratory reference, not calibrated PBPK/QSP. Import and qualification remain backlog items.
+Run `cargo test --locked --workspace`. The original dimensionless Parkinson feedback model is an exploratory reference, not calibrated PBPK/QSP. Batch replay and model qualification remain backlog items.
 
 Chemical identity uses registry-scoped PubChem CIDs, ChEMBL accessions and full InChIKeys. Syntax validation is not registry verification or molecular equivalence. Registry crosswalks require cited source evidence.
 
@@ -36,3 +36,6 @@ cargo run --locked -p panacea-core --features chembl --example chembl_snapshot -
 The [attributed ChEMBL 37 fixture](crates/panacea-core/tests/fixtures/chembl37/README.md)
 contains a complete input set. API users can reload the snapshot from a string
 and obtain a typed affinity view in the requested scalar precision.
+Capture complete source objects so the importer can verify the interval,
+text and variant fields. Both import and reload report the source record
+when a projected member is missing, duplicated or malformed.

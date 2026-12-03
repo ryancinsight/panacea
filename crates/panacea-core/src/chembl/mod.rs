@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub use error::{IngestError, SourceRecord};
-use source::{Activity, Assay, Component, RawSources, Status, Target, parse};
+use source::{Activity, Assay, Component, Object, RawSources, Status, Target, parse, parse_object};
 
 const SCHEMA_VERSION: u32 = 1;
 
@@ -77,7 +77,7 @@ pub struct ChemblEvidence<'a, T: RealField = f64> {
 #[serde(deny_unknown_fields)]
 struct Snapshot<'a> {
     schema_version: u32,
-    #[serde(borrow)]
+    #[serde(borrow, deserialize_with = "source::deserialize_object")]
     records: RawSources<'a>,
 }
 
@@ -100,7 +100,7 @@ impl<'a, T: RealField + FromStr + UnitScalar> ChemblEvidence<'a, T> {
     /// # Errors
     /// Returns an error for an invalid envelope, schema version, or source record.
     pub fn read_snapshot(json: &'a str) -> Result<Self, IngestError> {
-        let snapshot: Snapshot<'a> = parse(json, SourceRecord::Snapshot)?;
+        let snapshot: Snapshot<'a> = parse_object(json, SourceRecord::Snapshot)?;
         if snapshot.schema_version != SCHEMA_VERSION {
             return Err(IngestError::SchemaVersion(snapshot.schema_version));
         }
@@ -108,10 +108,10 @@ impl<'a, T: RealField + FromStr + UnitScalar> ChemblEvidence<'a, T> {
     }
 
     fn from_records(raw: RawSources<'a>) -> Result<Self, IngestError> {
-        let status: Status<'a> = parse(raw.status.get(), SourceRecord::Status)?;
-        let activity: Activity<'a> = parse(raw.activity.get(), SourceRecord::Activity)?;
-        let assay: Assay<'a> = parse(raw.assay.get(), SourceRecord::Assay)?;
-        let target: Target<'a> = parse(raw.target.get(), SourceRecord::Target)?;
+        let status: Status<'a> = parse_object(raw.status.get(), SourceRecord::Status)?;
+        let activity: Activity<'a> = parse_object(raw.activity.get(), SourceRecord::Activity)?;
+        let assay: Assay<'a> = parse_object(raw.assay.get(), SourceRecord::Assay)?;
+        let target: Target<'a> = parse_object(raw.target.get(), SourceRecord::Target)?;
         let mut provenance = join(&status, &activity, &assay, &target)?;
         let compound = ChemblId::new(activity.molecule_chembl_id)
             .ok_or(IngestError::Invalid("molecule_chembl_id"))?;
@@ -299,7 +299,7 @@ fn protein_target<'a>(
             return Err(IngestError::Mismatch("target_tax_id"));
         }
     }
-    let [component]: [Component<'a>; 1] =
+    let [Object(component)]: [Object<Component<'a>>; 1] =
         parse(target.target_components.get(), SourceRecord::Target)?;
     if component.component_type != "PROTEIN" {
         return Err(IngestError::Unsupported("target component type"));

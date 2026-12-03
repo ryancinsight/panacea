@@ -1,4 +1,4 @@
-# Gap audit · 0.4.0
+# Gap audit · 0.4.1
 
 | Gap | Evidence or exit criterion |
 | --- | --- |
@@ -7,6 +7,31 @@
 | Numerical qualification beyond the analytical PK reference | The 0.3.2 analytical and independent fixture checks qualify the reference arithmetic. Model calibration against independent observations remains a separate gate. |
 | Atlas promotion | Atlas ADR 0056 requires a named first consumer and interface, an ownership audit, an accepted contract, and an acyclic architecture check. Generic species reaction-network laws are Prometheus's responsibility under ADR 0058. Asclepius owns biological-response laws under ADR 0028. |
 | Registry distribution | The crate archive builds with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Registry publication and the post-publication consumer check remain separate release steps. |
+
+## 0.4.1 import validation
+
+Against 0.4.0 candidate `b171d53891a70085207e6d889526ee72a345357a`,
+the ChEMBL 37 fixture tests reproduce acceptance of positional arrays
+and incomplete qualification fields. The corrected validator uses one
+map-based typed decoder per record and keeps the raw JSON borrowed. Tests
+exercise both import and archive reload, malformed and duplicate projected
+fields, the complete version-1 fixture, and native concentration values.
+Duplicate resolution across observations remains part of the 0.4.2 replay
+contract.
+
+Three alternating release benchmark pairs on arm64 macOS with Rust 1.95.0
+used the 0.4.0 ChEMBL note and archive workloads with the same build settings.
+Cached projection measured 3.73 ns median on each revision. Both revisions
+use 256-byte binary32 and 280-byte binary64 handles and write 35,523-byte
+archives. Import medians were 152.32 µs on the baseline and 115.71 µs on the
+candidate. Reload medians were 111.48 and 125.00 µs. The sample ranges
+overlapped substantially for import and reload. This run establishes no
+throughput difference for either operation.
+
+Atlas main at `3c967cc7559e3f565404d0986ac2a71e1e14cea2` has no Panacea
+gitlink. Registration under ADR 0056 still requires a reviewed ownership
+boundary, named first consumer and integration surface, and a committed
+cross-package cycle check.
 
 ## 0.4.0 ChEMBL qualification
 

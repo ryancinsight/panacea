@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1
+
+### Fixed
+
+- Reject positional JSON records and archive envelopes. Duplicate projected
+  members and malformed fields report the corresponding ChEMBL record.
+- Require explicit reporting of interval, text and variant fields before
+  qualifying an observation. Recapture complete source records if a snapshot
+  contains only selected API fields.
+
 ## 0.4.0
 
 ### Added

@@ -26,6 +26,22 @@ activities, text-valued activities, reported variants and ambiguous target
 assignments return a contextual error. A source row with a confidence interval can be qualified when its mapping contract is implemented.
 Absent uncertainty stays absent in the typed projection.
 
+Both entry points require JSON objects with named members for the provider
+records, each target component, and the snapshot envelope and record map.
+Deserialization uses the existing typed fields directly, so repeated
+projected members fail with the original record and JSON diagnostic. A
+general-purpose JSON tree would allocate for source annotations and could
+collapse repeated keys before validation. Unprojected fields stay in the
+borrowed source JSON.
+
+The activity's `standard_upper_value`, `standard_text_value`, `upper_value`,
+`text_value`, `assay_variant_accession`, and `assay_variant_mutation`, and the
+assay's `variant_sequence`, must be present and explicitly null for this
+qualified subset. An omitted field leaves eligibility undetermined. A
+reported interval, text value or variant remains outside the supported
+subset. Optional metadata such as description and assay taxonomy can still
+be absent. Version-1 snapshots from complete captures remain readable.
+
 EMBL-EBI records the source value and the standardized value separately.
 Panacea retains both and projects the standardized value with its relation
 and measure. Aequitas supplies the molar scale and Eunomia applies it in the
