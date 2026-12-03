@@ -3,6 +3,7 @@ use aequitas::systems::si::quantities::{
 };
 use eunomia::RealField;
 
+use crate::validation::{finite_nonnegative, has_text};
 use crate::{CompoundId, TaxonId};
 
 use super::{AssayError, Ph};
@@ -122,7 +123,7 @@ impl<T: RealField> AssayConditions<'_, T> {
     pub fn validate(&self) -> Result<(), AssayError> {
         if self
             .temperature
-            .is_some_and(|value| invalid_nonnegative(value.into_base()))
+            .is_some_and(|value| !finite_nonnegative(value.into_base()))
         {
             return Err(AssayError::Temperature);
         }
@@ -134,7 +135,7 @@ impl<T: RealField> AssayConditions<'_, T> {
         }
         if self
             .incubation_duration
-            .is_some_and(|value| invalid_nonnegative(value.into_base()))
+            .is_some_and(|value| !finite_nonnegative(value.into_base()))
         {
             return Err(AssayError::IncubationDuration);
         }
@@ -145,14 +146,11 @@ impl<T: RealField> AssayConditions<'_, T> {
             return Err(AssayError::MembranePotential);
         }
         if let Some(ProteinConformation::Reported(conformation)) = self.conformation
-            && conformation.trim().is_empty()
+            && !has_text(conformation)
         {
             return Err(AssayError::BlankConformation);
         }
-        if self
-            .measurement_notes
-            .is_some_and(|notes| notes.trim().is_empty())
-        {
+        if self.measurement_notes.is_some_and(|notes| !has_text(notes)) {
             return Err(AssayError::BlankMeasurementNotes);
         }
         Ok(())
@@ -163,10 +161,6 @@ fn first_invalid_concentration<T: RealField>(reagents: &[AssayReagent<'_, T>]) -
     reagents.iter().position(|reagent| {
         reagent
             .concentration
-            .is_some_and(|value| invalid_nonnegative(value.into_base()))
+            .is_some_and(|value| !finite_nonnegative(value.into_base()))
     })
-}
-
-fn invalid_nonnegative<T: RealField>(value: T) -> bool {
-    !value.is_finite() || value < T::ZERO
 }

@@ -1,5 +1,7 @@
 use eunomia::RealField;
 
+use crate::validation::has_text;
+
 use super::AssayConditions;
 
 /// Assay methodology reported by the source.
@@ -65,14 +67,11 @@ impl<T: RealField> AssayContext<'_, T> {
             return Err(AssayError::MissingMethodOrProtocol);
         }
         if let Some(AssayMethod::Reported(method)) = self.method
-            && method.trim().is_empty()
+            && !has_text(method)
         {
             return Err(AssayError::BlankMethod);
         }
-        if self
-            .protocol
-            .is_some_and(|protocol| protocol.trim().is_empty())
-        {
+        if self.protocol.is_some_and(|protocol| !has_text(protocol)) {
             return Err(AssayError::BlankProtocol);
         }
         self.conditions.validate()

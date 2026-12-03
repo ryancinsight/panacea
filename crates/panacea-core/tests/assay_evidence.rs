@@ -6,36 +6,14 @@ use aequitas::systems::si::{
 };
 use eunomia::RealField;
 use panacea_core::{
-    Affinity, AssayConditions, AssayContext, AssayError, AssayMethod, AssayReagent, BindingSite,
-    CompoundId, EvidenceKind, InhibitionMode, Measure, Ph, ProteinConformation, ProteinId,
-    ProteinTarget, TargetId, TaxonId,
+    AssayConditions, AssayContext, AssayError, AssayMethod, AssayReagent, BindingSite, CompoundId,
+    InhibitionMode, Measure, Ph, ProteinConformation, TargetId, TaxonId,
 };
 use proptest::prelude::*;
 use tracing::info_span;
-use tracing_subscriber::fmt::format::FmtSpan;
 
-fn traced(test: impl FnOnce()) {
-    let subscriber = tracing_subscriber::fmt()
-        .with_test_writer()
-        .with_span_events(FmtSpan::FULL)
-        .finish();
-    tracing::subscriber::with_default(subscriber, test);
-}
-
-fn affinity_fixture<T: RealField>(assay: AssayContext<'_, T>) -> Affinity<'_, T> {
-    Affinity {
-        measure: Measure::Ic50,
-        concentration: MolarConcentration::from_base(T::ONE),
-        compound: CompoundId::PubChem(NonZeroU64::MIN),
-        target: TargetId::Protein(ProteinTarget {
-            protein: ProteinId::new("P12345").unwrap(),
-            taxon: TaxonId(NonZeroU32::new(9606).unwrap()),
-        }),
-        assay,
-        source: "synthetic fixture",
-        evidence: EvidenceKind::Assumed,
-    }
-}
+mod common;
+use common::{affinity_fixture, traced};
 
 #[test]
 fn structured_observation_retains_independent_conditions() {
@@ -315,6 +293,71 @@ proptest! {
                 let double_expected = (b & 0x7ff0_0000_0000_0000 != 0x7ff0_0000_0000_0000).then_some(b);
                 assert_eq!(single.map(|ph| ph.get().to_bits()), single_expected);
                 assert_eq!(double.map(|ph| ph.get().to_bits()), double_expected);
+            });
+        });
+    }
+}
+
+proptest! {
+    #[test]
+    fn whitespace_validation_matches_unicode_trim(
+        optional_text in proptest::collection::vec(any::<char>(), 0..24),
+        whitespace in "[ \t\n\r\u{2003}\u{00a0}]{0,12}",
+    ) {
+        traced(|| {
+            let text = info_span!("arrange").in_scope(|| {
+                whitespace.chars().chain(optional_text).collect::<String>()
+            });
+            let result = info_span!("act").in_scope(|| AssayContext::<f64> {
+                method: None,
+                protocol: Some(&text),
+                conditions: AssayConditions::default()
+            }.validate());
+            info_span!("assert").in_scope(|| {
+                let expected = if text.trim().is_empty() {
+                    Err(AssayError::BlankProtocol)
+                } else {
+                    Ok(())
+                };
+                assert_eq!(result, expected);
+            });
+        });
+    }
+
+    #[test]
+    fn accession_parsers_preserve_canonical_decimal_identifiers(
+        suffix in "[0-9+aé١ ]{0,25}",
+        cid in any::<NonZeroU64>(),
+        isoform in any::<NonZeroU32>(),
+    ) {
+        use panacea_core::{ChemblId, ProteinId};
+
+        traced(|| {
+            let (compound, protein, valid_compound, valid_protein) = info_span!("arrange").in_scope(|| {
+                (
+                    format!("CHEMBL{suffix}"),
+                    format!("P12345-{suffix}"),
+                    format!("CHEMBL{cid}"),
+                    format!("P12345-{isoform}"),
+                )
+            });
+            let (compound, protein, valid_cid, valid_isoform) = info_span!("act").in_scope(|| {
+                (
+                    ChemblId::new(&compound),
+                    ProteinId::new(&protein),
+                    ChemblId::new(&valid_compound),
+                    ProteinId::new(&valid_protein),
+                )
+            });
+            info_span!("assert").in_scope(|| {
+                let canonical_cid = suffix.parse::<NonZeroU64>().ok()
+                    .filter(|number| number.to_string() == suffix);
+                let canonical_isoform = suffix.parse::<NonZeroU32>().ok()
+                    .filter(|number| number.to_string() == suffix);
+                assert_eq!(compound.is_some(), canonical_cid.is_some());
+                assert_eq!(protein.and_then(ProteinId::isoform), canonical_isoform);
+                assert_eq!(valid_cid.map(ChemblId::as_str), Some(valid_compound.as_str()));
+                assert_eq!(valid_isoform.and_then(ProteinId::isoform), Some(isoform));
             });
         });
     }

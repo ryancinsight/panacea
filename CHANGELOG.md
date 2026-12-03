@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.0
+
+### Breaking
+
+- `Affinity::concentration` now takes a `ConcentrationEstimate<T>`. Wrap a
+  legacy point value with `ConcentrationEstimate::point(old_value)`.
+  A reported limit retains its inequality and cannot serve as a point estimate.
+- Source Aequitas 0.5.0 from crates.io. Downstream code that used the previous
+  Git-derived quantity type should resolve the registry crate alongside Panacea.
+
+### Added
+
+- Preserve concentration limits, standard deviation, standard error, reported
+  intervals, and confidence intervals. `Affinity::validate` reports which
+  concentration, provenance, or assay check failed.
+- Share assay context by reference across multiple records through the same
+  statically dispatched affinity API. The default form still stores the assay
+  inline.
+
+### Changed
+
+- Reuse canonical decimal parsing and stop Unicode provenance checks after the
+  first non-whitespace character. Share scalar domain checks with assay and PK
+  validation.
+- Verify the actual crate archive in hosted CI.
+
 ## 0.2.0
 
 ### Breaking

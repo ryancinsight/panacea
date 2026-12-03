@@ -5,7 +5,8 @@ version = 4
 [[package]]
 name = "aequitas"
 version = "0.5.0"
-source = "git+https://github.com/ryancinsight/aequitas?rev=4a3dd1d4cf79771c9d8af6c3540d80e47d3ba3b3#4a3dd1d4cf79771c9d8af6c3540d80e47d3ba3b3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa1c7df9ce6ddf18b2f205cc24a2d9ce665434362dd015453b63f02283c3f619"
 dependencies = [
  "eunomia",
  "typenum",
@@ -144,7 +145,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aequitas",
  "eunomia",

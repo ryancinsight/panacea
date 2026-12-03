@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod affinity;
-pub use affinity::{Affinity, EvidenceKind, Measure};
+pub use affinity::{Affinity, AffinityError, EvidenceKind, Measure};
 
 mod assay;
 pub use assay::{
@@ -14,7 +14,12 @@ pub use assay::{
 mod chemical;
 pub use chemical::{ChemblId, CompoundId, InchiKey};
 
+mod evidence;
+pub use evidence::{ConcentrationEstimate, ConcentrationUncertainty, EstimateError, LimitRelation};
+
 pub mod pk;
 
 mod target;
 pub use target::{ComplexId, GeneId, ProteinId, ProteinTarget, TargetId, TaxonId};
+
+mod validation;
