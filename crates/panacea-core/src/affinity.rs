@@ -41,14 +41,9 @@ impl<T: RealField> Affinity<'_, T> {
     pub fn is_valid(&self) -> bool {
         self.concentration.into_base().is_finite()
             && self.concentration.into_base() > T::ZERO
-            && [
-                self.target,
-                self.species,
-                self.assay,
-                self.source,
-            ]
-            .iter()
-            .all(|s| !s.trim().is_empty())
+            && [self.target, self.species, self.assay, self.source]
+                .iter()
+                .all(|s| !s.trim().is_empty())
     }
 }
 
