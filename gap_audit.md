@@ -55,6 +55,13 @@ subnormal lattice test checks 129 rates per precision. The original draft
 reproduces the two midpoint failures. The qualified path preserves
 positive-time tie direction and zero-time ties-to-even division.
 
+The subsequent late-decay fix merged at
+`48dd06438023401751d3cf61f0ecd96e70564006` and expands the corpus to 70
+cases per precision. An independent run reproduced an 11-ULP binary32
+difference on the preceding source revision. The same corpus passes on the
+new baseline, with finite late-concentration recovery and mass balance
+checked against the Decimal reference.
+
 Benchmarked the same workload against 0.3.1 at
 `069fbe2ef1d78e37f4f06b368f6b5813887370df` and 0.3.2 on arm64 macOS,
 Rust 1.95.0, with `cargo bench --locked -p panacea-core --bench pk`.

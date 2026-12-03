@@ -1,6 +1,7 @@
 # Checklist · 0.4.0
 
-Source baseline: 0.3.2 at `ac347a9a2f13a2914e194ab1d8469e21fc9637c7`.
+Source baseline: 0.3.2 with late-decay qualification at
+`48dd06438023401751d3cf61f0ecd96e70564006`.
 Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
 ## Evidence ingestion
