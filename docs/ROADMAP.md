@@ -1,24 +1,99 @@
 # Incremental roadmap
-Each milestone requires a scoped capability and an evidence gate. The 0.1 series established the initial contracts. Public API changes from 0.2.0 onward advance the pre-1.0 minor version, with compatibility changes recorded in the changelog.
-- 0.1.0–0.1.4: evidence contract, Aequitas units, Eunomia scalars, compound identity, and molecular target identity.
-- 0.2.0: [structured assay conditions](adr/0005-structured-assay-context.md) and a migration for existing affinity observations.
-- 0.3.0: [affinity uncertainty, measurement qualifiers and shared assay storage](adr/0006-qualified-affinity-evidence.md), with registry-compatible packaging.
-- Next evidence increments: source ingestion, provenance validation, serialization, and reproducible fixtures. Then qualify binding, inhibition, transport and enzyme kinetics against measured evidence.
-- 0.3.x: compartment mass balance, stoichiometry, conservation and stiff integration using verified Atlas providers.
-- 0.4.x: PBPK, absorption, elimination, unbound plasma and brain exposure, BBB competition, metabolites; reference comparisons with PK-Sim/MoBi.
-- 0.5.x: target engagement, pharmacodynamics, receptor feedback, drug interactions and exposure uncertainty.
-- 0.6.x: Parkinson QSP: LAT1/2, MCT1–10, TH, AADC, VMAT/VGLUT/VAMP, DAT, MAO/ALDH, TTL/VASH/MATCAP, synuclein, mitochondrial and lysosomal pathways; validate components before coupling.
-- 0.7.x: identifiability, Bayesian inference, competing causal hypotheses, held-out data.
-- 0.8.x: molecular structure and docking adapters, affinity benchmarks, repurposing, molecular design; compare RDKit, Vina, Boltz and OpenMM by capability.
-- 0.9.x: constrained multiobjective optimization, virtual populations, external validation and interoperability (SBML/SED-ML/PEtab).
-- 1.0.0: stable contracts, independently reproducible validated scope, documented limits; research use only.
+
+The active sequence is **0.3.1, then 0.3.2, then the 0.4.0 evidence-ingestion
+milestone**. The active [checklist](../CHECKLIST.md) tracks the first patch.
+The [gap audit](../gap_audit.md) records the baseline findings.
+The [changelog](../CHANGELOG.md) records completed code changes.
+
+## Version and release rules
+
+- A patch corrects or qualifies behavior within its minor line's existing
+  public contract. Compatible performance, memory, documentation, and
+  verification work can ship as patches. A new public capability or a changed
+  public contract takes a new minor version before 1.0. Record breaking changes
+  and the migration in the changelog. Apply standard SemVer after 1.0.
+- Each patch below is a scoped development candidate. Confirm its need and its
+  exit evidence against the preceding revision before committing to release.
+  Use published tags and registry receipts as release evidence. A version
+  merged into `main` is a source milestone.
+- Verify the exact candidate using the [engineering contract](../AGENTS.md),
+  applicable CI, and downstream compatibility checks. Establish numerical
+  tolerances from analytical or independent reference evidence before testing
+  a fix. Apply the patch-sized gates below in addition to those standing checks.
+- Reassess later patch numbers when a candidate is withdrawn or reclassified.
+  Keep qualified work on its current line. Maintain an older line when a
+  downstream compatibility need warrants a backport.
+
+## Landed source lines
+
+| Line | Landed scope | Patch sequence and gate |
+| --- | --- | --- |
+| 0.1.0–0.1.4 | Initial evidence contract, Aequitas, Eunomia, compound identity, and molecular target identity | Historical baseline. Open a compatible maintenance patch only for a confirmed consumer regression in this line. Verify the consumer against the exact historical dependency graph. |
+| [0.2.0](adr/0005-structured-assay-context.md) | Structured assay conditions and the analytical one-compartment PK reference | **0.2.1, conditional:** backport a parser or evidence-validation correction needed by a 0.2 consumer. Reproduce the defect on 0.2.0, then verify the fix with the existing assay and provider types and the affected consumer. |
+| [0.3.0](adr/0006-qualified-affinity-evidence.md) | Qualified affinity concentrations, shared assay storage, and registry-compatible packaging | **0.3.1, next:** qualify parser and assay-validation throughput and shared-assay memory. **0.3.2:** qualify the existing analytical PK model at numerical boundaries. **0.3.3, conditional:** correct a real compatibility or packaging regression found by downstream qualification. |
+
+### Active 0.3.x patch gates
+
+- **0.3.1 [patch]** Preserve identifier acceptance, validation results, and
+  first-error ordering across representative and adverse inputs. Reproduce
+  throughput using the same workloads and build settings on the baseline and
+  candidate. Record the hardware, toolchain, timings and sample spread.
+  Verify inline and shared layouts in both scalar precisions and account for
+  the shared context once per group. Report any speed or memory trade-off on
+  its measured workload.
+- **0.3.2 [patch]** Use the closed-form one-compartment solution and independent
+  higher-precision or analytically derived fixtures to check remaining amount,
+  eliminated amount, concentration, and mass conservation. Include signed
+  zero, adjacent representable values, underflow, overflow, and finite extremes
+  in both native precisions. Explain the expected rounding or failure outcome
+  for each boundary. Keep the existing model and public quantity types.
+- **0.3.3 [patch], conditional** Reproduce a package or consumer regression on
+  a source revision or published artifact. Verify the fix against the exact
+  candidate and a fresh consumer without local overrides. For an authorized
+  publication, verify registry resolution again against the published archive.
+
+## Planned pre-1.0 lines
+
+The numbering below assigns new public capabilities to minor milestones.
+Evidence ingestion and compartment PK each get a minor line before PBPK.
+The later capability sequence follows those prerequisites. External datasets
+and reference-tool comparisons enter a qualification gate once the inputs,
+versions, permissions, and acceptance criteria are recorded.
+
+| Line | Scope of the `.0` milestone and its exit gate | Planned compatible patch work and individual exits |
+| --- | --- | --- |
+| **0.4.x** | **0.4.0 [minor] · Evidence ingestion.** Ingest a qualified source through a documented, versioned evidence format. Preserve source attribution, registry identity, units, qualifiers, uncertainty, and missing fields. Verify source-to-record-to-persistence round trips on real, cited fixtures. | **0.4.1 [patch] · Import validation.** Use source fixtures to verify rejection and attribution for malformed, duplicate, ambiguous, and incomplete records. **0.4.2 [patch] · Format compatibility.** Verify lossless round trips for supported schema revisions and replay interrupted or repeated imports without duplicating accepted evidence. |
+| **0.5.x** | **0.5.0 [minor] · Compartment PK.** Introduce typed compartment mass balance and stoichiometric coupling through the owning Atlas providers. Verify a complete compartment slice against analytical or manufactured balances before qualifying stiff integration. | **0.5.1 [patch] · Conservation and positivity.** Check closed and open systems, limiting transfers, and dimensional consistency against independent balances. **0.5.2 [patch] · Integration qualification.** Verify expected convergence and stiff-path error bounds on documented reference problems. Profile time and storage on the same workloads before and after compatible changes. |
+| **0.6.x** | **0.6.0 [minor] · PBPK and exposure.** Qualify absorption, elimination, free plasma and brain exposure, barrier competition, and metabolite accounting within the supported model. Use independently documented PK reference cases before expanding coverage. | **0.6.1 [patch] · Exposure and balance.** Check analytical limiting cases and mass and exposure accounting under the documented assumptions. **0.6.2 [patch] · Reference interoperability.** Replay supported PK-Sim or MoBi comparison cases with pinned versions, explicit species and unit mappings, and explained residuals. |
+| **0.7.x** | **0.7.0 [minor] · Target engagement and pharmacodynamics.** Qualify binding, inhibition, transport, and enzyme kinetics against measured evidence. Establish supported links to response, feedback, interactions, and exposure uncertainty through the applicable providers. | **0.7.1 [patch] · Kinetic boundaries.** Verify analytical limits, dimensional consistency, and distinct handling of binding and response endpoints. **0.7.2 [patch] · Response reproducibility.** Replay supported time courses and uncertainty cases against reference values. Verify that invalid conditions produce explicit diagnostics. |
+| **0.8.x** | **0.8.0 [minor] · Parkinson QSP.** Qualify the planned transporter, enzyme, vesicle, protein-modification, synuclein, mitochondrial, and lysosomal modules individually before coupling. Establish a coupled reference case with explicit boundaries between initiation, progression, symptoms, and irreversible loss. | **0.8.1 [patch] · Component and coupling checks.** Verify dimensional closure, component conservation laws, and the supported solver convergence properties. **0.8.2 [patch] · Calibration replay.** Reproduce stated calibration and held-out results with recorded initialization, seeds, provider revisions, and uncertainty. Preserve the interpretation limits of exploratory models. |
+| **0.9.x** | **0.9.0 [minor] · Inference and identifiability.** Add supported identifiability diagnostics, Bayesian inference, and comparison of causal hypotheses with explicit holdout design. Demonstrate parameter recovery on an independent reference before interpreting real data. | **0.9.1 [patch] · Inference calibration.** Check parameter recovery and interval coverage against predeclared criteria and seeded reference cases. **0.9.2 [patch] · Holdout reproducibility.** Replay supported fits with pinned inputs and seeds, and verify that calibration and holdout membership remain disjoint. |
+| **0.10.x** | **0.10.0 [minor] · Molecular structure and docking.** Qualify adapters and affinity benchmarks for supported repurposing and molecular-design research workflows. Record the role and limitations of each reference tool, including RDKit, Vina, Boltz, and OpenMM where applicable. | **0.10.1 [patch] · Structure and unit fidelity.** Verify supported round trips, chemical identity, units, and explicit errors for unsupported input. **0.10.2 [patch] · Benchmark replay.** Pin tool releases and source records, then independently reproduce supported adapter and benchmark outputs within declared limits. |
+| **0.11.x** | **0.11.0 [minor] · Constrained optimization and interoperability.** Qualify constrained multiobjective workflows, virtual populations, external validation, and supported SBML, SED-ML, and PEtab integration. Verify a complete workflow against independent reference evidence. | **0.11.1 [patch] · Constraint and ensemble replay.** Check accepted solutions against the stated constraints and analytical or independent expected results, including seeded population replay. **0.11.2 [patch] · Standard-format compatibility.** Verify supported format versions across independent tools, preserving quantities, parameter identity, and model semantics. |
+
+The QSP scope in 0.8.0 retains LAT1/2, MCT1–10, TH, AADC, VMAT/VGLUT/VAMP,
+DAT, MAO/ALDH, TTL/VASH/MATCAP, synuclein, and mitochondrial and lysosomal
+pathways. Each enters the coupled reference case only after its component
+contract and verification evidence are recorded.
+
+## Stable release and maintenance
+
+- **1.0.0 [major]** Declare the stable public API and supported workflow scope.
+  Require exact-revision compatibility and release checks, independent
+  reproduction, downstream package resolution, and documented limitations.
+  Qualify the supported research workflows before tagging the release.
+- **1.0.1 [patch], conditional** Take the first confirmed stable-line
+  correctness or compatibility fix. Reproduce it on 1.0.0 and require the
+  regression test, unchanged stable contract, successful SemVer check, and
+  verification against a fresh consumer.
 
 ## Atlas integration
 
 Panacea owns pharmacological evidence, assay semantics and pharmacokinetic
 research workflows. Aequitas owns physical quantities, Eunomia owns scalar
 contracts, Asclepius owns biological-response laws, and Prometheus owns
-generic species balances and reaction-network assembly.
+generic species balances and reaction-network assembly. Use verified Atlas
+providers for shared numerical capabilities.
 
 Atlas registration depends on its
 [new-construction promotion contract](https://github.com/ryancinsight/atlas/blob/efb7538e6293845e105e41f6ca817abca431d9d0/docs/adr/0056-new-construction-promotion-path.md).

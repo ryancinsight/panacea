@@ -1,4 +1,17 @@
-# Checklist · 0.3.0
+# Checklist · 0.3.1 target
+
+Source baseline: 0.3.0 at `7a040082a6fb2796a8aea9cb81cb7f27fdc82b83`.
+Future patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
+
+## Active patch
+
+- [ ] [patch] Record the v0.3.1 throughput baseline and fixed corpus for identifier and assay validation.
+- [ ] [patch] Verify parser acceptance and first-error equivalence on the corpus.
+- [ ] [patch] Measure inline and shared assay storage in both native precisions and account for the shared context.
+- [ ] [patch] Repeat throughput measurements under matching conditions and record spread, environment, and trade-offs.
+- [ ] [patch] Verify the exact patch candidate and record the compatibility and CI results before release.
+
+## Completed work and later gates
 
 - [x] [patch] Qualify the bootstrap, Aequitas, Eunomia and chemical identity contracts through v0.1.3.
 - [x] [patch] Qualify v0.1.4 target identity syntax and taxonomy separation through hosted CI.
@@ -15,4 +28,4 @@
 - [ ] [arch] Qualify Atlas registration under ADR 0056, including an agreed first consumer and reviewed ownership boundary.
 - [ ] [minor] Publish a qualified registry release and verify resolution from crates.io.
 
-Hosted CI must pass on the exact revision integrated for 0.3.0.
+Hosted CI passed on the 0.3.0 source baseline. The 0.3.2 PK qualification follows the active 0.3.1 patch.
