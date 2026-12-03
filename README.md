@@ -1,2 +1,5 @@
-# panacea
-Computational pharmacology and quantitative systems modeling for the Atlas ecosystem.
+# Panacea
+Computational pharmacology and therapeutic discovery for Atlas. Research use only; no clinical dosing or efficacy claims.
+
+The initial workspace separates assay evidence from predicted or assumed parameters. See [roadmap](docs/ROADMAP.md) and [engineering contract](AGENTS.md).
+Run cargo test --workspace. The original dimensionless Parkinson feedback model is an exploratory reference, not calibrated PBPK/QSP. Import and qualification remain backlog items.

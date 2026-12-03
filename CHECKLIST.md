@@ -1,0 +1,11 @@
+# Checklist
+- [x] Asclepius boundary reviewed; Panacea selected
+- [x] Remote repository available
+- [x] Initial evidence contract drafted
+- [ ] Verify Rust compilation and formatting
+- [ ] Verify Atlas provider APIs and pin dependencies
+- [ ] Replace provisional scalar concentrations with Aequitas types
+- [ ] Acquire independently verified PK and assay-specific affinity data
+- [ ] Import and qualify original exploratory Python model; correct and validate mass balance and injury assumptions before calibration
+- [ ] Register reviewed gitlink and provider metadata in Atlas
+- [ ] Establish CI and independent validation gates before release
