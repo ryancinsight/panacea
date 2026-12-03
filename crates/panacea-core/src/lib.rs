@@ -40,9 +40,15 @@ impl Affinity<'_> {
     pub fn is_valid(&self) -> bool {
         self.mol_per_litre.is_finite()
             && self.mol_per_litre > 0.0
-            && [self.compound, self.target, self.species, self.assay, self.source]
-                .iter()
-                .all(|s| !s.trim().is_empty())
+            && [
+                self.compound,
+                self.target,
+                self.species,
+                self.assay,
+                self.source,
+            ]
+            .iter()
+            .all(|s| !s.trim().is_empty())
     }
 }
 
