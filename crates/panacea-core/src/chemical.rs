@@ -2,7 +2,7 @@
 
 use core::num::NonZeroU64;
 
-use crate::validation::parse_positive_decimal;
+use crate::validation::parse_chembl_accession;
 
 /// Syntactically validated chemical identifier, scoped to its registry.
 ///
@@ -25,8 +25,7 @@ impl<'a> ChemblId<'a> {
     /// Accept CHEMBL followed by a positive canonical decimal identifier.
     #[must_use]
     pub fn new(value: &'a str) -> Option<Self> {
-        let digits = value.strip_prefix("CHEMBL")?;
-        parse_positive_decimal::<NonZeroU64>(digits)?;
+        parse_chembl_accession(value)?;
         Some(Self(value))
     }
 

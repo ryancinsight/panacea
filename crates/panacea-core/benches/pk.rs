@@ -17,7 +17,7 @@ fn model<T: RealField>(amount: T, rate: T, volume: T) -> OneCompartment<T> {
 }
 
 fn evaluate(label: &str, cases: &[(OneCompartment<f64>, f64)]) {
-    measure(label, cases.len(), || {
+    measure::<250_000>(label, cases.len(), || {
         for (model, time) in black_box(cases) {
             let _ = black_box(model.at(Time::from_base(*time)));
         }

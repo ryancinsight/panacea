@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- Optional `chembl` feature for qualified literature binding observations with
+  direct single-protein assignments. Import a ChEMBL release status, activity,
+  assay, and target and project their standardized concentration into the
+  existing affinity contract.
+- Versioned JSON snapshots retain the four source records, including original
+  values, duplicate flags, and metadata outside the typed projection.
+  Snapshot reload revalidates the source joins and scalar value.
+- A streaming file example and a ChEMBL 37 integration fixture. The default
+  core retains its `no_std` dependency graph.
+
 ## 0.3.2
 
 ### Fixed

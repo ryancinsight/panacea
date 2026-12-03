@@ -1,7 +1,6 @@
 use std::time::Instant;
 
-pub fn measure(label: &str, inputs: usize, mut batch: impl FnMut()) {
-    const BATCHES: u32 = 250_000;
+pub fn measure<const BATCHES: u32>(label: &str, inputs: usize, mut batch: impl FnMut()) {
     let inputs = u32::try_from(inputs).expect("fixed corpus size fits u32");
     let mut trials = [0.0; 9];
     for trial in &mut trials {

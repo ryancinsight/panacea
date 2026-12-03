@@ -1,12 +1,42 @@
-# Gap audit · 0.3.2
+# Gap audit · 0.4.0
 
 | Gap | Evidence or exit criterion |
 | --- | --- |
 | Free-text assay context | ADR 0005 and the public API tests cover absent context, invalid values and full reported conditions. |
-| Affinity uncertainty and assay comparability | Qualified concentrations preserve the reported form. Source ingestion and comparability move to 0.4.0 after the active 0.3.x qualification work. |
+| Affinity uncertainty and assay comparability | The qualified ChEMBL adapter retains raw source records and explicit qualifiers. Cross-source comparability, batch replay, and duplicate adjudication remain separate gates. |
 | Numerical qualification beyond the analytical PK reference | The 0.3.2 analytical and independent fixture checks qualify the reference arithmetic. Model calibration against independent observations remains a separate gate. |
 | Atlas promotion | Atlas ADR 0056 requires a named first consumer and interface, an ownership audit, an accepted contract, and an acyclic architecture check. Generic species reaction-network laws are Prometheus's responsibility under ADR 0058. Asclepius owns biological-response laws under ADR 0028. |
 | Registry distribution | The crate archive builds with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Registry publication and the post-publication consumer check remain separate release steps. |
+
+## 0.4.0 ChEMBL qualification
+
+The real ChEMBL 37 fixture exercised source-to-affinity-to-file round trips in
+binary32 and binary64. Its standardized 18,100 nM converts to 0.0181 mol/m³
+before rounding. The native unit conversion uses one coherent scale.
+The source's potential-duplicate flag, assay taxonomy, target taxonomy, and
+original value remain visible. Unknown conditions stay absent in the typed view.
+The negative cases check identity joins, variant and interval eligibility,
+scalar bounds, archive version, and a write to a read-only file.
+See the [qualification contract](docs/adr/0007-chembl-evidence-snapshots.md)
+and [fixture attribution](crates/panacea-core/tests/fixtures/chembl37/README.md).
+
+The release benchmark used Rust 1.95.0 on arm64 macOS with
+`cargo bench --locked -p panacea-core --features chembl --bench chembl`.
+Times below are medians and observed ranges over nine in-memory samples.
+Each sample imports, reloads or writes 5,000 snapshots, or projects a cached
+affinity 250,000 times. The snapshot writer reuses a buffer during measurement.
+
+| Workload | Median [min, max] ns/item |
+| --- | ---: |
+| Source import | 64254.01 [61979.79, 73319.35] |
+| Snapshot reload | 69872.23 [64659.07, 71652.70] |
+| Cached affinity projection | 3.64 [3.48, 4.37] |
+| Snapshot write to a reused buffer | 381.15 [359.68, 392.78] |
+
+The handle occupies 256 bytes in binary32 and 280 bytes in binary64.
+On reload both borrow the four source records from the 35,523-byte archive.
+Unescaped assay description text borrows the source. The archived size
+includes original target annotations.
 
 ## 0.3.2 PK qualification
 

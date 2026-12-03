@@ -2,6 +2,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "chembl")]
+extern crate std;
+
 mod affinity;
 pub use affinity::{Affinity, AffinityError, EvidenceKind, Measure};
 
@@ -10,6 +13,9 @@ pub use assay::{
     AssayConditions, AssayContext, AssayError, AssayMethod, AssayReagent, BindingSite,
     InhibitionMode, Ph, ProteinConformation,
 };
+
+#[cfg(feature = "chembl")]
+pub mod chembl;
 
 mod chemical;
 pub use chemical::{ChemblId, CompoundId, InchiKey};
