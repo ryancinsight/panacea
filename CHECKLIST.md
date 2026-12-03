@@ -5,7 +5,9 @@
 - [x] Verify Rust compilation and formatting (v0.1.0 hosted CI)
 - [x] Verify and pin Aequitas concentration provider (other providers pending)
 - [x] Replace provisional scalar concentrations with Aequitas types (v0.1.1 merged; hosted CI passed)
-- [ ] Qualify direct Eunomia generic scalar contract (v0.1.2 candidate)
+- [x] Qualify direct Eunomia generic scalar contract (v0.1.2 merged; hosted CI passed)
+- [ ] Qualify chemical identity contract (v0.1.3 candidate; CI pending)
+- [ ] Verify registry identity and crosswalks against source records; preserve salt, stereo and protonation distinctions
 - [ ] Acquire independently verified PK and assay-specific affinity data
 - [ ] Import and qualify original exploratory Python model; correct and validate mass balance and injury assumptions before calibration
 - [ ] Register reviewed gitlink and provider metadata in Atlas

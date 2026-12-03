@@ -1,6 +1,8 @@
 use aequitas::systems::si::quantities::MolarConcentration;
 use eunomia::RealField;
 
+use crate::CompoundId;
+
 /// Distinct assay quantities; conversion requires an explicit scientific model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Measure {
@@ -25,7 +27,7 @@ pub enum EvidenceKind {
 pub struct Affinity<'a, T: RealField = f64> {
     pub measure: Measure,
     pub concentration: MolarConcentration<T>,
-    pub compound: &'a str,
+    pub compound: CompoundId<'a>,
     pub target: &'a str,
     pub species: &'a str,
     pub assay: &'a str,
@@ -39,15 +41,9 @@ impl<T: RealField> Affinity<'_, T> {
     pub fn is_valid(&self) -> bool {
         self.concentration.into_base().is_finite()
             && self.concentration.into_base() > T::ZERO
-            && [
-                self.compound,
-                self.target,
-                self.species,
-                self.assay,
-                self.source,
-            ]
-            .iter()
-            .all(|s| !s.trim().is_empty())
+            && [self.target, self.species, self.assay, self.source]
+                .iter()
+                .all(|s| !s.trim().is_empty())
     }
 }
 
@@ -60,7 +56,7 @@ mod tests {
         let mut a = Affinity {
             measure: Measure::Ki,
             concentration: MolarConcentration::from_base(T::ONE),
-            compound: "fixture",
+            compound: CompoundId::PubChem(core::num::NonZeroU64::MIN),
             target: "fixture",
             species: "human",
             assay: "synthetic test",
@@ -96,7 +92,7 @@ mod tests {
         let mut a: Affinity<'_, f64> = Affinity {
             measure: Measure::Ki,
             concentration: MolarConcentration::from_unit::<MicromolePerLiter>(1.0),
-            compound: "fixture",
+            compound: CompoundId::PubChem(core::num::NonZeroU64::MIN),
             target: "fixture",
             species: "human",
             assay: "synthetic test",
