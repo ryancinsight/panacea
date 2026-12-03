@@ -1,4 +1,45 @@
-# Gap audit · 0.4.2
+# Gap audit · 0.4.3
+
+## 0.4.3 analytical PK precision
+
+On 0.4.2 at `cef1cb99a48032c11c25eebf5cabca6b3c1a578b`, the widened
+Decimal reference reproduces remaining-amount errors of 22 ULPs in one
+binary32 case and 88 ULPs in one binary64 case. The 88 added oracle
+rows qualify finite nonexact rate-time products and representable times
+adjacent to the half-life crossover. All 228 rows pass the reference test
+with the existing acceptance bounds. The exact subnormal and signed-zero
+regressions remain in the suite. See the
+[normal decay analysis](docs/analytical-pk-reference.md#normal-decay).
+
+Five alternating runs on arm64 macOS with Rust 1.95.0 compare
+`cargo bench --locked -p panacea-core --bench pk` on both revisions.
+Both builds use the same harness and compiler profile. Each run measures
+nine samples of 250,000 corpus iterations. The table reports medians of
+run medians, with minima and maxima across all samples in ns/item.
+
+| PK workload | 0.4.2 median [min, max] | 0.4.3 median [min, max] |
+| --- | ---: | ---: |
+| Ordinary evaluation | 6.88 [6.68, 8.16] | 5.06 [4.92, 7.44] |
+| Binary64 normal decay, nonexact product | 5.63 [5.54, 5.89] | 5.34 [5.24, 5.46] |
+| Binary32 normal decay, nonexact product | 4.58 [4.45, 4.95] | 4.07 [3.96, 4.13] |
+| Zero rate or elapsed time | 1.34 [1.27, 1.40] | 1.50 [1.46, 1.58] |
+| Subnormal rate-time evaluation | 31.05 [29.88, 40.52] | 30.87 [29.81, 41.29] |
+
+Zero rate or elapsed time costs 0.16 ns more at these medians. The
+subnormal ranges overlap. The model and the state each occupy 12 bytes in
+binary32 and 24 bytes in binary64. The regular path uses scalar temporaries
+and no heap allocation. Enabling the existing libm architecture feature
+allows Eunomia's fused operation to use supported native instructions in
+default-feature-free builds. Portable targets retain the libm fallback.
+
+## 0.5.0 provider readiness
+
+Prometheus owns species balance and reaction network assembly. Its
+[manifest at the audited source revision](https://github.com/ryancinsight/prometheus/blob/c7d2cd990476ccf38d1d7b3c997a0134a4d4c5ec/Cargo.toml)
+names `prometheus-kinetics` 0.1.0 on the Aequitas 0.5 and Eunomia 0.12
+cohort. The crates.io sparse index returned HTTP 404 for that package
+and Cargo could not resolve it. Verify the owner-published crate from a
+clean consumer before introducing the compartment PK dependency.
 
 ## 0.4.2 format compatibility
 

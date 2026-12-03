@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.3
+
+### Fixed
+
+- Recover the native rounding residual of finite rate-time products when
+  it can materially affect normal one-compartment decay.
+
+### Changed
+
+- Evaluate one transcendental per ordinary result by computing the smaller
+  complementary fraction directly. Reuse the same product residual in
+  the scaled path and enable libm's hardware selection through the existing
+  Eunomia scalar operation. The model and state layouts stay allocation-free.
+
 ## 0.4.2
 
 ### Fixed

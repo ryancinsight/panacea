@@ -14,7 +14,9 @@ identified reagents and molecular context. Assay conditions preserve missing
 values. See the [changelog](CHANGELOG.md) for the 0.2.0 assay-field migration.
 
 The [analytical PK reference](docs/analytical-pk-reference.md) includes a runnable
-abstract tracer example with closed-form mass balance.
+abstract tracer example with closed-form mass balance. The native scalar
+solver evaluates complementary decay fractions with one transcendental on
+the ordinary path.
 
 
 Affinity concentrations preserve [reported uncertainty and limits](docs/adr/0006-qualified-affinity-evidence.md).

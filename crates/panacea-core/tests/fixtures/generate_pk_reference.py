@@ -95,6 +95,21 @@ def fixtures(fraction_bits, exponent_bits, unpack):
 
     yield "exact", (maximum, one, Decimal(4096), quantum)
 
+    # The wider decimal evaluation uses the exact product of the decoded
+    # rate and time. Native multiplication usually rounds these products
+    # even though the exponential and both reported values remain normal.
+    half_life = ieee_bits(ln_two, fraction_bits, exponent_bits)
+    for label in (half_life - 1, half_life, half_life + 1):
+        yield "ordinary", (Decimal(7), one, unpack(label), Decimal(3))
+    for fraction in (Decimal("0.5"), Decimal("0.75"), Decimal("0.875")):
+        for rate in (Decimal("0.7"), Decimal("1.1"), Decimal("2.3")):
+            yield "ordinary", (Decimal(7), rate, fraction * decay_boundary / rate, Decimal(3))
+    regular_rng = Random(403)
+    for _ in range(32):
+        rate = Decimal(regular_rng.randrange(71, 511)) / 113
+        elapsed = Decimal(regular_rng.randrange(1, 128)) * decay_boundary / (128 * rate)
+        yield "ordinary", (Decimal(7), rate, elapsed, Decimal(3))
+
     for _ in range(32):
         significand = Decimal(rng.randrange(1 << fraction_bits, 2 << fraction_bits))
         amount = significand * Decimal(2) ** (

@@ -14,6 +14,9 @@ chembl = ["dep:serde", "dep:serde_json"]
 [dependencies]
 aequitas.workspace = true
 eunomia.workspace = true
+# Enable native fused arithmetic where libm supports it. Eunomia continues
+# to supply the scalar operation, including the portable no_std fallback.
+libm = { version = "0.2.16", default-features = false, features = ["arch"] }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 
