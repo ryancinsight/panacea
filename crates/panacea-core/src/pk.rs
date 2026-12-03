@@ -82,7 +82,10 @@ impl<T: RealField> OneCompartment<T> {
         let v = self.volume.into_base();
         let x = k * t;
         let decay = (-x).exp();
-        let remaining = if a > T::ZERO && decay == T::ZERO {
+        // Eunomia's RealField currently has f32/f64 implementations. For
+        // these IEEE formats 4 / MAX is a conservative normal-value floor.
+        let normal_floor = T::from_f64(4.0) / T::max_value();
+        let remaining = if a > T::ZERO && decay < normal_floor {
             (a.ln() - x).exp()
         } else {
             a * decay
@@ -94,12 +97,23 @@ impl<T: RealField> OneCompartment<T> {
         } else {
             a * -(-x).exp_m1()
         };
-        // Recover concentration when the intermediate amount rounded to zero.
-        let concentration = if a > T::ZERO && remaining == T::ZERO {
-            (a.ln() - v.ln() - x).exp()
-        } else {
-            remaining / v
-        };
+        // A rounded subnormal remaining amount can lose most of its
+        // significant bits even when concentration is well scaled.
+        let concentration =
+            if a == T::ZERO || x == T::ZERO || remaining >= normal_floor && decay >= normal_floor {
+                remaining / v
+            } else {
+                let initial_concentration = a / v;
+                if initial_concentration.is_finite() && initial_concentration >= normal_floor {
+                    if decay >= normal_floor {
+                        initial_concentration * decay
+                    } else {
+                        (initial_concentration.ln() - x).exp()
+                    }
+                } else {
+                    (a.ln() - v.ln() - x).exp()
+                }
+            };
         if !concentration.is_finite() {
             return Err(PkError::ConcentrationOutOfRange);
         }
@@ -250,5 +264,59 @@ mod tests {
             .eliminated
             .into_base();
         assert!((eliminated / 1e-100 - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn subnormal_amount_does_not_round_concentration_f64() {
+        let tiny = f64::from_bits(1);
+        let model = OneCompartment::new(
+            AmountOfSubstance::from_base(tiny),
+            Volume::from_base(tiny),
+            Frequency::from_base(1.0),
+        )
+        .unwrap();
+        let state = model.at(Time::from_base((4.0_f64 / 3.0).ln())).unwrap();
+        assert_eq!(state.remaining.into_base(), tiny);
+        assert_eq!(state.eliminated.into_base(), 0.0);
+        assert!(
+            (state.concentration.into_base() - 0.75).abs() < 4.0 * f64::EPSILON,
+            "{:?}",
+            state.concentration
+        );
+    }
+
+    #[test]
+    fn subnormal_amount_does_not_round_concentration_f32() {
+        let tiny = f32::from_bits(1);
+        let model = OneCompartment::new(
+            AmountOfSubstance::from_base(tiny),
+            Volume::from_base(tiny),
+            Frequency::from_base(1.0),
+        )
+        .unwrap();
+        let state = model.at(Time::from_base((4.0_f32 / 3.0).ln())).unwrap();
+        assert_eq!(state.remaining.into_base(), tiny);
+        assert_eq!(state.eliminated.into_base(), 0.0);
+        assert!(
+            (state.concentration.into_base() - 0.75).abs() < 4.0 * f32::EPSILON,
+            "{:?}",
+            state.concentration
+        );
+    }
+
+    #[test]
+    fn subnormal_decay_does_not_round_a_well_scaled_result() {
+        let amount = 2.0_f64.powi(1000);
+        let model = OneCompartment::new(
+            AmountOfSubstance::from_base(amount),
+            Volume::from_base(1.0),
+            Frequency::from_base(1.0),
+        )
+        .unwrap();
+        let elapsed = 1074.0 * core::f64::consts::LN_2 - 0.75_f64.ln();
+        let expected = 0.75 * 2.0_f64.powi(-74);
+        let state = model.at(Time::from_base(elapsed)).unwrap();
+        assert!((state.remaining.into_base() / expected - 1.0).abs() < 1e-12);
+        assert!((state.concentration.into_base() / expected - 1.0).abs() < 1e-12);
     }
 }
