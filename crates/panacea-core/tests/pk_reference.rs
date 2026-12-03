@@ -45,6 +45,21 @@ fn compare<T: RealField>(
             for (actual, reference) in values {
                 assert_eq!(encode(actual), reference, "{words:x?}");
             }
+        } else if mode == "scaled" {
+            // Compare on the output lattice so the tolerance also works
+            // when the correct result is subnormal.
+            for (actual, reference) in values {
+                assert!(actual.is_finite() && actual >= T::ZERO);
+                assert_eq!(actual == T::ZERO, reference == 0, "{words:x?}");
+                let ulps = encode(actual).abs_diff(reference);
+                assert!(
+                    ulps <= 4,
+                    "{words:x?}: {actual:?} versus {:?} ({ulps} ulps)",
+                    decode(reference)
+                );
+            }
+            let accounted = state.remaining.into_base() + state.eliminated.into_base();
+            assert!(encode(accounted).abs_diff(amount) <= 4, "{words:x?}");
         } else {
             let two = T::ONE + T::ONE;
             let four = two + two;
@@ -90,7 +105,7 @@ fn independent_high_precision_reference_covers_both_scalar_formats() {
                 _ => panic!("unknown fixture format {format}"),
             }
         }
-        assert_eq!(checked, [54, 54]);
+        assert_eq!(checked, [70, 70]);
     });
 }
 
