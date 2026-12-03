@@ -1,19 +1,18 @@
-# Checklist · 0.3.2
+# Checklist · 0.4.0
 
-Source baseline: 0.3.1 at `069fbe2ef1d78e37f4f06b368f6b5813887370df`.
-Future patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
+Source baseline: 0.3.2 at `ac347a9a2f13a2914e194ab1d8469e21fc9637c7`.
+Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
-## Active patch
+## Evidence ingestion
 
-- [x] [patch] Reproduce the draft's subnormal product regressions and the remaining elimination and concentration midpoint errors.
-- [x] [patch] Derive the underflow rounding rule and verify native-scalar output against analytical and independent fixtures.
-- [x] [patch] Verify signed zero, adjacent values, saturation, concentration overflow, and balance in both native precisions.
-- [x] [patch] Record ordinary, zero-rate, and subnormal evaluation costs and model/state storage.
-- [ ] [patch] Verify the packaged archive and exact integration revision before release.
+- [x] [minor] Qualify one ChEMBL literature binding observation and verify its release, document, assay, molecule, and target identities.
+- [x] [minor] Preserve the reported value, unit, relation, and quality flags. Verify missing conditions and distinguish assay taxonomy from target taxonomy.
+- [x] [minor] Round-trip raw source records and typed values through a versioned file archive in both native precisions.
+- [x] [minor] Verify mismatch, unsupported interpretation, invalid scalar, schema, and write-error paths.
+- [x] [minor] Measure import, cached projection, and archive writing while retaining the default `no_std` core.
+- [ ] [minor] Verify hosted CI and the crate artifact on the exact integration revision before release.
 
-The 0.3.1 hosted integration run passed. The next planned capability is
-[0.4.0 evidence ingestion](docs/ROADMAP.md#planned-pre-10-lines).
-A 0.3.3 patch remains available for a confirmed compatibility or packaging defect.
+Next patch target: [0.4.1 import validation](docs/ROADMAP.md#planned-pre-10-lines).
 
 ## Completed work and later gates
 
@@ -25,7 +24,6 @@ A 0.3.3 patch remains available for a confirmed compatibility or packaging defec
 - [x] [minor] Preserve affinity concentration uncertainty and limit qualifiers.
 - [x] [minor] Verify inline and borrowed assay storage, parser equivalence, and validation in native precision.
 - [x] [minor] Resolve the Aequitas registry dependency and verify the packaged core with an independent consumer.
-- [ ] [minor] Ingest reported evidence using the qualified concentration and assay contracts.
 - [ ] [minor] Verify identities and crosswalks against registries, including variants, binding sites, and complex stoichiometry.
 - [ ] [minor] Acquire independently verified PK and assay-specific affinity data.
 - [ ] [minor] Qualify the exploratory model against mass-balance and independent evidence criteria before calibration.

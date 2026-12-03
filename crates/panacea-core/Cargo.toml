@@ -8,9 +8,14 @@ description = "Evidence contracts for computational pharmacology"
 
 rust-version.workspace = true
 
+[features]
+chembl = ["dep:serde", "dep:serde_json"]
+
 [dependencies]
 aequitas.workspace = true
 eunomia.workspace = true
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest = { version = "1", default-features = false, features = ["std"] }
@@ -24,3 +29,12 @@ harness = false
 [[bench]]
 name = "pk"
 harness = false
+
+[[example]]
+name = "chembl_snapshot"
+required-features = ["chembl"]
+
+[[bench]]
+name = "chembl"
+harness = false
+required-features = ["chembl"]

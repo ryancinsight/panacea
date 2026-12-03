@@ -1,12 +1,50 @@
-# Gap audit · 0.3.2
+# Gap audit · 0.4.0
 
 | Gap | Evidence or exit criterion |
 | --- | --- |
 | Free-text assay context | ADR 0005 and the public API tests cover absent context, invalid values and full reported conditions. |
-| Affinity uncertainty and assay comparability | Qualified concentrations preserve the reported form. Source ingestion and comparability move to 0.4.0 after the active 0.3.x qualification work. |
+| Affinity uncertainty and assay comparability | The qualified ChEMBL adapter retains raw source records and explicit qualifiers. Cross-source comparability, batch replay, and duplicate adjudication remain separate gates. |
 | Numerical qualification beyond the analytical PK reference | The 0.3.2 analytical and independent fixture checks qualify the reference arithmetic. Model calibration against independent observations remains a separate gate. |
 | Atlas promotion | Atlas ADR 0056 requires a named first consumer and interface, an ownership audit, an accepted contract, and an acyclic architecture check. Generic species reaction-network laws are Prometheus's responsibility under ADR 0058. Asclepius owns biological-response laws under ADR 0028. |
 | Registry distribution | The crate archive builds with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Registry publication and the post-publication consumer check remain separate release steps. |
+
+## 0.4.0 ChEMBL qualification
+
+The real ChEMBL 37 fixture exercised source-to-affinity-to-file round trips in
+binary32 and binary64. Its standardized 18,100 nM converts to 0.0181 mol/m³
+before rounding. The native unit conversion uses one coherent scale.
+The source's potential-duplicate flag, assay taxonomy, target taxonomy, and
+original value remain visible. Unknown conditions stay absent in the typed view.
+The negative cases check identity joins, variant and interval eligibility,
+scalar bounds, archive version, and a write to a read-only file.
+See the [qualification contract](docs/adr/0007-chembl-evidence-snapshots.md)
+and [fixture attribution](crates/panacea-core/tests/fixtures/chembl37/README.md).
+
+The release benchmark used Rust 1.95.0 on arm64 macOS with
+`cargo bench --locked -p panacea-core --features chembl --bench chembl`.
+Three baseline/candidate pairs use the same inputs and build settings.
+Times are medians of run medians, with minima and maxima across all
+27 samples per workload. Each sample imports, reloads or writes 5,000
+snapshots, or reads a cached affinity 250,000 times. The writer reuses a buffer.
+
+| Workload | Median [min, max] ns/item |
+| --- | ---: |
+| Source import | 64655.37 [64115.24, 93763.75] |
+| Snapshot reload | 64732.00 [64298.46, 67234.46] |
+| Cached affinity projection | 3.59 [3.50, 3.89] |
+| Cached projection with a 4 KiB blank source note | 3.55 [3.47, 3.74] |
+| Snapshot write to a reused buffer | 361.25 [348.90, 372.98] |
+
+The initial ingestion revision `f93abba791e4df30d36f45f2302ad21be0ebd109`
+scanned the blank note on every projection, measuring 1980.14
+[1878.55, 2768.51] ns/item for that workload. The validated view now resolves
+note presence once on import or reload. Projection time is independent of source
+note length, and the snapshot still preserves the original field.
+
+The handle occupies 256 bytes in binary32 and 280 bytes in binary64.
+On reload both borrow the four source records from the 35,523-byte archive.
+Unescaped assay description text borrows the source. The archived size
+includes original target annotations.
 
 ## 0.3.2 PK qualification
 
@@ -16,6 +54,13 @@ The Decimal corpus covers 54 cases in each native precision, and the
 subnormal lattice test checks 129 rates per precision. The original draft
 reproduces the two midpoint failures. The qualified path preserves
 positive-time tie direction and zero-time ties-to-even division.
+
+The subsequent late-decay fix merged at
+`48dd06438023401751d3cf61f0ecd96e70564006` and expands the corpus to 70
+cases per precision. An independent run reproduced an 11-ULP binary32
+difference on the preceding source revision. The same corpus passes on the
+new baseline, with finite late-concentration recovery and mass balance
+checked against the Decimal reference.
 
 Benchmarked the same workload against 0.3.1 at
 `069fbe2ef1d78e37f4f06b368f6b5813887370df` and 0.3.2 on arm64 macOS,

@@ -40,17 +40,17 @@ fn main() {
             Some(protein)
         })
         .collect();
-    measure("ChEMBL accession", corpus::CHEMBL.len(), || {
+    measure::<250_000>("ChEMBL accession", corpus::CHEMBL.len(), || {
         for &(value, expected) in black_box(corpus::CHEMBL) {
             assert_eq!(black_box(ChemblId::new(value)).is_some(), expected);
         }
     });
-    measure("InChIKey", corpus::INCHI_KEYS.len(), || {
+    measure::<250_000>("InChIKey", corpus::INCHI_KEYS.len(), || {
         for &(value, expected) in black_box(corpus::INCHI_KEYS) {
             assert_eq!(black_box(InchiKey::new(value)).is_some(), expected);
         }
     });
-    measure("UniProt accession", corpus::PROTEINS.len(), || {
+    measure::<250_000>("UniProt accession", corpus::PROTEINS.len(), || {
         for case in black_box(corpus::PROTEINS) {
             assert_eq!(
                 black_box(ProteinId::new(case.input)).is_some(),
@@ -58,12 +58,12 @@ fn main() {
             );
         }
     });
-    measure("UniProt parse and read", corpus::PROTEINS.len(), || {
+    measure::<250_000>("UniProt parse and read", corpus::PROTEINS.len(), || {
         for case in black_box(corpus::PROTEINS) {
             black_box(ProteinId::new(case.input).map(|id| (id.accession(), id.isoform())));
         }
     });
-    measure("UniProt lookup", proteins.len(), || {
+    measure::<250_000>("UniProt lookup", proteins.len(), || {
         for protein in black_box(&proteins) {
             black_box((protein.accession(), protein.isoform()));
         }
@@ -72,7 +72,7 @@ fn main() {
         ("Assay metadata", metadata),
         ("Assay conditions", conditions),
     ] {
-        measure(label, contexts.len(), || {
+        measure::<250_000>(label, contexts.len(), || {
             for (context, expected) in black_box(&contexts) {
                 assert_eq!(black_box(context.validate()), *expected);
             }

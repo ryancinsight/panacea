@@ -1,9 +1,8 @@
 # Incremental roadmap
 
-The next planned capability is **0.4.0 evidence ingestion**. The
-[checklist](../CHECKLIST.md) records the 0.3.2 analytical PK qualification.
-A 0.3.3 patch remains conditional on a confirmed compatibility or packaging
-regression. The [gap audit](../gap_audit.md) records verification evidence.
+The [checklist](../CHECKLIST.md) records the 0.4.0 ChEMBL evidence-ingestion
+milestone. The next patch target is **0.4.1 import validation**. The
+[gap audit](../gap_audit.md) records verification evidence.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
 ## Version and release rules
@@ -63,7 +62,7 @@ versions, permissions, and acceptance criteria are recorded.
 
 | Line | Scope of the `.0` milestone and its exit gate | Planned compatible patch work and individual exits |
 | --- | --- | --- |
-| **0.4.x** | **0.4.0 [minor] · Evidence ingestion.** Ingest a qualified source through a documented, versioned evidence format. Preserve source attribution, registry identity, units, qualifiers, uncertainty, and missing fields. Verify source-to-record-to-persistence round trips on real, cited fixtures. | **0.4.1 [patch] · Import validation.** Use source fixtures to verify rejection and attribution for malformed, duplicate, ambiguous, and incomplete records. **0.4.2 [patch] · Format compatibility.** Verify lossless round trips for supported schema revisions and replay interrupted or repeated imports without duplicating accepted evidence. |
+| **0.4.x** | **0.4.0 [minor] · Evidence ingestion.** [Ingest qualified ChEMBL literature binding observations](adr/0007-chembl-evidence-snapshots.md) through a versioned evidence format. Preserve source attribution, registry identity, units, qualifiers, uncertainty, and missing fields. Verify source-to-record-to-persistence round trips on real, cited fixtures. | **0.4.1 [patch] · Import validation.** Use source fixtures to verify rejection and attribution for malformed, duplicate, ambiguous, and incomplete records. **0.4.2 [patch] · Format compatibility.** Verify lossless round trips for supported schema revisions and replay interrupted or repeated imports without duplicating accepted evidence. |
 | **0.5.x** | **0.5.0 [minor] · Compartment PK.** Introduce typed compartment mass balance and stoichiometric coupling through the owning Atlas providers. Verify a complete compartment slice against analytical or manufactured balances before qualifying stiff integration. | **0.5.1 [patch] · Conservation and positivity.** Check closed and open systems, limiting transfers, and dimensional consistency against independent balances. **0.5.2 [patch] · Integration qualification.** Verify expected convergence and stiff-path error bounds on documented reference problems. Profile time and storage on the same workloads before and after compatible changes. |
 | **0.6.x** | **0.6.0 [minor] · PBPK and exposure.** Qualify absorption, elimination, free plasma and brain exposure, barrier competition, and metabolite accounting within the supported model. Use independently documented PK reference cases before expanding coverage. | **0.6.1 [patch] · Exposure and balance.** Check analytical limiting cases and mass and exposure accounting under the documented assumptions. **0.6.2 [patch] · Reference interoperability.** Replay supported PK-Sim or MoBi comparison cases with pinned versions, explicit species and unit mappings, and explained residuals. |
 | **0.7.x** | **0.7.0 [minor] · Target engagement and pharmacodynamics.** Qualify binding, inhibition, transport, and enzyme kinetics against measured evidence. Establish supported links to response, feedback, interactions, and exposure uncertainty through the applicable providers. | **0.7.1 [patch] · Kinetic boundaries.** Verify analytical limits, dimensional consistency, and distinct handling of binding and response endpoints. **0.7.2 [patch] · Response reproducibility.** Replay supported time courses and uncertainty cases against reference values. Verify that invalid conditions produce explicit diagnostics. |

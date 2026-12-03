@@ -22,3 +22,17 @@ Records with a shared assay can borrow one context. Records with a unique assay
 can keep it inline. The [changelog](CHANGELOG.md#030) describes the field and
 provider-source migration. Reproduce the validation microbenchmarks with
 `cargo bench --locked -p panacea-core --bench validation`.
+
+
+The optional `chembl` feature imports qualified ChEMBL literature binding
+observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
+Run the example with captured status, activity, assay, and target JSON objects:
+
+```sh
+cargo run --locked -p panacea-core --features chembl --example chembl_snapshot -- \
+  status.json activity.json assay.json target.json > snapshot.json
+```
+
+The [attributed ChEMBL 37 fixture](crates/panacea-core/tests/fixtures/chembl37/README.md)
+contains a complete input set. API users can reload the snapshot from a string
+and obtain a typed affinity view in the requested scalar precision.

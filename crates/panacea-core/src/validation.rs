@@ -1,4 +1,4 @@
-use core::str::FromStr;
+use core::{num::NonZeroU64, str::FromStr};
 
 use eunomia::RealField;
 
@@ -35,4 +35,9 @@ pub(crate) fn parse_positive_decimal<T: FromStr>(digits: &str) -> Option<T> {
         Some(b'1'..=b'9') => digits.parse().ok(),
         _ => None,
     }
+}
+
+#[inline]
+pub(crate) fn parse_chembl_accession(value: &str) -> Option<NonZeroU64> {
+    parse_positive_decimal(value.strip_prefix("CHEMBL")?)
 }
