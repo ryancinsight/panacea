@@ -9,19 +9,16 @@ const LN_2_LO: f64 = 1.428_606_820_309_417_3e-6;
 
 #[cold]
 #[inline(never)]
-pub(super) fn remaining_and_concentration<T: RealField>(a: T, v: T, k: T, t: T, x: T) -> (T, T) {
-    // Even binary64 MAX / min_subnormal is below 2^2098. Beyond this
-    // limit the decay is below 2^-4096, so both outputs round to zero.
-    // This also covers an overflowing rate-time product.
-    if x >= T::from_f64(4096.0) {
-        return (T::ZERO, T::ZERO);
-    }
-
-    // Write exp(-k*t) as exp(n*ln(2) - k*t) * 2^-n. Recover the low part
-    // of k*t with a fused operation because late decay amplifies its error.
+pub(super) fn remaining_and_concentration<T: RealField>(
+    a: T,
+    v: T,
+    x: T,
+    product_error: T,
+) -> (T, T) {
+    // Write exp(-k*t) as exp(n*ln(2) - k*t) * 2^-n and subtract the
+    // supplied low part of the rate-time product during reduction.
     let count = (x * T::from_f64(core::f64::consts::LOG2_E)).to_f64() as i32;
     let n = T::from_integer(i64::from(count));
-    let product_error = k.scalar_fmadd(t, -x);
     let residual = n.scalar_fmadd(T::from_f64(LN_2_HI), -x);
     let fraction = n
         .scalar_fmadd(T::from_f64(LN_2_LO), residual - product_error)

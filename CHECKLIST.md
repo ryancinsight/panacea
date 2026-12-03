@@ -1,8 +1,15 @@
-# Checklist · 0.4.2
+# Checklist · 0.4.3
 
-Source baseline: 0.4.1 at `709b72554b66cc9b1223391cc1d23219ad57134b`.
+Source baseline: 0.4.2 at `cef1cb99a48032c11c25eebf5cabca6b3c1a578b`.
 
-## Format compatibility
+## Analytical PK precision
+
+- [x] [patch] Reproduce the normal-decay error with independent Decimal references.
+- [x] [patch] Qualify the shared rate-time residual and complementary fractions in both native precisions, including signed zero, saturation and subnormal boundaries.
+- [x] [patch] Compare throughput and storage using identical baseline and candidate workloads.
+- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+
+## 0.4.2 format compatibility
 
 - [x] [patch] Verify the version-1 payload and exact reserialization in both native precisions.
 - [x] [patch] Verify repeated replay and destination preservation on validation and write failure.

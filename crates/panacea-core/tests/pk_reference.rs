@@ -105,7 +105,7 @@ fn independent_high_precision_reference_covers_both_scalar_formats() {
                 _ => panic!("unknown fixture format {format}"),
             }
         }
-        assert_eq!(checked, [70, 70]);
+        assert_eq!(checked, [114, 114]);
     });
 }
 

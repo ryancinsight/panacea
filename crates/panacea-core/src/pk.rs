@@ -4,6 +4,7 @@ use aequitas::systems::si::quantities::{
 };
 use eunomia::RealField;
 
+mod decay;
 mod scaled_decay;
 mod underflow;
 
@@ -91,15 +92,19 @@ impl<T: RealField> OneCompartment<T> {
         // binade. Use its exponent to recover the exact subnormal lattice.
         let two = T::ONE + T::ONE;
         let normal_floor = (two * two) / T::max_value();
-        let (remaining, eliminated, concentration) =
-            if x < normal_floor && a > T::ZERO && k > T::ZERO && t > T::ZERO {
+        let (remaining, eliminated, concentration) = if x == T::ZERO {
+            if (a > T::ZERO) & (k > T::ZERO) & (t > T::ZERO) {
                 underflow::amounts(a, k, t, v, normal_floor)
-            } else if x == T::ZERO {
+            } else {
                 // Multiplication retains the existing signed-zero result.
                 (a, a * x, a / v)
-            } else {
-                regular_amounts(a, v, k, t, x, normal_floor)
-            };
+            }
+        } else if x < normal_floor && a > T::ZERO {
+            // A nonzero product of validated inputs implies both are positive.
+            underflow::amounts(a, k, t, v, normal_floor)
+        } else {
+            regular_amounts(a, v, k, t, x, normal_floor)
+        };
         if !concentration.is_finite() {
             return Err(PkError::ConcentrationOutOfRange);
         }
@@ -113,14 +118,21 @@ impl<T: RealField> OneCompartment<T> {
 
 #[inline]
 fn regular_amounts<T: RealField>(a: T, v: T, k: T, t: T, x: T, normal_floor: T) -> (T, T, T) {
-    let decay = (-x).exp();
+    // Even binary64 MAX / min_subnormal is below 2^2098. A rounded
+    // product at least 4096 implies exact decay below 2^-4095, so
+    // remaining amount and concentration both round to zero.
+    if x >= T::from_f64(4096.0) {
+        let remaining = a * T::ZERO;
+        return (remaining, a, remaining);
+    }
+    let (decay, loss, error) = decay::fractions(k, t, x);
     let remaining = a * decay;
-    // exp_m1 avoids cancellation near zero.
-    let eliminated = a * -(-x).exp_m1();
+    let eliminated = a * loss;
     if a == T::ZERO || remaining >= normal_floor && decay >= normal_floor {
         return (remaining, eliminated, remaining / v);
     }
-    let (remaining, concentration) = scaled_decay::remaining_and_concentration(a, v, k, t, x);
+    let error = error.unwrap_or_else(|| decay::product_error(k, t, x));
+    let (remaining, concentration) = scaled_decay::remaining_and_concentration(a, v, x, error);
     (remaining, eliminated, concentration)
 }
 
