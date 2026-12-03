@@ -20,3 +20,7 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 [[bench]]
 name = "validation"
 harness = false
+
+[[bench]]
+name = "pk"
+harness = false

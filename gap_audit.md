@@ -1,12 +1,39 @@
-# Gap audit · 0.3.1
+# Gap audit · 0.3.2
 
 | Gap | Evidence or exit criterion |
 | --- | --- |
 | Free-text assay context | ADR 0005 and the public API tests cover absent context, invalid values and full reported conditions. |
 | Affinity uncertainty and assay comparability | Qualified concentrations preserve the reported form. Source ingestion and comparability move to 0.4.0 after the active 0.3.x qualification work. |
-| Numerical qualification beyond the analytical PK reference | Use the analytical PK boundary gate in 0.3.2. Require independent observations before claiming generalization beyond the reference model. |
+| Numerical qualification beyond the analytical PK reference | The 0.3.2 analytical and independent fixture checks qualify the reference arithmetic. Model calibration against independent observations remains a separate gate. |
 | Atlas promotion | Atlas ADR 0056 requires a named first consumer and interface, an ownership audit, an accepted contract, and an acyclic architecture check. Generic species reaction-network laws are Prometheus's responsibility under ADR 0058. Asclepius owns biological-response laws under ADR 0028. |
 | Registry distribution | The crate archive builds with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Registry publication and the post-publication consumer check remain separate release steps. |
+
+## 0.3.2 PK qualification
+
+The closed-form oracle and rounding argument are documented in the
+[analytical reference](docs/analytical-pk-reference.md#rate-time-underflow).
+The Decimal corpus covers 54 cases in each native precision, and the
+subnormal lattice test checks 129 rates per precision. The original draft
+reproduces the two midpoint failures. The qualified path preserves
+positive-time tie direction and zero-time ties-to-even division.
+
+Benchmarked the same workload against 0.3.1 at
+`069fbe2ef1d78e37f4f06b368f6b5813887370df` and 0.3.2 on arm64 macOS,
+Rust 1.95.0, with `cargo bench --locked -p panacea-core --bench pk`.
+Five pairs alternate baseline and candidate. Each run reports nine samples
+of 250,000 corpus iterations. Times are medians of run medians and observed
+sample ranges in ns/item.
+
+| PK workload | 0.3.1 median [min, max] | 0.3.2 median [min, max] |
+| --- | ---: | ---: |
+| Ordinary evaluation | 7.77 [7.40, 8.58] | 7.30 [6.55, 7.69] |
+| Zero rate or elapsed time | 5.24 [4.97, 5.57] | 1.43 [1.35, 1.63] |
+| Subnormal rate-time evaluation | 8.81 [8.56, 9.18] | 32.04 [30.78, 33.27] |
+
+The ordinary ranges overlap. The zero-rate path omits the transcendental
+calls. The slower underflow path performs exact integer arithmetic with a
+24-byte product on the stack. The model and result each occupy 12 bytes
+in binary32 and 24 bytes in binary64.
 
 ## 0.3.1 validation qualification
 
