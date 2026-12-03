@@ -15,3 +15,10 @@ values. See the [changelog](CHANGELOG.md) for the 0.2.0 assay-field migration.
 
 The [analytical PK reference](docs/analytical-pk-reference.md) includes a runnable
 abstract tracer example with closed-form mass balance.
+
+
+Affinity concentrations preserve [reported uncertainty and limits](docs/adr/0006-qualified-affinity-evidence.md).
+Records with a shared assay can borrow one context. Records with a unique assay
+can keep it inline. The [changelog](CHANGELOG.md#030) describes the field and
+provider-source migration. Reproduce the validation microbenchmarks with
+`cargo bench --locked -p panacea-core --bench validation`.

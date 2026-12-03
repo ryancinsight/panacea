@@ -4,6 +4,8 @@ use aequitas::systems::si::quantities::{
 };
 use eunomia::RealField;
 
+use crate::validation::{finite_nonnegative, finite_positive};
+
 /// An invalid model input or an unrepresentable result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PkError {
@@ -52,13 +54,13 @@ impl<T: RealField> OneCompartment<T> {
         rate: Frequency<T>,
     ) -> Result<Self, PkError> {
         let (a, v, k) = (initial.into_base(), volume.into_base(), rate.into_base());
-        if !a.is_finite() || a < T::ZERO {
+        if !finite_nonnegative(a) {
             return Err(PkError::InitialAmount);
         }
-        if !v.is_finite() || v <= T::ZERO {
+        if !finite_positive(v) {
             return Err(PkError::Volume);
         }
-        if !k.is_finite() || k < T::ZERO {
+        if !finite_nonnegative(k) {
             return Err(PkError::EliminationRate);
         }
         Ok(Self {
@@ -74,7 +76,7 @@ impl<T: RealField> OneCompartment<T> {
     /// Returns an error for invalid time or unrepresentable concentration.
     pub fn at(&self, elapsed: Time<T>) -> Result<CompartmentState<T>, PkError> {
         let t = elapsed.into_base();
-        if !t.is_finite() || t < T::ZERO {
+        if !finite_nonnegative(t) {
             return Err(PkError::ElapsedTime);
         }
         let a = self.initial.into_base();
@@ -82,7 +84,7 @@ impl<T: RealField> OneCompartment<T> {
         let v = self.volume.into_base();
         let x = k * t;
         let decay = (-x).exp();
-        // Eunomia's RealField currently has f32/f64 implementations. For
+        // Eunomia's RealField implementations use binary32 or binary64. For
         // these IEEE formats 4 / MAX is a conservative normal-value floor.
         let normal_floor = T::from_f64(4.0) / T::max_value();
         let remaining = if a > T::ZERO && decay < normal_floor {

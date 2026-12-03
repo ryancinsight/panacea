@@ -2,6 +2,8 @@
 
 use core::num::{NonZeroU32, NonZeroU64};
 
+use crate::validation::parse_positive_decimal;
+
 /// NCBI taxonomy identifier, distinct from a gene identifier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TaxonId(pub NonZeroU32);
@@ -24,12 +26,7 @@ impl<'a> ProteinId<'a> {
     #[must_use]
     pub fn new(value: &'a str) -> Option<Self> {
         let (accession, isoform) = match value.split_once('-') {
-            Some((accession, suffix)) => {
-                if suffix.starts_with('0') || !suffix.bytes().all(|b| b.is_ascii_digit()) {
-                    return None;
-                }
-                (accession, Some(suffix.parse().ok()?))
-            }
+            Some((accession, suffix)) => (accession, Some(parse_positive_decimal(suffix)?)),
             None => (value, None),
         };
         if !valid_accession(accession.as_bytes()) {
