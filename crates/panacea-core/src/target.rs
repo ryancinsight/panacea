@@ -64,7 +64,9 @@ fn valid_accession(bytes: &[u8]) -> bool {
             && bytes[2..5].iter().copied().all(alnum)
             && bytes[5].is_ascii_digit();
     }
-    bytes[2..].chunks_exact(4).all(|block| {
+    // The checked accession lengths leave exactly one or two four-byte groups.
+    let (groups, _) = bytes[2..].as_chunks::<4>();
+    groups.iter().all(|block| {
         block[0].is_ascii_uppercase()
             && alnum(block[1])
             && alnum(block[2])
