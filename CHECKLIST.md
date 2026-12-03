@@ -6,7 +6,10 @@
 - [x] Verify and pin Aequitas concentration provider (other providers pending)
 - [x] Replace provisional scalar concentrations with Aequitas types (v0.1.1 merged; hosted CI passed)
 - [x] Qualify direct Eunomia generic scalar contract (v0.1.2 merged; hosted CI passed)
-- [ ] Qualify chemical identity contract (v0.1.3 candidate; CI pending)
+- [x] Qualify chemical identity contract (v0.1.3 merged; hosted CI passed)
+- [ ] Qualify molecular target identity (v0.1.4 candidate; CI pending)
+- [ ] Verify protein accession, isoform, taxonomy and complex membership against source registries
+- [ ] Add sequence-versioned variants, binding sites and transporter conformations in subsequent patches
 - [ ] Verify registry identity and crosswalks against source records; preserve salt, stereo and protonation distinctions
 - [ ] Acquire independently verified PK and assay-specific affinity data
 - [ ] Import and qualify original exploratory Python model; correct and validate mass balance and injury assumptions before calibration
