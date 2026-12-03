@@ -1,16 +1,21 @@
-# Checklist · 0.4.1
+# Checklist · 0.4.2
 
-Source baseline: 0.4.0 candidate at `b83031e89aaa60b960f743c29b0f79c77b318a71`.
+Source baseline: 0.4.1 at `709b72554b66cc9b1223391cc1d23219ad57134b`.
+
+## Format compatibility
+
+- [x] [patch] Verify the version-1 payload and exact reserialization in both native precisions.
+- [x] [patch] Verify repeated replay and destination preservation on validation and write failure.
+- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+
 Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
-## Import validation
+## 0.4.1 import validation
 
 - [x] [patch] Reject positional source records, target components and snapshot envelopes.
 - [x] [patch] Qualify duplicate and malformed projected members with source attribution, and reject missing interval, text and variant fields on both entry points.
 - [x] [patch] Preserve version-1 archives from complete source captures, typed values in both native precisions and borrowed source storage.
-- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
-
-Next patch target: [0.4.2 format compatibility](docs/ROADMAP.md#planned-pre-10-lines).
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.1 merge revision `709b72554b66cc9b1223391cc1d23219ad57134b`.
 
 ## 0.4.0 evidence ingestion
 
@@ -22,7 +27,7 @@ The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
 - [x] [minor] Round-trip raw source records and typed values through a versioned file archive in both native precisions.
 - [x] [minor] Verify mismatch, unsupported interpretation, invalid scalar, schema, and write-error paths.
 - [x] [minor] Measure import, cached projection, and archive writing while retaining the default `no_std` core.
-- [ ] [minor] Verify hosted CI and the crate artifact on the exact 0.4.0 integration revision before release.
+- [x] [minor] Verify hosted CI and crate packaging on 0.4.0 merge revision `d6d788bcfe3ed6c5240237be3fe8ad292c7e1aa0`.
 
 ## Completed work and later gates
 

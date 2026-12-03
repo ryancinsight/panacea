@@ -26,12 +26,17 @@ provider-source migration. Reproduce the validation microbenchmarks with
 
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
-Run the example with captured status, activity, assay, and target JSON objects:
+Pass the destination after the four captured source objects:
 
 ```sh
 cargo run --locked -p panacea-core --features chembl --example chembl_snapshot -- \
-  status.json activity.json assay.json target.json > snapshot.json
+  status.json activity.json assay.json target.json snapshot.json
 ```
+
+The example validates the inputs, writes a temporary file in the destination
+directory, and replaces the snapshot after the write succeeds. Replaying the
+same capture at the same path yields the same complete archive. Omit the
+destination to stream to standard output.
 
 The [attributed ChEMBL 37 fixture](crates/panacea-core/tests/fixtures/chembl37/README.md)
 contains a complete input set. API users can reload the snapshot from a string

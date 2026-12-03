@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.2
+
+### Fixed
+
+- The ChEMBL example accepts an output path and stages the archive there
+  before atomically replacing the previous snapshot. Repeating the same
+  import overwrites one archive with identical bytes. The example still
+  accepts four arguments for streaming to stdout.
+- Verify version-1 serialization across native precisions, including
+  unchanged provider payloads and explicit rejection of future revisions.
+
 ## 0.4.1
 
 ### Fixed

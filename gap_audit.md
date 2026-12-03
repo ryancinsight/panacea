@@ -1,4 +1,14 @@
-# Gap audit · 0.4.1
+# Gap audit · 0.4.2
+
+## 0.4.2 format compatibility
+
+The output-path replay test fails against 0.4.1 at
+`709b72554b66cc9b1223391cc1d23219ad57134b`. On the candidate a complete
+ChEMBL 37 replay produces one byte-identical archive through stdout and file
+output. Malformed input and a real process file-size-limit write error
+preserve the prior archive, and retry replaces it with the complete revised
+observation. The version-1 round-trip test checks source payload bytes,
+identifier attribution, native-precision values, and unknown schema rejection.
 
 | Gap | Evidence or exit criterion |
 | --- | --- |

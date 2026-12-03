@@ -1,8 +1,8 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks the **0.4.1 import-validation**
-candidate and its 0.4.0 ChEMBL evidence-ingestion prerequisite. The next
-patch target is **0.4.2 format compatibility**. The
+The [checklist](../CHECKLIST.md) tracks the **0.4.2 format-compatibility**
+candidate after 0.4.1 import validation. The next planned minor milestone is
+**0.5.0 compartment PK**. The
 [gap audit](../gap_audit.md) records verification evidence.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
