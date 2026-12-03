@@ -1,4 +1,4 @@
-# Gap audit · 0.3.0
+# Gap audit · 0.3.1
 
 | Gap | Evidence or exit criterion |
 | --- | --- |
@@ -8,13 +8,55 @@
 | Atlas promotion | Atlas ADR 0056 requires a named first consumer and interface, an ownership audit, an accepted contract, and an acyclic architecture check. Generic species reaction-network laws are Prometheus's responsibility under ADR 0058. Asclepius owns biological-response laws under ADR 0028. |
 | Registry distribution | The crate archive builds with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Registry publication and the post-publication consumer check remain separate release steps. |
 
-## Active qualification gap
+## 0.3.1 validation qualification
 
-The v0.3.0 measurements below characterize their original workloads.
-The [0.3.1 checklist](CHECKLIST.md#active-patch) requires a fixed corpus,
-matched timing runs with recorded spread, and shared-context layout
-accounting in both precisions. The [roadmap](docs/ROADMAP.md) owns future
-patch scopes and exit gates.
+The benchmark and corpus tests use the same fixed inputs for ChEMBL,
+InChIKey and UniProt identifiers, assay metadata, and assay conditions.
+The corpus checks exact fields and the first failing condition when several
+fields are invalid. Exhaustively mutating each InChIKey position over ASCII
+checks the fixed delimiter and uppercase letter classes. Existing property
+tests continue to compare canonical decimal parsing and Unicode blank text
+against independent checks.
+
+Build and run the same harness at the v0.3.0 source revision
+`7a040082a6fb2796a8aea9cb81cb7f27fdc82b83` and at v0.3.1 using
+`cargo bench --locked -p panacea-core --bench validation`. For the baseline,
+copy the current benchmark and `tests/common/validation_corpus.rs` into the
+baseline checkout before running. The figures below use Rust 1.95.0 on
+arm64 macOS with Cargo's default bench profile. Five paired runs alternate
+baseline and candidate. Each run takes nine samples of 250,000 corpus
+iterations. The table reports the median of run medians and the overall
+observed sample range in nanoseconds per item.
+
+| Workload | 0.3.0 median [min, max] | 0.3.1 median [min, max] |
+| --- | ---: | ---: |
+| ChEMBL accession | 4.57 [4.21, 4.85] | 4.28 [4.19, 4.58] |
+| InChIKey | 2.05 [1.98, 2.15] | 1.60 [1.57, 1.69] |
+| UniProt accession | 6.50 [6.06, 7.22] | 4.03 [3.61, 4.31] |
+| UniProt parse and read | 6.45 [5.86, 6.77] | 5.17 [4.80, 5.89] |
+| UniProt lookup | 0.48 [0.48, 0.52] | 4.17 [3.65, 4.92] |
+| Assay metadata | 3.98 [3.70, 4.74] | 3.75 [3.54, 4.26] |
+| Assay conditions | 11.03 [10.78, 11.80] | 10.59 [10.27, 11.01] |
+
+Reading an already-parsed accession now pays for safe UTF-8 validation.
+The combined parse-and-read benchmark improves. ChEMBL and assay timings
+have overlapping observed ranges, so they establish no clear speedup from
+this run.
+
+| Storage | 0.3.0 bytes | 0.3.1 bytes |
+| --- | ---: | ---: |
+| Protein identity | 24 | 16 |
+| Single precision, inline record | 248 | 240 |
+| Single precision, record with shared assay | 104 | 96 |
+| Single precision, shared assay context | 152 | 152 |
+| Double precision, inline record | 304 | 296 |
+| Double precision, record with shared assay | 128 | 120 |
+| Double precision, shared assay context | 184 | 184 |
+
+For one assay with 1,000 records, shared storage is the record size times
+1,000 plus one context. It falls from 104,152 to 96,152 bytes in single
+precision and from 128,184 to 120,184 bytes in double precision. These
+layout measurements exclude data behind borrowed strings and slices.
 
 ## Validation measurements
 

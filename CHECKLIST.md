@@ -1,15 +1,18 @@
-# Checklist · 0.3.1 target
+# Checklist · 0.3.1
 
 Source baseline: 0.3.0 at `7a040082a6fb2796a8aea9cb81cb7f27fdc82b83`.
 Future patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
 ## Active patch
 
-- [ ] [patch] Record the v0.3.1 throughput baseline and fixed corpus for identifier and assay validation.
-- [ ] [patch] Verify parser acceptance and first-error equivalence on the corpus.
-- [ ] [patch] Measure inline and shared assay storage in both native precisions and account for the shared context.
-- [ ] [patch] Repeat throughput measurements under matching conditions and record spread, environment, and trade-offs.
-- [ ] [patch] Verify the exact patch candidate and record the compatibility and CI results before release.
+- [x] [patch] Record the v0.3.1 throughput baseline and fixed corpus for identifier and assay validation.
+- [x] [patch] Verify parser acceptance and first-error equivalence on the corpus.
+- [x] [patch] Measure inline and shared assay storage in both native precisions and account for the shared context.
+- [x] [patch] Repeat throughput measurements under matching conditions and record spread, environment, and trade-offs.
+- [x] [patch] Verify patch API compatibility and the locked test and package gates locally.
+
+Hosted CI is required for the exact integration revision. The next planned
+development increment is [0.3.2 analytical PK qualification](docs/ROADMAP.md#03x-patch-gates).
 
 ## Completed work and later gates
 

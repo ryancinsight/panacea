@@ -15,6 +15,14 @@ pub(crate) fn finite_positive<T: RealField>(value: T) -> bool {
 /// Scan only until the first non-whitespace character.
 #[inline]
 pub(crate) fn has_text(value: &str) -> bool {
+    // ASCII is a single byte in UTF-8. In particular, use char's whitespace
+    // classification for vertical tab as well as the ASCII whitespace set.
+    if let Some(&first) = value.as_bytes().first()
+        && first.is_ascii()
+        && !char::from(first).is_whitespace()
+    {
+        return true;
+    }
     value.chars().any(|character| !character.is_whitespace())
 }
 

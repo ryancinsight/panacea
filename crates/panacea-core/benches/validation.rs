@@ -1,90 +1,102 @@
 use std::{hint::black_box, mem::size_of, time::Instant};
 
-use panacea_core::{Affinity, AssayConditions, AssayContext, AssayMethod, ChemblId, ProteinId};
+use eunomia::RealField;
+use panacea_core::{Affinity, AssayContext, ChemblId, InchiKey, ProteinId};
+
+#[path = "../tests/common/validation_corpus.rs"]
+mod corpus;
 
 fn measure(label: &str, inputs: usize, mut batch: impl FnMut()) {
-    const BATCHES: usize = 250_000;
+    const BATCHES: u32 = 250_000;
+    let inputs = u32::try_from(inputs).expect("fixed corpus size fits u32");
     let mut trials = [0.0; 9];
     for trial in &mut trials {
         let start = Instant::now();
         for _ in 0..BATCHES {
             batch();
         }
-        *trial = start.elapsed().as_nanos() as f64 / (BATCHES * inputs) as f64;
+        *trial = start.elapsed().as_secs_f64() * 1e9 / f64::from(BATCHES * inputs);
     }
     trials.sort_by(f64::total_cmp);
     println!(
-        "{label}: {:.2} ns/item (median of {} trials)",
-        trials[4],
-        trials.len()
+        "{label}: {:.2} [{:.2}, {:.2}] ns/item (median [min, max])",
+        trials[4], trials[0], trials[8]
+    );
+}
+
+fn layout<T: RealField>(label: &str) {
+    const RECORDS: usize = 1_000;
+    let inline = size_of::<Affinity<'static, T>>();
+    let shared = size_of::<Affinity<'static, T, &AssayContext<'static, T>>>();
+    let context = size_of::<AssayContext<'static, T>>();
+    println!("{label}: {inline} bytes inline, {shared} bytes shared + {context} per context");
+    println!(
+        "{label} for {RECORDS} records in one assay: {} bytes inline, {} bytes shared",
+        RECORDS * inline,
+        RECORDS * shared + context
     );
 }
 
 fn main() {
-    let chembl = [
-        "CHEMBL1",
-        "CHEMBL123456",
-        "CHEMBL18446744073709551615",
-        "CHEMBL18446744073709551616",
-        "CHEMBL+1",
-        "CHEMBL100000X",
-    ];
-    let proteins = [
-        "P12345",
-        "A0A023GPI8",
-        "P04150-2",
-        "P04150-4294967295",
-        "P04150-01",
-        "P04150-4294967296",
-    ];
-    let assays: [AssayContext<'_, f64>; 3] = [
-        AssayContext {
-            method: Some(AssayMethod::Reported("fluorescence binding")),
-            protocol: Some("protocol"),
-            conditions: AssayConditions {
-                measurement_notes: Some("calibrated response"),
-                ..AssayConditions::default()
-            },
-        },
-        AssayContext {
-            method: None,
-            protocol: Some("\u{2003} report"),
-            conditions: AssayConditions::default(),
-        },
-        AssayContext {
-            method: Some(AssayMethod::EnzymeActivity),
-            protocol: Some("\u{2003} \t"),
-            conditions: AssayConditions::default(),
-        },
-    ];
-    measure("ChEMBL accession", chembl.len(), || {
-        for value in black_box(&chembl) {
-            black_box(ChemblId::new(value));
+    let metadata = corpus::metadata();
+    let conditions = corpus::conditions();
+    let proteins: Vec<_> = corpus::PROTEINS
+        .iter()
+        .filter_map(|case| {
+            let expected = case.expected?;
+            let protein = ProteinId::new(case.input).expect("valid accession fixture");
+            assert_eq!(
+                (
+                    protein.accession(),
+                    protein.isoform().map(|isoform| isoform.get())
+                ),
+                expected
+            );
+            Some(protein)
+        })
+        .collect();
+    measure("ChEMBL accession", corpus::CHEMBL.len(), || {
+        for &(value, expected) in black_box(corpus::CHEMBL) {
+            assert_eq!(black_box(ChemblId::new(value)).is_some(), expected);
         }
     });
-    measure("UniProt accession", proteins.len(), || {
-        for value in black_box(&proteins) {
-            black_box(ProteinId::new(value));
+    measure("InChIKey", corpus::INCHI_KEYS.len(), || {
+        for &(value, expected) in black_box(corpus::INCHI_KEYS) {
+            assert_eq!(black_box(InchiKey::new(value)).is_some(), expected);
         }
     });
-    measure("Assay metadata", assays.len(), || {
-        for value in black_box(&assays) {
-            let _ = black_box(value.validate());
+    measure("UniProt accession", corpus::PROTEINS.len(), || {
+        for case in black_box(corpus::PROTEINS) {
+            assert_eq!(
+                black_box(ProteinId::new(case.input)).is_some(),
+                case.expected.is_some()
+            );
         }
     });
+    measure("UniProt parse and read", corpus::PROTEINS.len(), || {
+        for case in black_box(corpus::PROTEINS) {
+            black_box(ProteinId::new(case.input).map(|id| (id.accession(), id.isoform())));
+        }
+    });
+    measure("UniProt lookup", proteins.len(), || {
+        for protein in black_box(&proteins) {
+            black_box((protein.accession(), protein.isoform()));
+        }
+    });
+    for (label, contexts) in [
+        ("Assay metadata", metadata),
+        ("Assay conditions", conditions),
+    ] {
+        measure(label, contexts.len(), || {
+            for (context, expected) in black_box(&contexts) {
+                assert_eq!(black_box(context.validate()), *expected);
+            }
+        });
+    }
     println!(
-        "Double-precision affinity record: {} bytes inline, {} bytes shared",
-        size_of::<Affinity<'static>>(),
-        size_of::<Affinity<'static, f64, &AssayContext<'static, f64>>>(),
+        "Protein identity: {} bytes",
+        size_of::<ProteinId<'static>>()
     );
-    println!(
-        "Single-precision affinity record: {} bytes inline, {} bytes shared",
-        size_of::<Affinity<'static, f32>>(),
-        size_of::<Affinity<'static, f32, &AssayContext<'static, f32>>>(),
-    );
-    println!(
-        "Shared assay context: {} bytes for single, {} bytes for double precision",
-        size_of::<AssayContext<'static, f32>>(),
-        size_of::<AssayContext<'static, f64>>(),
-    );
+    layout::<f32>("Single-precision affinity");
+    layout::<f64>("Double-precision affinity");
 }

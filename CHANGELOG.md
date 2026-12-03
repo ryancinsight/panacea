@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1
+
+### Changed
+
+- Compact the private protein identity layout and check isoform separators at
+  their two legal offsets. Keep borrowed accessors, equality, hashing, and
+  debugging behavior.
+- Validate fixed InChIKey blocks and recognize leading ASCII assay text before
+  falling back to Unicode validation. Preserve identifier acceptance and
+  assay error order.
+- Reuse a fixed corpus for compatibility tests and throughput measurements.
+  Document native-precision record sizes and the cost of reading a previously
+  parsed accession in the gap audit.
+
 ## 0.3.0
 
 ### Breaking
