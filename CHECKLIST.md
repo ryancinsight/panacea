@@ -1,18 +1,28 @@
-# Checklist · 0.4.0
+# Checklist · 0.4.1
 
-Source baseline: 0.3.2 at `ac347a9a2f13a2914e194ab1d8469e21fc9637c7`.
+Source baseline: 0.4.0 candidate at `b83031e89aaa60b960f743c29b0f79c77b318a71`.
 Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
-## Evidence ingestion
+## Import validation
+
+- [x] [patch] Reject positional source records, target components and snapshot envelopes.
+- [x] [patch] Qualify duplicate and malformed projected members with source attribution, and reject missing interval, text and variant fields on both entry points.
+- [x] [patch] Preserve version-1 archives from complete source captures, typed values in both native precisions and borrowed source storage.
+- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+
+Next patch target: [0.4.2 format compatibility](docs/ROADMAP.md#planned-pre-10-lines).
+
+## 0.4.0 evidence ingestion
+
+The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
+`48dd06438023401751d3cf61f0ecd96e70564006`.
 
 - [x] [minor] Qualify one ChEMBL literature binding observation and verify its release, document, assay, molecule, and target identities.
 - [x] [minor] Preserve the reported value, unit, relation, and quality flags. Verify missing conditions and distinguish assay taxonomy from target taxonomy.
 - [x] [minor] Round-trip raw source records and typed values through a versioned file archive in both native precisions.
 - [x] [minor] Verify mismatch, unsupported interpretation, invalid scalar, schema, and write-error paths.
 - [x] [minor] Measure import, cached projection, and archive writing while retaining the default `no_std` core.
-- [ ] [minor] Verify hosted CI and the crate artifact on the exact integration revision before release.
-
-Next patch target: [0.4.1 import validation](docs/ROADMAP.md#planned-pre-10-lines).
+- [ ] [minor] Verify hosted CI and the crate artifact on the exact 0.4.0 integration revision before release.
 
 ## Completed work and later gates
 
