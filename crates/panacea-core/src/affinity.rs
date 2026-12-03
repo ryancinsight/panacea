@@ -50,8 +50,8 @@ impl<T: RealField> Affinity<'_, T> {
 mod tests {
     use super::*;
     use crate::{ProteinId, ProteinTarget, TaxonId};
-    use core::num::NonZeroU32;
     use aequitas::systems::si::units::MicromolePerLiter;
+    use core::num::NonZeroU32;
 
     fn fixture_target() -> TargetId<'static> {
         TargetId::Protein(ProteinTarget {
