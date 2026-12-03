@@ -1,7 +1,7 @@
 use aequitas::systems::si::quantities::MolarConcentration;
 use eunomia::RealField;
 
-use crate::CompoundId;
+use crate::{CompoundId, TargetId};
 
 /// Distinct assay quantities; conversion requires an explicit scientific model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,8 +28,7 @@ pub struct Affinity<'a, T: RealField = f64> {
     pub measure: Measure,
     pub concentration: MolarConcentration<T>,
     pub compound: CompoundId<'a>,
-    pub target: &'a str,
-    pub species: &'a str,
+    pub target: TargetId<'a>,
     pub assay: &'a str,
     pub source: &'a str,
     pub evidence: EvidenceKind,
@@ -41,7 +40,7 @@ impl<T: RealField> Affinity<'_, T> {
     pub fn is_valid(&self) -> bool {
         self.concentration.into_base().is_finite()
             && self.concentration.into_base() > T::ZERO
-            && [self.target, self.species, self.assay, self.source]
+            && [self.assay, self.source]
                 .iter()
                 .all(|s| !s.trim().is_empty())
     }
@@ -50,15 +49,23 @@ impl<T: RealField> Affinity<'_, T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{ProteinId, ProteinTarget, TaxonId};
     use aequitas::systems::si::units::MicromolePerLiter;
+    use core::num::NonZeroU32;
+
+    fn fixture_target() -> TargetId<'static> {
+        TargetId::Protein(ProteinTarget {
+            protein: ProteinId::new("P12345").expect("valid syntax"),
+            taxon: TaxonId(NonZeroU32::new(9606).expect("positive")),
+        })
+    }
 
     fn validate_native<T: RealField>() {
         let mut a = Affinity {
             measure: Measure::Ki,
             concentration: MolarConcentration::from_base(T::ONE),
             compound: CompoundId::PubChem(core::num::NonZeroU64::MIN),
-            target: "fixture",
-            species: "human",
+            target: fixture_target(),
             assay: "synthetic test",
             source: "test",
             evidence: EvidenceKind::Assumed,
@@ -93,8 +100,7 @@ mod tests {
             measure: Measure::Ki,
             concentration: MolarConcentration::from_unit::<MicromolePerLiter>(1.0),
             compound: CompoundId::PubChem(core::num::NonZeroU64::MIN),
-            target: "fixture",
-            species: "human",
+            target: fixture_target(),
             assay: "synthetic test",
             source: "test",
             evidence: EvidenceKind::Assumed,
