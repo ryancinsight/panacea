@@ -236,6 +236,33 @@ fn escaped_micromolar_values_use_the_native_provider_scale() {
 }
 
 #[test]
+fn whitespace_description_remains_in_archive_without_becoming_a_condition() {
+    trace::traced(|| {
+        let assay = info_span!("arrange").in_scope(|| {
+            let mut assay: serde_json::Value = serde_json::from_str(SOURCES.assay).unwrap();
+            assay["description"] = serde_json::Value::String(" \u{2003}\t\n".repeat(128));
+            serde_json::to_string(&assay).unwrap()
+        });
+        let (evidence, archive) = info_span!("act").in_scope(|| {
+            let evidence = ChemblEvidence::<f64>::ingest(ChemblSources {
+                assay: &assay,
+                ..SOURCES
+            })
+            .unwrap();
+            let mut archive = Vec::new();
+            evidence.write_snapshot(&mut archive).unwrap();
+            (evidence, String::from_utf8(archive).unwrap())
+        });
+        info_span!("assert").in_scope(|| {
+            let restored = ChemblEvidence::<f32>::read_snapshot(&archive).unwrap();
+            assert_eq!(evidence.affinity().assay.conditions.measurement_notes, None);
+            assert_eq!(restored.affinity().assay.conditions.measurement_notes, None);
+            assert_eq!(restored.source_json().assay, assay);
+        });
+    });
+}
+
+#[test]
 fn rejects_unrepresentable_values_before_writing_a_snapshot() {
     trace::traced(|| {
         for value in ["0", "-1", "NaN", "1e100", "1e-40", "unreported"] {

@@ -14,6 +14,14 @@ const SOURCES: ChemblSources<'static> = ChemblSources {
 
 fn main() {
     let evidence = ChemblEvidence::<f64>::ingest(SOURCES).expect("valid benchmark fixture");
+    let mut assay: serde_json::Value = serde_json::from_str(SOURCES.assay).unwrap();
+    assay["description"] = serde_json::Value::String(" ".repeat(4096));
+    let assay = serde_json::to_string(&assay).unwrap();
+    let whitespace = ChemblEvidence::<f64>::ingest(ChemblSources {
+        assay: &assay,
+        ..SOURCES
+    })
+    .unwrap();
     let mut bytes = Vec::new();
     evidence.write_snapshot(&mut bytes).unwrap();
     let saved = std::str::from_utf8(&bytes).unwrap();
@@ -28,6 +36,13 @@ fn main() {
     measure::<250_000>("Cached affinity projection", 1, || {
         black_box(black_box(&evidence).affinity());
     });
+    measure::<250_000>(
+        "Cached affinity with a 4 KiB whitespace-only note",
+        1,
+        || {
+            black_box(black_box(&whitespace).affinity());
+        },
+    );
     measure::<5_000>("Snapshot streaming to a reused buffer", 1, || {
         repeated_write.clear();
         evidence.write_snapshot(&mut repeated_write).unwrap();

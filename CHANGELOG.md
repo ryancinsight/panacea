@@ -14,6 +14,11 @@
 - A streaming file example and a ChEMBL 37 integration fixture. The default
   core retains its `no_std` dependency graph.
 
+### Changed
+
+- Resolve whether an assay description contains text during ingestion, so
+  repeated affinity projections do no source-text scanning.
+
 ## 0.3.2
 
 ### Fixed

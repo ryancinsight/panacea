@@ -118,10 +118,14 @@ impl<'a, T: RealField + FromStr + UnitScalar> ChemblEvidence<'a, T> {
         let target = protein_target(&target, &activity)?;
         let (measure, concentration) = estimate::standardized(&activity)?;
         provenance.data_validity_comment = activity.data_validity_comment.map(|comment| comment.0);
+        let description = assay
+            .description
+            .map(|description| description.0)
+            .filter(|description| has_text(description));
         let evidence = Self {
             raw,
             provenance,
-            description: assay.description.map(|description| description.0),
+            description,
             compound,
             target,
             measure,
@@ -149,7 +153,7 @@ impl<T: RealField> ChemblEvidence<'_, T> {
                 method: None,
                 protocol: Some(self.provenance.assay_id),
                 conditions: AssayConditions {
-                    measurement_notes: self.description.as_deref().filter(|text| has_text(text)),
+                    measurement_notes: self.description.as_deref(),
                     ..AssayConditions::default()
                 },
             },

@@ -22,16 +22,24 @@ and [fixture attribution](crates/panacea-core/tests/fixtures/chembl37/README.md)
 
 The release benchmark used Rust 1.95.0 on arm64 macOS with
 `cargo bench --locked -p panacea-core --features chembl --bench chembl`.
-Times below are medians and observed ranges over nine in-memory samples.
-Each sample imports, reloads or writes 5,000 snapshots, or projects a cached
-affinity 250,000 times. The snapshot writer reuses a buffer during measurement.
+Three baseline/candidate pairs use the same inputs and build settings.
+Times are medians of run medians, with minima and maxima across all
+27 samples per workload. Each sample imports, reloads or writes 5,000
+snapshots, or reads a cached affinity 250,000 times. The writer reuses a buffer.
 
 | Workload | Median [min, max] ns/item |
 | --- | ---: |
-| Source import | 64254.01 [61979.79, 73319.35] |
-| Snapshot reload | 69872.23 [64659.07, 71652.70] |
-| Cached affinity projection | 3.64 [3.48, 4.37] |
-| Snapshot write to a reused buffer | 381.15 [359.68, 392.78] |
+| Source import | 64655.37 [64115.24, 93763.75] |
+| Snapshot reload | 64732.00 [64298.46, 67234.46] |
+| Cached affinity projection | 3.59 [3.50, 3.89] |
+| Cached projection with a 4 KiB blank source note | 3.55 [3.47, 3.74] |
+| Snapshot write to a reused buffer | 361.25 [348.90, 372.98] |
+
+The initial ingestion revision `f93abba791e4df30d36f45f2302ad21be0ebd109`
+scanned the blank note on every projection, measuring 1980.14
+[1878.55, 2768.51] ns/item for that workload. The validated view now resolves
+note presence once on import or reload. Projection time is independent of source
+note length, and the snapshot still preserves the original field.
 
 The handle occupies 256 bytes in binary32 and 280 bytes in binary64.
 On reload both borrow the four source records from the 35,523-byte archive.

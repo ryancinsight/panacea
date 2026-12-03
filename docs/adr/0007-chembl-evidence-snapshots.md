@@ -12,8 +12,10 @@ the activity–assay–target–document joins, and any activity target-taxonomy
 identifier against the target record. The first qualified subset covers
 standardized literature binding rows with a direct single-protein target
 and one UniProt accession. Assay taxonomy and target taxonomy remain separate.
-The assay accession supplies the protocol identifier and the source description
-is retained. Structured parameters that require interpretation stay missing.
+The assay accession supplies the protocol identifier. The original description
+stays in the source record, and the adapter resolves blank descriptions once
+when constructing the typed projection. Structured parameters that require
+interpretation stay missing.
 A flagged potential duplicate or data-validity comment accompanies the
 observation. Callers can inspect the original records for further context.
 
