@@ -5,12 +5,9 @@ use panacea_core::chembl::{ChemblEvidence, ChemblSources};
 mod common;
 use common::measure;
 
-const SOURCES: ChemblSources<'static> = ChemblSources {
-    status: include_str!("../tests/fixtures/chembl37/status.json"),
-    activity: include_str!("../tests/fixtures/chembl37/activity.json"),
-    assay: include_str!("../tests/fixtures/chembl37/assay.json"),
-    target: include_str!("../tests/fixtures/chembl37/target.json"),
-};
+#[path = "../tests/common/chembl.rs"]
+mod fixture;
+use fixture::SOURCES;
 
 fn main() {
     let evidence = ChemblEvidence::<f64>::ingest(SOURCES).expect("valid benchmark fixture");

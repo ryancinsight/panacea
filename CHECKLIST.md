@@ -1,19 +1,26 @@
-# Checklist · 0.4.3
+# Checklist · 0.4.4
 
-Source baseline: 0.4.2 at `cef1cb99a48032c11c25eebf5cabca6b3c1a578b`.
+Source baseline: 0.4.3 at `633053e39a58614de3ed83b727277d366ffee945`.
 
-## Analytical PK precision
+## ChEMBL import and storage
+
+- [x] [patch] Share typed target decoding across import and replay and preserve error attribution and order.
+- [x] [patch] Verify compact native-precision storage and all supported concentration relations.
+- [x] [patch] Compare the same import, reload, projection, and archive workloads against the baseline.
+- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+
+## 0.4.3 analytical PK precision
 
 - [x] [patch] Reproduce the normal-decay error with independent Decimal references.
 - [x] [patch] Qualify the shared rate-time residual and complementary fractions in both native precisions, including signed zero, saturation and subnormal boundaries.
 - [x] [patch] Compare throughput and storage using identical baseline and candidate workloads.
-- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.3 merge revision `ac8cfbc0989c60e786a68dca53b550743226384e`.
 
 ## 0.4.2 format compatibility
 
 - [x] [patch] Verify the version-1 payload and exact reserialization in both native precisions.
 - [x] [patch] Verify repeated replay and destination preservation on validation and write failure.
-- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.2 merge revision `cef1cb99a48032c11c25eebf5cabca6b3c1a578b`.
 
 Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 

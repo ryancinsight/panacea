@@ -1,8 +1,8 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks the **0.4.3 analytical PK precision**
-patch after 0.4.2 format compatibility. The next planned minor milestone is
-**0.5.0 compartment PK**. The
+The [checklist](../CHECKLIST.md) tracks the **0.4.4 ChEMBL import and storage**
+patch after 0.4.3 analytical PK precision. The next planned minor milestone is
+**0.5.0 compartment PK**, gated on published Prometheus availability. The
 [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
@@ -76,6 +76,12 @@ The QSP scope in 0.8.0 retains LAT1/2, MCT1–10, TH, AADC, VMAT/VGLUT/VAMP,
 DAT, MAO/ALDH, TTL/VASH/MATCAP, synuclein, and mitochondrial and lysosomal
 pathways. Each enters the coupled reference case only after its component
 contract and verification evidence are recorded.
+
+### 0.4.4 import and storage qualification
+
+- [patch] Measure import, replay, cached projections, and record storage on the
+  same fixture and build settings as 0.4.3. Preserve complete archive payloads,
+  native-precision values, concentration relations, and rejected-record order.
 
 ## Stable release and maintenance
 

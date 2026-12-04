@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.4
+
+### Changed
+
+- Decode a qualified target component in the parent record's pass. Retain
+  source attribution, diagnostic precedence, and component-relative locations
+  when decoding fails.
+- Cache ChEMBL observations as one native concentration and its qualifier.
+  Expand to the general affinity contract when callers request the projection.
+- Share the attributed fixture between import, replay, and benchmark targets.
+
 ## 0.4.3
 
 ### Fixed

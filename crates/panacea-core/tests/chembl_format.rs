@@ -6,24 +6,25 @@ use tracing::info_span;
 #[path = "common/trace.rs"]
 mod trace;
 
-const STATUS: &str = include_str!("fixtures/chembl37/status.json");
-const ACTIVITY: &str = include_str!("fixtures/chembl37/activity.json");
-const ASSAY: &str = include_str!("fixtures/chembl37/assay.json");
-const TARGET: &str = include_str!("fixtures/chembl37/target.json");
+#[path = "common/chembl.rs"]
+mod fixture;
 
 #[test]
 fn version_one_provenance_survives_cross_precision_replay() {
     trace::traced(|| {
         let (legacy, expected) = info_span!("arrange").in_scope(|| {
+            let panacea_core::chembl::ChemblSources {
+                status, activity, assay, target
+            } = fixture::SOURCES;
             let legacy = format!(
-                r#"{{"records":{{"target": {TARGET}, "assay": {ASSAY},"status": {STATUS},"activity": {ACTIVITY}}},"schema_version":1}}"#
+                r#"{{"records":{{"target": {target}, "assay": {assay},"status": {status},"activity": {activity}}},"schema_version":1}}"#
             );
             let expected = format!(
                 r#"{{"schema_version":1,"records":{{"status":{},"activity":{},"assay":{},"target":{}}}}}"#,
-                STATUS.trim(),
-                ACTIVITY.trim(),
-                ASSAY.trim(),
-                TARGET.trim()
+                status.trim(),
+                activity.trim(),
+                assay.trim(),
+                target.trim()
             );
             (legacy, expected)
         });
