@@ -16,9 +16,31 @@ use eunomia::{RealField, UnitScalar};
 use super::{IngestError, source::Activity};
 use crate::{ConcentrationEstimate, LimitRelation, Measure, validation::finite_positive};
 
+// Qualified rows carry one scalar and a relation. The general Affinity
+// contract remains the only representation exposed to callers.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Standardized<T: RealField> {
+    pub(super) measure: Measure,
+    concentration: MolarConcentration<T>,
+    relation: Option<LimitRelation>,
+}
+
+impl<T: RealField> Standardized<T> {
+    #[inline]
+    pub(super) fn estimate(self) -> ConcentrationEstimate<T> {
+        match self.relation {
+            Some(relation) => ConcentrationEstimate::Limit {
+                threshold: self.concentration,
+                relation,
+            },
+            None => ConcentrationEstimate::point(self.concentration),
+        }
+    }
+}
+
 pub(super) fn standardized<T: RealField + FromStr + UnitScalar>(
     activity: &Activity<'_>,
-) -> Result<(Measure, ConcentrationEstimate<T>), IngestError> {
+) -> Result<Standardized<T>, IngestError> {
     let measure = match activity.standard_type {
         "Ki" => Measure::Ki,
         "Kd" => Measure::Kd,
@@ -48,19 +70,17 @@ pub(super) fn standardized<T: RealField + FromStr + UnitScalar>(
         .ok_or(IngestError::Invalid("standard_value"))?;
     let concentration = MolarConcentration::from_base(value.scale_by_factor(scale));
     let relation = match activity.standard_relation {
-        Some("=") => return Ok((measure, ConcentrationEstimate::point(concentration))),
-        Some("<") => LimitRelation::LessThan,
-        Some("<=") => LimitRelation::LessThanOrEqual,
-        Some(">") => LimitRelation::GreaterThan,
-        Some(">=") => LimitRelation::GreaterThanOrEqual,
+        Some("=") => None,
+        Some("<") => Some(LimitRelation::LessThan),
+        Some("<=") => Some(LimitRelation::LessThanOrEqual),
+        Some(">") => Some(LimitRelation::GreaterThan),
+        Some(">=") => Some(LimitRelation::GreaterThanOrEqual),
         Some(_) => return Err(IngestError::Unsupported("standard_relation")),
         None => return Err(IngestError::Invalid("standard_relation")),
     };
-    Ok((
+    Ok(Standardized {
         measure,
-        ConcentrationEstimate::Limit {
-            threshold: concentration,
-            relation,
-        },
-    ))
+        concentration,
+        relation,
+    })
 }

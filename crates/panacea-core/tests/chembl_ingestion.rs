@@ -9,12 +9,9 @@ use tracing::info_span;
 #[path = "common/trace.rs"]
 mod trace;
 
-const SOURCES: ChemblSources<'static> = ChemblSources {
-    status: include_str!("fixtures/chembl37/status.json"),
-    activity: include_str!("fixtures/chembl37/activity.json"),
-    assay: include_str!("fixtures/chembl37/assay.json"),
-    target: include_str!("fixtures/chembl37/target.json"),
-};
+#[path = "common/chembl.rs"]
+mod fixture;
+use fixture::SOURCES;
 
 #[test]
 fn real_sources_round_trip_without_losing_roles_or_fields() {

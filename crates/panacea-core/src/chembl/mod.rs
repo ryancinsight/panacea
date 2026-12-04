@@ -14,13 +14,14 @@ use eunomia::{RealField, UnitScalar};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Affinity, AssayConditions, AssayContext, ChemblId, CompoundId, ConcentrationEstimate,
-    EvidenceKind, Measure, ProteinId, ProteinTarget, TargetId, TaxonId,
+    Affinity, AssayConditions, AssayContext, ChemblId, CompoundId, EvidenceKind, ProteinId,
+    ProteinTarget, TargetId, TaxonId,
     validation::{has_text, parse_chembl_accession, parse_positive_decimal},
 };
 
 pub use error::{IngestError, SourceRecord};
-use source::{Activity, Assay, Component, Object, RawSources, Status, Target, parse, parse_object};
+use estimate::Standardized;
+use source::{Activity, Assay, RawSources, Status, Target, parse, parse_object, parse_target};
 
 const SCHEMA_VERSION: u32 = 1;
 
@@ -69,8 +70,7 @@ pub struct ChemblEvidence<'a, T: RealField = f64> {
     description: Option<Cow<'a, str>>,
     compound: ChemblId<'a>,
     target: ProteinTarget<'a>,
-    measure: Measure,
-    concentration: ConcentrationEstimate<T>,
+    standardized: Standardized<T>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -111,12 +111,12 @@ impl<'a, T: RealField + FromStr + UnitScalar> ChemblEvidence<'a, T> {
         let status: Status<'a> = parse_object(raw.status.get(), SourceRecord::Status)?;
         let activity: Activity<'a> = parse_object(raw.activity.get(), SourceRecord::Activity)?;
         let assay: Assay<'a> = parse_object(raw.assay.get(), SourceRecord::Assay)?;
-        let target: Target<'a> = parse_object(raw.target.get(), SourceRecord::Target)?;
+        let target = parse_target(raw.target.get())?;
         let mut provenance = join(&status, &activity, &assay, &target)?;
         let compound = ChemblId::new(activity.molecule_chembl_id)
             .ok_or(IngestError::Invalid("molecule_chembl_id"))?;
-        let target = protein_target(&target, &activity)?;
-        let (measure, concentration) = estimate::standardized(&activity)?;
+        let target = protein_target(target, &activity)?;
+        let standardized = estimate::standardized(&activity)?;
         provenance.data_validity_comment = activity.data_validity_comment.map(|comment| comment.0);
         let description = assay
             .description
@@ -128,8 +128,7 @@ impl<'a, T: RealField + FromStr + UnitScalar> ChemblEvidence<'a, T> {
             description,
             compound,
             target,
-            measure,
-            concentration,
+            standardized,
         };
         evidence
             .affinity()
@@ -145,8 +144,8 @@ impl<T: RealField> ChemblEvidence<'_, T> {
     #[must_use]
     pub fn affinity(&self) -> Affinity<'_, T> {
         Affinity {
-            measure: self.measure,
-            concentration: self.concentration,
+            measure: self.standardized.measure,
+            concentration: self.standardized.estimate(),
             compound: CompoundId::Chembl(self.compound),
             target: TargetId::Protein(self.target),
             assay: AssayContext {
@@ -285,7 +284,7 @@ fn join<'a>(
 }
 
 fn protein_target<'a>(
-    target: &Target<'a>,
+    target: Target<'a>,
     activity: &Activity<'a>,
 ) -> Result<ProteinTarget<'a>, IngestError> {
     if target.target_type != "SINGLE PROTEIN" || target.species_group_flag {
@@ -299,8 +298,7 @@ fn protein_target<'a>(
             return Err(IngestError::Mismatch("target_tax_id"));
         }
     }
-    let [Object(component)]: [Object<Component<'a>>; 1] =
-        parse(target.target_components.get(), SourceRecord::Target)?;
+    let component = target.target_components?;
     if component.component_type != "PROTEIN" {
         return Err(IngestError::Unsupported("target component type"));
     }
