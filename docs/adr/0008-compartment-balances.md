@@ -1,6 +1,6 @@
-# ADR 0008 · Typed compartment balances
+# ADR 0008: Typed compartment balances
 
-Status: Proposed
+Status: Accepted
 
 ## Decision
 
@@ -12,19 +12,18 @@ computes each compartment's stoichiometric production rate.
 
 The model borrows immutable topology, uses a common positional species order,
 and presents a compartment-major concentration state in SI units to Horae.
-For species (s) in compartment (i), write (C_{i,s}) for concentration
-and (V_i) for volume. A directed transfer with clearance (Q) produces
-amount flux (F = Q C_{i,s}). The source concentration derivative receives
-(-F/V_i). A receiving compartment (j) receives (+F/V_j). An external
+For species $s$ in compartment $i$, write $C_{i,s}$ for concentration
+and $V_i$ for volume. A directed transfer with clearance $Q$ produces
+amount flux $F = Q C_{i,s}$. The source concentration derivative receives
+$-F/V_i$. A receiving compartment $j$ receives $+F/V_j$. An external
 destination contributes only the source loss. Local reaction production is
-already a concentration derivative in (mathrm{mol,m^{-3},s^{-1}}).
+already a concentration derivative in mol/(m³·s).
 
-Summing (V_i,dC_{i,s}/dt) across compartments cancels every internal
+Summing $V_i\,dC_{i,s}/dt$ across compartments cancels every internal
 flux in exact arithmetic. External loss decreases the total by that flux.
-A reaction contributes according to the provider's stoichiometry.
-A reaction network that conserves species mass also conserves mass after
-multiplying its production rates by compartment volume. The caller supplies
-the same species ordering in each network and in the transfer configuration.
+Applying the same species weights to each volume-weighted reaction rate
+preserves any invariant shared by the local stoichiometric networks. The
+caller supplies the same species ordering in each network and transfer.
 
 ## Representation and dispatch
 
@@ -41,11 +40,14 @@ machine word. Configuration validates endpoint indices and quantities before
 evaluation. Invalid state length or concentrations preserve the supplied
 derivative. A provider or arithmetic failure during evaluation may leave a
 partial derivative. The caller receives a contextual error and can discard
-that buffer.
+that buffer. The evaluator accumulates in the selected scalar precision.
+An overflow in an individual rate or partial sum can produce an error
+even when the exact net derivative is finite.
 
 The direct path computes one flux and divides by the applicable volumes.
 When the intermediate flux is subnormal or overflows, native binary
-normalization keeps positive IEEE significands in ([1,2)). Multiplication
+normalization keeps positive IEEE significands in the half-open interval
+$[1,2)$. Multiplication
 and division of those significands stay in a finite, well-scaled range before
 the combined power of two is applied. The shared normalization also serves
 the analytical one-compartment solver.
