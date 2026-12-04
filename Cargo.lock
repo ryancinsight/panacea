@@ -149,6 +149,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
+name = "leto"
+version = "0.52.1"
+source = "git+https://github.com/ryancinsight/leto#b93820b4446ccb00d9522f0da32e07f6ca419522"
+dependencies = [
+ "aequitas",
+ "eunomia",
+ "serde",
+ "thiserror",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -188,6 +199,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "panacea-compartment-verification"
+version = "0.4.4"
+dependencies = [
+ "aequitas",
+ "eunomia",
+ "horae-time",
+ "panacea-core",
+ "prometheus-kinetics",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "panacea-core"
 version = "0.4.4"
 dependencies = [
@@ -216,6 +240,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "prometheus-kinetics"
+version = "0.1.0"
+source = "git+https://github.com/ryancinsight/prometheus?rev=90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978#90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978"
+dependencies = [
+ "aequitas",
+ "eunomia",
+ "horae-time",
+ "leto",
+ "typenum",
 ]
 
 [[package]]
@@ -378,6 +414,26 @@ dependencies = [
  "once_cell",
  "rustix",
  "windows-sys",
+]
+
+[[package]]
+name = "thiserror"
+version = "2.0.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+dependencies = [
+ "thiserror-impl",
+]
+
+[[package]]
+name = "thiserror-impl"
+version = "2.0.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
