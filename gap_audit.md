@@ -1,4 +1,35 @@
-# Gap audit · 0.4.3
+# Gap audit · 0.4.4
+
+## 0.4.4 ChEMBL import and storage
+
+The target decoder reads the sole component with the parent object and
+skips the retained annotations in that pass. A failed typed decode falls
+back to the borrowed decoder to preserve outer-record precedence and
+component-relative diagnostics. Failed target input can take an additional
+decode. Across 436 target cases, import and reload match 0.4.3 in both
+native precisions for projected values, archive bytes and diagnostics.
+
+Cached evidence stores one native concentration and its relation. The
+borrowed affinity projection supplies the full concentration representation,
+including missing uncertainty for point observations. The layout test
+reproduces the 256- and 280-byte baseline and verifies a smaller budget.
+
+Three alternating benchmark pairs on an Apple M4 Max with Rust 1.97.0 used
+the 0.4.3 source baseline `633053e39a58614de3ed83b727277d366ffee945`,
+the optimized candidate, and the same locked release settings and ChEMBL 37
+fixture. Times are medians of run medians with the observed 27-sample range.
+
+| Workload | 0.4.3, ns/item [min, max] | Optimized, ns/item [min, max] |
+| --- | ---: | ---: |
+| Source import | 64160.31 [63225.93, 71808.34] | 43997.43 [43492.33, 45658.34] |
+| Snapshot reload | 64409.45 [63521.63, 66010.98] | 44069.61 [43696.80, 44702.64] |
+| Cached affinity | 3.52 [3.33, 4.18] | 3.20 [3.05, 3.61] |
+| Cached affinity with a 4 KiB blank note | 3.52 [3.34, 3.92] | 3.17 [2.94, 3.53] |
+| Snapshot write to a reused buffer | 360.03 [338.53, 377.63] | 354.93 [339.92, 370.23] |
+
+Cached records use 240 bytes instead of 256 in binary32 and 248 instead
+of 280 in binary64. The fixture archive remains 35,523 bytes. Projection
+and write sample ranges overlap. The paired runs cover qualified imports.
 
 ## 0.4.3 analytical PK precision
 
@@ -40,6 +71,9 @@ names `prometheus-kinetics` 0.1.0 on the Aequitas 0.5 and Eunomia 0.12
 cohort. The crates.io sparse index returned HTTP 404 for that package
 and Cargo could not resolve it. Verify the owner-published crate from a
 clean consumer before introducing the compartment PK dependency.
+On 2026-12-04 the sparse index and `cargo info prometheus-kinetics@0.1.0`
+still found no publication. The provider's current source manifest at
+`90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978` still names 0.1.0.
 
 ## 0.4.2 format compatibility
 
