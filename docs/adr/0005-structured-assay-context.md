@@ -1,4 +1,6 @@
-# ADR 0005 · Structured assay context
+# ADR 0005: Structured assay context
+
+Status: Accepted
 
 ## Decision
 

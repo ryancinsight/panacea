@@ -1,5 +1,7 @@
 # ADR 0004: molecular target identities
 
+Status: Accepted
+
 Use registry-scoped borrowed UniProtKB identifiers and explicit NCBI taxonomy. The grammar follows https://www.uniprot.org/help/accession_numbers and https://www.uniprot.org/help/alternative_products . Preserve unspecified isoform separately from explicit isoform 1. A gene is not a protein binding target. Complex Portal CPX numeric identifiers distinguish complexes from single proteins; registry membership and subunit stoichiometry are not inferred. Target taxonomy describes the assayed protein, not the expression host. Crosswalks, accession history, sequence-versioned variants, conformations and binding sites require separate evidence and later sprints. Synthetic tests establish grammar and identity separation, not biological annotation correctness. No dynamic dispatch or allocation is introduced.
 
 ## 0.3.1 implementation refinement
