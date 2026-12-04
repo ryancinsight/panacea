@@ -1,4 +1,4 @@
-use core::convert::Infallible;
+use core::{convert::Infallible, fmt};
 
 /// An invalid compartment configuration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,6 +35,44 @@ pub enum ConfigurationError {
     },
 }
 
+impl fmt::Display for ConfigurationError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::Empty => formatter.write_str("at least one species and compartment are required"),
+            Self::StateSizeOverflow => {
+                formatter.write_str("compartment state length overflows usize")
+            }
+            Self::Volume { compartment } => write!(
+                formatter,
+                "compartment {compartment} needs a finite positive volume"
+            ),
+            Self::TransferSource { transfer } => {
+                write!(
+                    formatter,
+                    "transfer {transfer} has an undeclared source compartment"
+                )
+            }
+            Self::TransferDestination { transfer } => {
+                write!(
+                    formatter,
+                    "transfer {transfer} needs a distinct declared destination"
+                )
+            }
+            Self::TransferSpecies { transfer } => {
+                write!(formatter, "transfer {transfer} has an undeclared species")
+            }
+            Self::Clearance { transfer } => {
+                write!(
+                    formatter,
+                    "transfer {transfer} needs a finite nonnegative clearance"
+                )
+            }
+        }
+    }
+}
+
+impl core::error::Error for ConfigurationError {}
+
 /// A concentration balance could not be evaluated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -70,4 +108,47 @@ pub enum BalanceError<E = Infallible> {
         /// Index in the compartment-major derivative.
         index: usize,
     },
+}
+
+impl<E: fmt::Display> fmt::Display for BalanceError<E> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Shape {
+                expected,
+                state,
+                derivative,
+            } => write!(
+                formatter,
+                "state and derivative lengths must be {expected}, got {state} and {derivative}"
+            ),
+            Self::Concentration { index } => {
+                write!(
+                    formatter,
+                    "concentration {index} must be finite and nonnegative"
+                )
+            }
+            Self::Reaction { compartment, error } => {
+                write!(formatter, "reaction in compartment {compartment}: {error}")
+            }
+            Self::Scaling { transfer } => {
+                write!(
+                    formatter,
+                    "transfer {transfer} could not normalize its operands"
+                )
+            }
+            Self::Derivative { index } => {
+                write!(formatter, "concentration derivative {index} is nonfinite")
+            }
+        }
+    }
+}
+
+impl<E: core::error::Error + 'static> core::error::Error for BalanceError<E> {
+    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
+        // The standard Error boundary erases the concrete provider error.
+        match self {
+            Self::Reaction { error, .. } => Some(error),
+            _ => None,
+        }
+    }
 }

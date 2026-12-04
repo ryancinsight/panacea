@@ -45,5 +45,10 @@ name = "chembl"
 harness = false
 required-features = ["chembl"]
 
+[[bench]]
+name = "compartment_pk"
+harness = false
+required-features = ["compartment-pk"]
+
 [lints]
 workspace = true
