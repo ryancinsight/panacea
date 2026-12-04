@@ -1,0 +1,19 @@
+[package]
+name = "panacea-compartment-verification"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dev-dependencies]
+aequitas.workspace = true
+eunomia.workspace = true
+horae-time.workspace = true
+panacea-core = { path = "../../crates/panacea-core", features = ["compartment-pk"] }
+prometheus-kinetics = { version = "=0.1.0", git = "https://github.com/ryancinsight/prometheus", rev = "90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978", default-features = false, features = ["std"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[lints]
+workspace = true
