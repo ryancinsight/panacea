@@ -1,6 +1,7 @@
-# Checklist · Compartment PK development
+# Checklist · 0.5.0
 
 Source baseline: 0.4.4 at `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
+The reviewed compartment stack landed at `a8d57a982b55baf2453256d0273d2ea6b02ebfc1`.
 
 ## Compartment PK
 
@@ -9,7 +10,8 @@ Source baseline: 0.4.4 at `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
 - [x] [minor] Verify external clearance, volume-weighted conservation, range boundaries, and contextual input errors.
 - [x] [minor] Measure native concentration evaluation and the compact borrowed topology.
 - [x] [patch] Qualify the smaller model handle and block validator against the same transport workloads.
-- [ ] [minor] Verify hosted CI and the crate artifact on the exact integration revision before the authorized version commit.
+- [x] [minor] Review and merge the six compartment slices with green hosted checks on their exact heads.
+- [ ] [minor] Verify hosted CI on the version integration revision before registry publication.
 
 Next patch target: [0.5.1 conservation and positivity](docs/ROADMAP.md#planned-pre-10-lines).
 
