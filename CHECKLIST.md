@@ -1,8 +1,18 @@
-# Checklist · 0.4.4
+# Checklist · Compartment PK development
 
-Source baseline: 0.4.3 at `633053e39a58614de3ed83b727277d366ffee945`.
+Source baseline: 0.4.4 at `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
 
-## ChEMBL import and storage
+## Compartment PK
+
+- [x] [minor] Validate fixed volumes, mapped solute transfers, and the compartment-major concentration state.
+- [x] [minor] Compare the coupled Prometheus and Horae trajectory with the analytical tracer in both native precisions.
+- [x] [minor] Verify external clearance, volume-weighted conservation, range boundaries, and contextual input errors.
+- [x] [minor] Measure native concentration evaluation and the compact borrowed topology.
+- [ ] [minor] Verify hosted CI and the crate artifact on the exact integration revision before the authorized version commit.
+
+Next patch target: [0.5.1 conservation and positivity](docs/ROADMAP.md#planned-pre-10-lines).
+
+## 0.4.4 ChEMBL import and storage
 
 - [x] [patch] Share typed target decoding across import and replay and preserve error attribution and order.
 - [x] [patch] Verify compact native-precision storage and all supported concentration relations.

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Optional `compartment-pk` feature for typed, fixed-volume solute
+  transfer and external clearance. A generic Horae system evaluates
+  local reactions over borrowed concentration blocks.
+- A separate verification consumer couples the real Prometheus network to
+  the Panacea model and advances it with Horae in both native precisions.
+
+### Changed
+
+- Share native binary normalization with the analytical PK solver.
+  Optional receiving-compartment indices occupy one machine word.
+
 ## 0.4.4
 
 ### Changed
