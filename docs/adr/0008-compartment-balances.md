@@ -35,6 +35,15 @@ scalar and Horae reaction system. The default reaction type represents
 transport-only topology. The topology and workspaces belong to the caller.
 Derivative evaluation uses scalar temporaries and allocates no storage.
 
+The model stores the topology slices and the species stride. Construction
+checks the product of the stride and compartment count before evaluation
+uses it as the state length. Validation checks complete eight-value blocks,
+then locates the first invalid value in the earliest failing block or tail.
+The shared generic validator specializes separately for each scalar and
+predicate. This bounds extra validation for an early failure to one block.
+The receiving state index stays paired with its volume and resulting rate
+through either transport calculation.
+
 Optional destination indices use a transparent nonzero encoding to fit one
 machine word. Configuration validates endpoint indices and quantities before
 evaluation. Invalid state length or concentrations preserve the supplied

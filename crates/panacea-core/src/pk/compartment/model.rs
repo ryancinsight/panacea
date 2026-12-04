@@ -21,7 +21,6 @@ pub struct CompartmentSystem<'a, T: RealField, R = TransportOnly> {
     pub(super) compartments: &'a [Compartment<'a, T, R>],
     pub(super) transfers: &'a [SoluteTransfer<T>],
     pub(super) species: usize,
-    pub(super) state_len: usize,
 }
 
 impl<'a, T: RealField, R: ExplicitSystem<T>> CompartmentSystem<'a, T, R> {
@@ -41,7 +40,7 @@ impl<'a, T: RealField, R: ExplicitSystem<T>> CompartmentSystem<'a, T, R> {
         if species == 0 || compartments.is_empty() {
             return Err(ConfigurationError::Empty);
         }
-        let state_len = compartments
+        compartments
             .len()
             .checked_mul(species)
             .ok_or(ConfigurationError::StateSizeOverflow)?;
@@ -73,13 +72,13 @@ impl<'a, T: RealField, R: ExplicitSystem<T>> CompartmentSystem<'a, T, R> {
             compartments,
             transfers,
             species,
-            state_len,
         })
     }
 
     /// Length of each concentration, derivative, and integration workspace state.
     #[must_use]
     pub const fn state_len(&self) -> usize {
-        self.state_len
+        // Construction verifies the product. Both dimensions remain immutable.
+        self.compartments.len() * self.species
     }
 }

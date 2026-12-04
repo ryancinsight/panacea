@@ -1,9 +1,13 @@
+mod validation;
+
 use eunomia::RealField;
 use horae::{system::ExplicitSystem, time::Instant};
 
 use crate::validation::finite_nonnegative;
 
-use super::{BalanceError, CompartmentIndex, CompartmentSystem, flow::concentration_rates};
+use self::validation::first_invalid;
+
+use super::{BalanceError, CompartmentSystem, flow::concentration_rates};
 
 impl<T: RealField, R: ExplicitSystem<T>> ExplicitSystem<T> for CompartmentSystem<'_, T, R> {
     type Error = BalanceError<R::Error>;
@@ -20,14 +24,15 @@ impl<T: RealField, R: ExplicitSystem<T>> ExplicitSystem<T> for CompartmentSystem
         state: &[T],
         derivative: &mut [T],
     ) -> Result<(), Self::Error> {
-        if state.len() != self.state_len || derivative.len() != self.state_len {
+        let expected = self.state_len();
+        if state.len() != expected || derivative.len() != expected {
             return Err(BalanceError::Shape {
-                expected: self.state_len,
+                expected,
                 state: state.len(),
                 derivative: derivative.len(),
             });
         }
-        if let Some(index) = state.iter().position(|&value| !finite_nonnegative(value)) {
+        if let Some(index) = first_invalid(state, finite_nonnegative) {
             return Err(BalanceError::Concentration { index });
         }
 
@@ -58,22 +63,26 @@ impl<T: RealField, R: ExplicitSystem<T>> ExplicitSystem<T> for CompartmentSystem
                 continue;
             }
             let source_volume = self.compartments[source].volume.into_base();
-            let destination = transfer.destination.map(CompartmentIndex::get);
-            let destination_volume =
-                destination.map(|index| self.compartments[index].volume.into_base());
+            let destination = transfer.destination.map(|compartment| {
+                let index = compartment.get();
+                (
+                    index * self.species + transfer.species,
+                    self.compartments[index].volume.into_base(),
+                )
+            });
             let (loss, gain) =
-                concentration_rates(clearance, concentration, source_volume, destination_volume)
+                concentration_rates(clearance, concentration, source_volume, destination)
                     .ok_or(BalanceError::Scaling { transfer: index })?;
 
             // In exact arithmetic each internal flux contributes -F and +F
             // after multiplying each rate by its corresponding volume.
             derivative[source_index] -= loss;
-            if let (Some(destination), Some(gain)) = (destination, gain) {
-                derivative[destination * self.species + transfer.species] += gain;
+            if let Some((destination, gain)) = gain {
+                derivative[destination] += gain;
             }
         }
 
-        if let Some(index) = derivative.iter().position(|value| !value.is_finite()) {
+        if let Some(index) = first_invalid(derivative, |value| value.is_finite()) {
             return Err(BalanceError::Derivative { index });
         }
         Ok(())

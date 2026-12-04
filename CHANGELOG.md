@@ -14,6 +14,9 @@
 
 - Share native binary normalization with the analytical PK solver.
   Optional receiving-compartment indices occupy one machine word.
+- Derive the state dimension from the borrowed topology. Reuse a block
+  validator for concentrations and derivatives, preserving first-error
+  attribution. Carry each receiving index with its computed gain.
 
 ## 0.4.4
 

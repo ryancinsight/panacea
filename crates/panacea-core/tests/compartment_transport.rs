@@ -1,6 +1,7 @@
 #![cfg(feature = "compartment-pk")]
 
 use aequitas::systems::si::quantities::{Time, Volume, VolumetricFlowRate};
+use eunomia::RealField;
 use horae::{system::ExplicitSystem, time::Instant};
 use panacea_core::pk::compartment::{
     BalanceError, Compartment, CompartmentIndex, CompartmentSystem, ConfigurationError,
@@ -152,6 +153,141 @@ fn validation_rejects_topology_shape_and_unrepresentable_derivatives() {
                 model.evaluate(start, &[f64::MAX, 0.0], &mut derivative),
                 Err(BalanceError::Derivative { index: 0 })
             ));
+        });
+    });
+}
+
+#[test]
+fn validated_system_derives_state_shape_without_storing_it() {
+    trace::traced(|| {
+        let compartments = info_span!("arrange").in_scope(|| [0; 3]);
+        let (narrow, wide) = info_span!("act").in_scope(|| {
+            let narrow = compartments.map(|_| Compartment {
+                volume: Volume::from_base(1.0),
+                reactions: None,
+            });
+            let narrow = CompartmentSystem::<f32>::new(5, &narrow, &[]).unwrap();
+            let wide = compartments.map(|_| Compartment {
+                volume: Volume::from_base(1.0),
+                reactions: None,
+            });
+            let wide = CompartmentSystem::<f64>::new(5, &wide, &[]).unwrap();
+            (
+                (narrow.state_len(), size_of_val(&narrow)),
+                (wide.state_len(), size_of_val(&wide)),
+            )
+        });
+        info_span!("assert").in_scope(|| {
+            let budget = 2 * size_of::<&[()]>() + size_of::<usize>();
+            assert_eq!(narrow, (15, budget));
+            assert_eq!(wide, (15, budget));
+        });
+    });
+}
+
+#[test]
+fn internal_and_external_clearances_route_to_the_correct_species() {
+    fn verify<T: RealField>() {
+        let (compartments, transfers, state, start) = info_span!("arrange").in_scope(|| {
+            let compartments = [2, 4].map(|volume| Compartment {
+                volume: Volume::from_base(T::from_integer(volume)),
+                reactions: None,
+            });
+            let transfers = [
+                SoluteTransfer {
+                    source: index(0),
+                    destination: Some(index(1)),
+                    species: 1,
+                    clearance: VolumetricFlowRate::from_base(T::ONE),
+                },
+                SoluteTransfer {
+                    source: index(1),
+                    destination: Some(index(0)),
+                    species: 0,
+                    clearance: VolumetricFlowRate::from_base(T::from_integer(2)),
+                },
+                SoluteTransfer {
+                    source: index(0),
+                    destination: None,
+                    species: 0,
+                    clearance: VolumetricFlowRate::from_base(T::ONE / T::from_integer(2)),
+                },
+            ];
+            let state = [8, 4, 2, 6].map(T::from_integer);
+            let start = Instant::new(Time::from_base(T::ZERO)).ok().unwrap();
+            (compartments, transfers, state, start)
+        });
+        let derivative = info_span!("act").in_scope(|| {
+            let system = CompartmentSystem::<T>::new(2, &compartments, &transfers).unwrap();
+            let mut derivative = state;
+            system.evaluate(start, &state, &mut derivative).unwrap();
+            derivative
+        });
+        info_span!("assert").in_scope(|| {
+            // Internal amount fluxes cancel after multiplying by volume.
+            // The external clearance removes 0.5 * 8 from species zero.
+            assert!(derivative == [0, -2, -1, 1].map(T::from_integer));
+            let amount_rate = |species| {
+                derivative[species] * T::from_integer(2)
+                    + derivative[species + 2] * T::from_integer(4)
+            };
+            assert!(amount_rate(0) == T::from_integer(-4));
+            assert!(amount_rate(1) == T::ZERO);
+        });
+    }
+
+    trace::traced(|| {
+        verify::<f32>();
+        verify::<f64>();
+    });
+}
+
+#[test]
+fn block_validation_reports_the_first_invalid_position() {
+    trace::traced(|| {
+        const SPECIES: usize = 19;
+        let (compartments, transfers, start) = info_span!("arrange").in_scope(|| {
+            let compartments = [Compartment {
+                volume: Volume::from_base(1.0),
+                reactions: None,
+            }];
+            let transfers = [17, 11].map(|species| SoluteTransfer {
+                source: index(0),
+                destination: None,
+                species,
+                clearance: VolumetricFlowRate::from_base(2.0),
+            });
+            let start = Instant::new(Time::from_base(0.0)).unwrap();
+            (compartments, transfers, start)
+        });
+        let model = CompartmentSystem::<f64>::new(SPECIES, &compartments, &transfers).unwrap();
+        for index in [0, 7, 8, 15, 16, 18] {
+            let mut state = [1.0; SPECIES];
+            state[index] = -1.0;
+            state[SPECIES - 1] = f64::NAN;
+            let mut derivative = [3.0; SPECIES];
+            let result = info_span!("act", index)
+                .in_scope(|| model.evaluate(start, &state, &mut derivative));
+            info_span!("assert", index).in_scope(|| {
+                assert!(matches!(
+                    result,
+                    Err(BalanceError::Concentration { index: first }) if first == index
+                ));
+                assert_eq!(derivative, [3.0; SPECIES]);
+            });
+        }
+        let mut state = [1.0; SPECIES];
+        state[11] = f64::MAX;
+        state[17] = f64::MAX;
+        let mut derivative = [3.0; SPECIES];
+        let result = info_span!("act").in_scope(|| model.evaluate(start, &state, &mut derivative));
+        info_span!("assert").in_scope(|| {
+            assert!(matches!(
+                result,
+                Err(BalanceError::Derivative { index: 11 })
+            ));
+            assert_eq!(derivative[11], f64::NEG_INFINITY);
+            assert_eq!(derivative[17], f64::NEG_INFINITY);
         });
     });
 }
