@@ -42,3 +42,6 @@ required-features = ["chembl"]
 name = "chembl"
 harness = false
 required-features = ["chembl"]
+
+[lints]
+workspace = true
