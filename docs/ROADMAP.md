@@ -1,7 +1,7 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **compartment PK development**
-after 0.4.4 ChEMBL import and storage. Its planned minor release is 0.5.0. The next planned patch is
+The [checklist](../CHECKLIST.md) tracks **0.5.0 compartment PK**
+after 0.4.4 ChEMBL import and storage. The next planned patch is
 **0.5.1 conservation and positivity**. The
 [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
