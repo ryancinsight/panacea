@@ -5,10 +5,13 @@ use aequitas::systems::si::quantities::{
 use eunomia::RealField;
 
 mod decay;
+mod numeric;
 mod scaled_decay;
 mod underflow;
 
 use crate::validation::{finite_nonnegative, finite_positive};
+
+use numeric::normal_floor;
 
 /// An invalid model input or an unrepresentable result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,8 +93,7 @@ impl<T: RealField> OneCompartment<T> {
         let x = k * t;
         // For the supported IEEE formats, 4 / MAX lies in the first normal
         // binade. Use its exponent to recover the exact subnormal lattice.
-        let two = T::ONE + T::ONE;
-        let normal_floor = (two * two) / T::max_value();
+        let normal_floor = normal_floor::<T>();
         let (remaining, eliminated, concentration) = if x == T::ZERO {
             if (a > T::ZERO) & (k > T::ZERO) & (t > T::ZERO) {
                 underflow::amounts(a, k, t, v, normal_floor)
