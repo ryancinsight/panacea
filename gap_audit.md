@@ -16,11 +16,31 @@ Five release runs on an Apple M4 Max with Rust 1.97.0 used
 The transport workload has 32 compartments, four species, and 128 edges.
 Each run makes nine samples of 25,000 evaluations. The medians of the run
 medians were 412.20 ns in binary32 and 415.32 ns in binary64. The observed
-ranges were [402.87, 434.84] ns and [409.01, 439.58] ns. The borrowed
-model uses 48 bytes, each edge uses 32 bytes, and the optional destination
-uses 8 bytes in place of the conventional 16 on this target. Each
+ranges were [402.87, 434.84] ns and [409.01, 439.58] ns. The initial
+borrowed model used 48 bytes, each edge used 32 bytes, and the optional
+destination used 8 bytes in place of the conventional 16 on this target. Each
 evaluation uses the caller's state and derivative slices as the provider
-buffers. These timings characterize the new kernel.
+buffers.
+
+### Compartment validation and storage
+
+Five counterbalanced pairs on the same machine and workload compare
+`535b4882e0a78298ae2477b75f0df39f8c42e500` with the block validator,
+derived state length, and indexed receiving rate. Each time is the median
+of run medians with the range across all 45 samples.
+
+| Scalar | Baseline ns/evaluation | Candidate ns/evaluation |
+| --- | ---: | ---: |
+| Binary32 | 422.51 [409.05, 451.24] | 353.58 [339.99, 456.50] |
+| Binary64 | 428.83 [410.12, 462.17] | 380.08 [361.81, 1287.34] |
+
+Sample ranges overlap and include candidate outliers. Each model handle
+occupies 40 bytes in either precision. Transfer records remain 32 bytes.
+The size test reproduces 48 bytes on the baseline before the fix.
+Across 992 comparison cases, both precisions return the same diagnostics
+and derivative bits, including partial buffers on arithmetic failure.
+The committed tests verify first-invalid attribution across block boundaries,
+open and internal transport in multiple species, and the derived footprint.
 
 The registry core graph includes Horae 0.4.0, Aequitas 0.5.0, and Eunomia
 0.12.1. The separate verification consumer uses Prometheus at

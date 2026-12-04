@@ -26,16 +26,16 @@ pub(super) fn concentration_rates<T: RealField>(
     clearance: T,
     concentration: T,
     source_volume: T,
-    destination_volume: Option<T>,
-) -> Option<(T, Option<T>)> {
+    destination: Option<(usize, T)>,
+) -> Option<(T, Option<(usize, T)>)> {
     let flux = clearance * concentration;
     if flux >= normal_floor::<T>() && flux.is_finite() {
         return Some((
             flux / source_volume,
-            destination_volume.map(|volume| flux / volume),
+            destination.map(|(index, volume)| (index, flux / volume)),
         ));
     }
-    scaled_rates(clearance, concentration, source_volume, destination_volume)
+    scaled_rates(clearance, concentration, source_volume, destination)
 }
 
 #[cold]
@@ -44,8 +44,8 @@ fn scaled_rates<T: RealField>(
     clearance: T,
     concentration: T,
     source_volume: T,
-    destination_volume: Option<T>,
-) -> Option<(T, Option<T>)> {
+    destination: Option<(usize, T)>,
+) -> Option<(T, Option<(usize, T)>)> {
     // All operands are positive and finite. Keep the flux on a normalized
     // lattice until division recovers the derivative's range.
     let clearance = Normalized::positive(clearance)?;
@@ -59,8 +59,8 @@ fn scaled_rates<T: RealField>(
     };
 
     let source = rate(source_volume)?;
-    let destination = match destination_volume {
-        Some(volume) => Some(rate(volume)?),
+    let destination = match destination {
+        Some((index, volume)) => Some((index, rate(volume)?)),
         None => None,
     };
     Some((source, destination))
