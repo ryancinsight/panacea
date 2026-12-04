@@ -26,6 +26,14 @@ provider-source migration. Reproduce the validation microbenchmarks with
 `cargo bench --locked -p panacea-core --bench validation`.
 
 
+The optional `compartment-pk` feature adds
+[fixed-volume compartment balances](docs/adr/0008-compartment-balances.md)
+with typed clearance and the Horae stepping interface. The coupled tracer
+test uses Prometheus from its pinned source. Run it with
+`cargo test --locked -p panacea-compartment-verification`. Measure the
+transport path with
+`cargo bench --locked -p panacea-core --features compartment-pk --bench compartment_pk`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:
