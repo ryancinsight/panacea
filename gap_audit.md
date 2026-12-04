@@ -1,4 +1,33 @@
-# Gap audit · 0.4.4
+# Gap audit · 0.5.0
+
+## 0.5.0 compartment PK
+
+The independent tracer starts at four mol/m³ in a two-m³ source. A
+first-order conversion rate and a transfer rate of 0.5/s give a source
+decay of exp(-t). The four-m³ receiving volume receives its corresponding
+share. The exact initial derivative is [-4, 2, 1, 0] mol/(m³·s). The
+two-precision Horae trajectory verifies nonnegative accepted states and
+volume-weighted conservation against the closed form. Core coverage
+includes open clearance, range-normalized transfer, and context for shape
+and concentration errors. See [ADR 0008](docs/adr/0008-compartment-balances.md).
+
+Five release runs on an Apple M4 Max with Rust 1.97.0 used
+`cargo bench --locked -p panacea-core --features compartment-pk --bench compartment_pk`.
+The transport workload has 32 compartments, four species, and 128 edges.
+Each run makes nine samples of 25,000 evaluations. The medians of the run
+medians were 412.20 ns in binary32 and 415.32 ns in binary64. The observed
+ranges were [402.87, 434.84] ns and [409.01, 439.58] ns. The borrowed
+model uses 48 bytes, each edge uses 32 bytes, and the optional destination
+uses 8 bytes in place of the conventional 16 on this target. Each
+evaluation uses the caller's state and derivative slices as the provider
+buffers. These timings characterize the new kernel.
+
+The registry core graph includes Horae 0.4.0, Aequitas 0.5.0, and Eunomia
+0.12.1. The separate verification consumer uses Prometheus at
+`90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978`. Cargo still reports that
+`prometheus-kinetics` is absent from crates.io. The source-pinned consumer
+qualifies the coupled behavior, and the core package resolves separately
+through published dependencies.
 
 ## 0.4.4 ChEMBL import and storage
 
@@ -62,18 +91,6 @@ binary32 and 24 bytes in binary64. The regular path uses scalar temporaries
 and no heap allocation. Enabling the existing libm architecture feature
 allows Eunomia's fused operation to use supported native instructions in
 default-feature-free builds. Portable targets retain the libm fallback.
-
-## 0.5.0 provider readiness
-
-Prometheus owns species balance and reaction network assembly. Its
-[manifest at the audited source revision](https://github.com/ryancinsight/prometheus/blob/c7d2cd990476ccf38d1d7b3c997a0134a4d4c5ec/Cargo.toml)
-names `prometheus-kinetics` 0.1.0 on the Aequitas 0.5 and Eunomia 0.12
-cohort. The crates.io sparse index returned HTTP 404 for that package
-and Cargo could not resolve it. Verify the owner-published crate from a
-clean consumer before introducing the compartment PK dependency.
-On 2026-12-04 the sparse index and `cargo info prometheus-kinetics@0.1.0`
-still found no publication. The provider's current source manifest at
-`90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978` still names 0.1.0.
 
 ## 0.4.2 format compatibility
 
