@@ -4,6 +4,8 @@ use aequitas::systems::si::quantities::{
 };
 use eunomia::RealField;
 
+#[cfg(feature = "compartment-pk")]
+pub mod compartment;
 mod decay;
 mod numeric;
 mod scaled_decay;
