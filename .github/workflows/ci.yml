@@ -19,3 +19,7 @@ jobs:
       - run: cargo build --locked -p panacea-core --features chembl --example chembl_snapshot
       - run: python3 crates/panacea-core/tests/chembl_replay.py target/debug/examples/chembl_snapshot
       - run: cargo package --locked -p panacea-core --all-features
+  adr-index:
+    uses: ryancinsight/atlas/.github/workflows/adr-index-guard.yml@3272746102600fe8396848e62cf64a90f8c32166
+    with:
+      strict: true
