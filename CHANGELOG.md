@@ -9,6 +9,11 @@
 - Verify the stiff predictor rejection boundary and document the residual,
   truncation and roundoff bounds for the tested steps.
 
+### Fixed
+
+- Require `serde_json` 1.0.157 or later for the optional ChEMBL feature,
+  covering RustSec advisories RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
 ## 0.5.1
 
 ### Changed
