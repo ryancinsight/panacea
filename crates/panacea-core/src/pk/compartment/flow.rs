@@ -2,7 +2,7 @@ use aequitas::systems::si::quantities::VolumetricFlowRate;
 use eunomia::RealField;
 
 use super::CompartmentIndex;
-use crate::pk::numeric::{Normalized, normal_floor};
+use crate::pk::numeric::{ScaledProduct, normal_floor};
 
 /// A directed clearance coefficient for one mapped species.
 ///
@@ -48,19 +48,10 @@ fn scaled_rates<T: RealField>(
 ) -> Option<(T, Option<(usize, T)>)> {
     // All operands are positive and finite. Keep the flux on a normalized
     // lattice until division recovers the derivative's range.
-    let clearance = Normalized::positive(clearance)?;
-    let concentration = Normalized::positive(concentration)?;
-    let significand = clearance.significand * concentration.significand;
-    let exponent = clearance.exponent.checked_add(concentration.exponent)?;
-    let rate = |volume| {
-        let volume = Normalized::positive(volume)?;
-        let exponent = exponent.checked_sub(volume.exponent)?;
-        Some((significand / volume.significand).scale_binary(exponent))
-    };
-
-    let source = rate(source_volume)?;
+    let flux = ScaledProduct::positive(clearance, concentration)?;
+    let source = flux.divided_by(source_volume)?;
     let destination = match destination {
-        Some((index, volume)) => Some((index, rate(volume)?)),
+        Some((index, volume)) => Some((index, flux.divided_by(volume)?)),
         None => None,
     };
     Some((source, destination))

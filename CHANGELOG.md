@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0-alpha.1
+
+### Added
+
+- Add an allocation-free Horae system for first-order depot absorption and
+  elimination, with typed unbound plasma concentration and cumulative exposure.
+- Qualify the oral tracer at zero, equal, and unequal elimination rates against
+  independently computed analytical and discrete trajectories.
+
 ## 0.5.2
 
 ### Changed

@@ -38,6 +38,11 @@ The [integration reference](docs/compartment-integration-reference.md) qualifies
 RK4 convergence and backward Euler stiff-step error on a reversible transport
 pair in both native precisions.
 
+Under the same feature, the [oral exposure reference](docs/oral-exposure-reference.md)
+models first-order depot absorption and elimination, with unbound plasma
+concentration and its time integral. Verify the reference trajectories with
+`cargo test --locked -p panacea-core --features compartment-pk --test oral_exposure`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:
