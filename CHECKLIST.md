@@ -6,6 +6,7 @@ Source baseline: [0.5.1 at `1915af41554b5ac0c54c4400eb46c17deb8c1918`](https://g
 
 - [x] [patch] Check RK4 refinement at three resolutions against the analytical and exact discrete trajectories in both native precisions.
 - [x] [patch] Check stiff-mode amplification, backward Euler residual and state error bounds, and the negative-predictor error through Horae.
+- [x] [patch] Raise the ChEMBL JSON dependency floor and workspace lock to `serde_json` 1.0.157.
 - [ ] [patch] Verify hosted CI on the integrated 0.5.2 revision before registry publication.
 
 Next minor target: [0.6.0 PBPK and exposure](docs/ROADMAP.md#planned-pre-10-lines).

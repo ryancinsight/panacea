@@ -13,6 +13,8 @@ to the non-publishable verification workspace. That workspace's pinned
 Prometheus graph resolves Leto 0.52.2 at
 `8bf7d38df7f5b9fdc974f2e5203a982a18a5538e` for the Atlas overlay. The next minor milestone
 requires documented PBPK reference cases and evidence for exposure balances.
+The ChEMBL feature and the locked workspace require `serde_json` 1.0.157,
+the first patched release for RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
 
 ## 0.5.1 registry verification
 
