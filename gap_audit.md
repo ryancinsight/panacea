@@ -1,5 +1,31 @@
 # Gap audit · Compartment PK development
 
+## 0.5.1 conservation and positivity
+
+The deterministic property suite uses 256 generated topologies, each
+evaluated closed and with independent external clearances in binary32 and
+binary64. It compares each species and compartment with integer amount
+fluxes, checks the total external loss, and exercises empty concentrations.
+Separate cases cover clearance immediately below, at, and above zero,
+and the adjacent Horae forward Euler steps around the one-second positivity
+limit. The three tests pass on the unchanged 0.5.0 solver. Reversing the
+credit to a receiving compartment makes all three tests fail. Omitting
+external losses makes the amount-balance property fail. The scope is
+transport qualification. The next sprint covers convergence and stiff
+integration error against independent trajectories.
+
+## 0.5.0 registry verification
+
+GitHub's `v0.5.0` tag resolves to `4f62718851cded7ca7ed567f3e9394410de6ce1b`,
+which passed [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47393698503).
+Cargo published [panacea-core 0.5.0](https://crates.io/crates/panacea-core/0.5.0).
+The downloaded archive and the release upload match the registry SHA-256
+`1405828c2d30f8bf0eb405810d8783de1182f39aea53d502c16b8f6c2e36a158`.
+A consumer outside the workspace with a fresh Cargo cache resolved only
+crates.io dependencies and ran the compartment Rustdoc example from the
+archive. It asserted a derivative of −2 mol/(m³·s). The resolved core
+graph omits the source-pinned Prometheus verification provider.
+
 ## Compartment PK verification
 
 The independent tracer starts at four mol/m³ in a two-m³ source. A

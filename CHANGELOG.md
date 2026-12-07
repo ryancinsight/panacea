@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+### Changed
+
+- Qualify per-species, volume-weighted conservation and external solute
+  loss against independent integer amount balances in both native precisions.
+- Verify nonnegative transport at empty compartments, the smallest positive
+  clearance, and the forward Euler step limit with the Horae stepper.
+
 ## 0.5.0
 
 ### Added
