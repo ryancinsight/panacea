@@ -85,10 +85,11 @@ smallest positive concentrations, and overflowed intermediate fluxes.
 The conservation and positivity tests use an integer amount-flux matrix
 as an independent oracle. Row totals subtract departures, column totals
 credit arrivals, and the external column defines the total loss. Each
-volume is a power of two. A flux is at most 128 mol/s, a compartment's six
-terms sum to at most 768 mol/s in absolute value, and the network sum is at
-most 2,304 mol/s in absolute value. With volumes at most eight m³, the
-common denominator of any concentration-rate sum is at most eight.
+volume is a power of two. A flux is at most 128 mol/s. Each compartment has
+two arrivals, two internal departures, and at most one external departure,
+so its amount-rate magnitude is at most 640 mol/s per species. The sum
+across three compartments is bounded by 1,920 mol/s. With volumes at most
+eight m³, the common denominator of any concentration-rate sum is at most eight.
 These bounded integers and dyadic values are exactly representable in
 binary32 and binary64. The suite also checks the adjacent representable
 clearances around zero and the adjacent Horae forward Euler steps around
