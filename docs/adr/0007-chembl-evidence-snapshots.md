@@ -1,4 +1,6 @@
-# ADR 0007 · ChEMBL evidence snapshots
+# ADR 0007: ChEMBL evidence snapshots
+
+Status: Accepted
 
 ## Decision
 
