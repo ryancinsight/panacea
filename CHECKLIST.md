@@ -1,9 +1,29 @@
-# Checklist · 0.5.0
+# Checklist · 0.5.2
+
+Source baseline: [0.5.1 at `1915af41554b5ac0c54c4400eb46c17deb8c1918`](https://github.com/ryancinsight/panacea/tree/v0.5.1).
+
+## Integration qualification
+
+- [x] [patch] Check RK4 refinement at three resolutions against the analytical and exact discrete trajectories in both native precisions.
+- [x] [patch] Check stiff-mode amplification, backward Euler residual and state error bounds, and the negative-predictor error through Horae.
+- [ ] [patch] Verify hosted CI on the integrated 0.5.2 revision before registry publication.
+
+Next minor target: [0.6.0 PBPK and exposure](docs/ROADMAP.md#planned-pre-10-lines).
+
+## 0.5.1 conservation and positivity
+
+Source baseline: 0.5.0 at `4f62718851cded7ca7ed567f3e9394410de6ce1b`.
+
+
+- [x] [patch] Compare each compartment and species with an independent integer amount balance in both native precisions, for closed and externally drained systems.
+- [x] [patch] Verify the derivative sign at empty compartments and clearances adjacent to zero.
+- [x] [patch] Verify the three representable steps around the forward Euler positivity limit through Horae.
+- [x] [patch] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47836745581) and run the example from the [published 0.5.1 crate](https://crates.io/crates/panacea-core/0.5.1) in a fresh consumer.
+
+## 0.5.0 compartment PK
 
 Source baseline: 0.4.4 at `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
 The reviewed compartment stack landed at `a8d57a982b55baf2453256d0273d2ea6b02ebfc1`.
-
-## Compartment PK
 
 - [x] [minor] Validate fixed volumes, mapped solute transfers, and the compartment-major concentration state.
 - [x] [minor] Compare the coupled Prometheus and Horae trajectory with the analytical tracer in both native precisions.
@@ -11,9 +31,7 @@ The reviewed compartment stack landed at `a8d57a982b55baf2453256d0273d2ea6b02ebf
 - [x] [minor] Measure native concentration evaluation and the compact borrowed topology.
 - [x] [patch] Qualify the smaller model handle and block validator against the same transport workloads.
 - [x] [minor] Review and merge the six compartment slices with green hosted checks on their exact heads.
-- [ ] [minor] Verify hosted CI on the version integration revision before registry publication.
-
-Next patch target: [0.5.1 conservation and positivity](docs/ROADMAP.md#planned-pre-10-lines).
+- [x] [minor] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47393698503) on the version integration revision and verify the [released package](https://crates.io/crates/panacea-core/0.5.0) from a fresh Cargo consumer.
 
 ## 0.4.4 ChEMBL import and storage
 
@@ -70,4 +88,4 @@ The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
 - [ ] [minor] Acquire independently verified PK and assay-specific affinity data.
 - [ ] [minor] Qualify the exploratory model against mass-balance and independent evidence criteria before calibration.
 - [ ] [arch] Qualify Atlas registration under ADR 0056, including an agreed first consumer and reviewed ownership boundary.
-- [ ] [minor] Publish a qualified registry release and verify resolution from crates.io.
+- [x] [minor] Publish a qualified registry release and verify resolution from crates.io.

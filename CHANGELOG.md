@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.2
+
+### Changed
+
+- Qualify fourth-order RK4 convergence and backward Euler stiff-step error
+  against a reversible, two-volume transport reference in both native precisions.
+- Verify the stiff predictor rejection boundary and document the residual,
+  truncation and roundoff bounds for the tested steps.
+
+## 0.5.1
+
+### Changed
+
+- Qualify per-species, volume-weighted conservation and external solute
+  loss against independent integer amount balances in both native precisions.
+- Verify nonnegative transport at empty compartments, the smallest positive
+  clearance, and the forward Euler step limit with the Horae stepper.
+
 ## 0.5.0
 
 ### Added

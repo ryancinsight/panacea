@@ -1,5 +1,55 @@
 # Gap audit · Compartment PK development
 
+## 0.5.2 integration qualification
+
+The [two-volume reference](docs/compartment-integration-reference.md)
+derives a closed concentration trajectory and exact discrete modal
+amplitudes. Three RK4 grids qualify fourth-order refinement in both
+precisions. Two stiff step sizes verify RK4 amplification, backward Euler
+damping, and the residual and state error bounds. A separate case verifies
+the rejected negative predictor. The tests run the unchanged Panacea
+transport evaluator and Horae stepper. The linear Jacobian adapter belongs
+to the non-publishable verification workspace. The next minor milestone
+requires documented PBPK reference cases and evidence for exposure balances.
+
+## 0.5.1 registry verification
+
+The [v0.5.1 tag](https://github.com/ryancinsight/panacea/tree/v0.5.1)
+resolves to `1915af41554b5ac0c54c4400eb46c17deb8c1918`, which passed
+[hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47836745581).
+The [published crate](https://crates.io/crates/panacea-core/0.5.1) archive
+matches the registry SHA-256
+`ddbb99eac981a56fbac0bc0a49189e9d7d22c77395a329df7b51ab1099fcaa1c`.
+A fresh Cargo cache resolved the released providers from crates.io and ran
+the archived PK example, obtaining −2 mol/(m³·s) without Prometheus in
+the resolved core graph.
+
+## 0.5.1 conservation and positivity
+
+The deterministic property suite uses 256 generated topologies, each
+evaluated closed and with independent external clearances in binary32 and
+binary64. It compares each species and compartment with integer amount
+fluxes, checks the total external loss, and exercises empty concentrations.
+Separate cases cover clearance immediately below, at, and above zero,
+and the adjacent Horae forward Euler steps around the one-second positivity
+limit. The three tests pass on the unchanged 0.5.0 solver. Reversing the
+credit to a receiving compartment makes all three tests fail. Omitting
+external losses makes the amount-balance property fail. The scope is
+transport qualification. The next sprint covers convergence and stiff
+integration error against independent trajectories.
+
+## 0.5.0 registry verification
+
+GitHub's `v0.5.0` tag resolves to `4f62718851cded7ca7ed567f3e9394410de6ce1b`,
+which passed [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47393698503).
+Cargo published [panacea-core 0.5.0](https://crates.io/crates/panacea-core/0.5.0).
+The downloaded archive and the release upload match the registry SHA-256
+`1405828c2d30f8bf0eb405810d8783de1182f39aea53d502c16b8f6c2e36a158`.
+A consumer outside the workspace with a fresh Cargo cache resolved only
+crates.io dependencies and ran the compartment Rustdoc example from the
+archive. It asserted a derivative of −2 mol/(m³·s). The resolved core
+graph omits the source-pinned Prometheus verification provider.
+
 ## Compartment PK verification
 
 The independent tracer starts at four mol/m³ in a two-m³ source. A
