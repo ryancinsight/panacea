@@ -9,7 +9,9 @@ precisions. Two stiff step sizes verify RK4 amplification, backward Euler
 damping, and the residual and state error bounds. A separate case verifies
 the rejected negative predictor. The tests run the unchanged Panacea
 transport evaluator and Horae stepper. The linear Jacobian adapter belongs
-to the non-publishable verification workspace. The next minor milestone
+to the non-publishable verification workspace. That workspace's pinned
+Prometheus graph resolves Leto 0.52.2 at
+`8bf7d38df7f5b9fdc974f2e5203a982a18a5538e` for the Atlas overlay. The next minor milestone
 requires documented PBPK reference cases and evidence for exposure balances.
 
 ## 0.5.1 registry verification
