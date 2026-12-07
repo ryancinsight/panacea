@@ -20,6 +20,6 @@ jobs:
       - run: python3 crates/panacea-core/tests/chembl_replay.py target/debug/examples/chembl_snapshot
       - run: cargo package --locked -p panacea-core --all-features
   adr-index:
-    uses: ryancinsight/atlas/.github/workflows/adr-index-guard.yml@3272746102600fe8396848e62cf64a90f8c32166
+    uses: ryancinsight/atlas/.github/workflows/adr-index-guard.yml@a15949216661401272b8463c7a8429dc84ff923a
     with:
       strict: true
