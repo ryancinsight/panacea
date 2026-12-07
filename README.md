@@ -34,6 +34,10 @@ test uses Prometheus from its pinned source. Run it with
 transport path with
 `cargo bench --locked -p panacea-core --features compartment-pk --bench compartment_pk`.
 
+The [integration reference](docs/compartment-integration-reference.md) qualifies
+RK4 convergence and backward Euler stiff-step error on a reversible transport
+pair in both native precisions.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

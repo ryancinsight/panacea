@@ -1,5 +1,29 @@
 # Gap audit · Compartment PK development
 
+## 0.5.2 integration qualification
+
+The [two-volume reference](docs/compartment-integration-reference.md)
+derives a closed concentration trajectory and exact discrete modal
+amplitudes. Three RK4 grids qualify fourth-order refinement in both
+precisions. Two stiff step sizes verify RK4 amplification, backward Euler
+damping, and the residual and state error bounds. A separate case verifies
+the rejected negative predictor. The tests run the unchanged Panacea
+transport evaluator and Horae stepper. The linear Jacobian adapter belongs
+to the non-publishable verification workspace. The next minor milestone
+requires documented PBPK reference cases and evidence for exposure balances.
+
+## 0.5.1 registry verification
+
+The [v0.5.1 tag](https://github.com/ryancinsight/panacea/tree/v0.5.1)
+resolves to `1915af41554b5ac0c54c4400eb46c17deb8c1918`, which passed
+[hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47836745581).
+The [published crate](https://crates.io/crates/panacea-core/0.5.1) archive
+matches the registry SHA-256
+`ddbb99eac981a56fbac0bc0a49189e9d7d22c77395a329df7b51ab1099fcaa1c`.
+A fresh Cargo cache resolved the released providers from crates.io and ran
+the archived PK example, obtaining −2 mol/(m³·s) without Prometheus in
+the resolved core graph.
+
 ## 0.5.1 conservation and positivity
 
 The deterministic property suite uses 256 generated topologies, each
