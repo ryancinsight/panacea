@@ -1,15 +1,21 @@
-# Checklist · 0.5.2
+# Checklist · 0.6.0-alpha.1
+
+Source baseline [0.5.2](https://github.com/ryancinsight/panacea/tree/v0.5.2).
+
+## First-order absorption and exposure
+
+- [x] [minor] Define the amount balance and typed unbound plasma exposure. Reuse the scaled product and quotient and the Horae stepping interface.
+- [x] [minor] Verify exact dyadic steps, independent RK4 trajectories, and invalid-state and representability boundaries in binary32 and binary64.
+- [ ] [minor] Qualify free brain exposure, barrier competition, and metabolite accounting in later 0.6.0 increments.
+
+## 0.5.2 integration and registry qualification
 
 Source baseline: [0.5.1 at `1915af41554b5ac0c54c4400eb46c17deb8c1918`](https://github.com/ryancinsight/panacea/tree/v0.5.1).
-
-## Integration qualification
 
 - [x] [patch] Check RK4 refinement at three resolutions against the analytical and exact discrete trajectories in both native precisions.
 - [x] [patch] Check stiff-mode amplification, backward Euler residual and state error bounds, and the negative-predictor error through Horae.
 - [x] [patch] Raise the ChEMBL JSON dependency floor and workspace lock to `serde_json` 1.0.157.
-- [ ] [patch] Verify hosted CI on the integrated 0.5.2 revision before registry publication.
-
-Next minor target: [0.6.0 PBPK and exposure](docs/ROADMAP.md#planned-pre-10-lines).
+- [x] [patch] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47937222082) on the tagged 0.5.2 revision and run the compartment example from the [published package](https://crates.io/crates/panacea-core/0.5.2) in a fresh Rust 1.95 consumer.
 
 ## 0.5.1 conservation and positivity
 

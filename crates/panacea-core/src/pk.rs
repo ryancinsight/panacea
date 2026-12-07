@@ -8,6 +8,8 @@ use eunomia::RealField;
 pub mod compartment;
 mod decay;
 mod numeric;
+#[cfg(feature = "compartment-pk")]
+pub mod oral_exposure;
 mod scaled_decay;
 mod underflow;
 

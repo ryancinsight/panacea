@@ -1,8 +1,10 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.5.2 integration qualification**
-after the 0.5.1 conservation and positivity registry release. The next
-planned minor milestone is **0.6.0 PBPK and exposure**. The
+The [checklist](../CHECKLIST.md) tracks **0.6.0-alpha.1** after the 0.5.2
+integration qualification registry release. The first 0.6.0 increment
+covers [first-order absorption and unbound plasma exposure](oral-exposure-reference.md).
+Free brain exposure, barrier competition, and metabolite accounting are the
+remaining PBPK qualification increments. The
 [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
@@ -102,8 +104,7 @@ contracts, Asclepius owns biological-response laws, and Prometheus owns
 generic species balances and reaction-network assembly. Use verified Atlas
 providers for shared numerical capabilities.
 
-Atlas registration depends on its
-[new-construction promotion contract](https://github.com/ryancinsight/atlas/blob/efb7538e6293845e105e41f6ca817abca431d9d0/docs/adr/0056-new-construction-promotion-path.md).
-Identify the first cross-package consumer and review its interface, ownership
-boundary, and acyclic dependency verification before adding the Panacea
-gitlink and stack metadata.
+Atlas registered Panacea and its cross-package reference consumer under
+[Atlas ADR 0074](https://github.com/ryancinsight/atlas/blob/cb79024466dcf49632e3585da43f3d336850bfa9/docs/adr/0074-panacea-pharmacology-promotion.md).
+The registration qualifies the provider boundary and dependency graph for
+the recorded 0.5.2 source revision.

@@ -1,5 +1,28 @@
 # Gap audit · Compartment PK development
 
+## 0.6.0-alpha.1 oral exposure
+
+The [oral exposure reference](docs/oral-exposure-reference.md) specifies
+single-input first-order absorption, linear elimination and constant
+unbound plasma fraction. A four-coordinate Horae state tracks three amounts
+and the unbound concentration-time integral. The native tests cover exact
+dyadic steps and independent zero-rate, repeated-rate, and distinct-rate
+references. Brain exposure, barrier competition and metabolite accounting
+require later model and verification increments.
+
+## 0.5.2 registry verification
+
+The [v0.5.2 tag](https://github.com/ryancinsight/panacea/tree/v0.5.2) resolves
+to `4b2c755e57514e904654a2319dcb042c0a04a019` and passed
+[tag CI](https://github.com/ryancinsight/panacea/actions/runs/47937222082).
+The [published archive](https://crates.io/crates/panacea-core/0.5.2) matches
+the locally built archive and the registry SHA-256
+`141706a007e400970518c5cad301df2cee56a868ee7e9263477d3fbb8c83043e`.
+The all-feature API comparison against released 0.5.1 passes 223 checks.
+A clean external Cargo 1.95 consumer resolves the registry package and its
+providers, runs the packaged compartment example, and asserts a derivative
+of −2 mol/(m³·s). The resolved core graph omits Prometheus.
+
 ## 0.5.2 integration qualification
 
 The [two-volume reference](docs/compartment-integration-reference.md)
