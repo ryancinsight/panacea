@@ -1,15 +1,24 @@
-# Checklist · 0.5.1
+# Checklist · 0.5.2
+
+Source baseline: [0.5.1 at `1915af41554b5ac0c54c4400eb46c17deb8c1918`](https://github.com/ryancinsight/panacea/tree/v0.5.1).
+
+## Integration qualification
+
+- [x] [patch] Check RK4 refinement at three resolutions against the analytical and exact discrete trajectories in both native precisions.
+- [x] [patch] Check stiff-mode amplification, backward Euler residual and state error bounds, and the negative-predictor error through Horae.
+- [ ] [patch] Verify hosted CI on the integrated 0.5.2 revision before registry publication.
+
+Next minor target: [0.6.0 PBPK and exposure](docs/ROADMAP.md#planned-pre-10-lines).
+
+## 0.5.1 conservation and positivity
 
 Source baseline: 0.5.0 at `4f62718851cded7ca7ed567f3e9394410de6ce1b`.
 
-## Conservation and positivity
 
 - [x] [patch] Compare each compartment and species with an independent integer amount balance in both native precisions, for closed and externally drained systems.
 - [x] [patch] Verify the derivative sign at empty compartments and clearances adjacent to zero.
 - [x] [patch] Verify the three representable steps around the forward Euler positivity limit through Horae.
-- [ ] [patch] Verify hosted CI on the integrated 0.5.1 revision before any registry publication.
-
-Next patch target: [0.5.2 integration qualification](docs/ROADMAP.md#planned-pre-10-lines).
+- [x] [patch] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47836745581) and run the example from the [published 0.5.1 crate](https://crates.io/crates/panacea-core/0.5.1) in a fresh consumer.
 
 ## 0.5.0 compartment PK
 
