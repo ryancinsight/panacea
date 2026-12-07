@@ -1,13 +1,26 @@
-# Checklist · 0.4.4
+# Checklist · 0.5.0
 
-Source baseline: 0.4.3 at `633053e39a58614de3ed83b727277d366ffee945`.
+Source baseline: 0.4.4 at `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
+The reviewed compartment stack landed at `a8d57a982b55baf2453256d0273d2ea6b02ebfc1`.
 
-## ChEMBL import and storage
+## Compartment PK
+
+- [x] [minor] Validate fixed volumes, mapped solute transfers, and the compartment-major concentration state.
+- [x] [minor] Compare the coupled Prometheus and Horae trajectory with the analytical tracer in both native precisions.
+- [x] [minor] Verify external clearance, volume-weighted conservation, range boundaries, and contextual input errors.
+- [x] [minor] Measure native concentration evaluation and the compact borrowed topology.
+- [x] [patch] Qualify the smaller model handle and block validator against the same transport workloads.
+- [x] [minor] Review and merge the six compartment slices with green hosted checks on their exact heads.
+- [ ] [minor] Verify hosted CI on the version integration revision before registry publication.
+
+Next patch target: [0.5.1 conservation and positivity](docs/ROADMAP.md#planned-pre-10-lines).
+
+## 0.4.4 ChEMBL import and storage
 
 - [x] [patch] Share typed target decoding across import and replay and preserve error attribution and order.
 - [x] [patch] Verify compact native-precision storage and all supported concentration relations.
 - [x] [patch] Compare the same import, reload, projection, and archive workloads against the baseline.
-- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.4 merge revision `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
 
 ## 0.4.3 analytical PK precision
 

@@ -16,3 +16,4 @@
 | [0005](0005-structured-assay-context.md) | Structured assay context | Accepted |
 | [0006](0006-qualified-affinity-evidence.md) | Qualified affinity evidence | Accepted |
 | [0007](0007-chembl-evidence-snapshots.md) | ChEMBL evidence snapshots | Accepted |
+| [0008](0008-compartment-balances.md) | Typed compartment balances | Accepted |
