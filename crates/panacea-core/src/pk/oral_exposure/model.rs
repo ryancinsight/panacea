@@ -9,7 +9,7 @@ use aequitas::{
 use eunomia::RealField;
 
 use crate::pk::numeric::{Normalized, fractional_concentration, scaled_concentration};
-use crate::validation::{finite_nonnegative, finite_positive};
+use crate::validation::{finite_nonnegative, finite_positive, finite_unit_interval};
 
 /// Coordinate count of the Horae state and derivative.
 pub const STATE_LEN: usize = 4;
@@ -91,7 +91,7 @@ impl<T: RealField> OralExposure<T> {
             return Err(OralExposureError::Volume);
         }
         let fraction = *unbound_fraction.as_base();
-        if !finite_nonnegative(fraction) || fraction > T::ONE {
+        if !finite_unit_interval(fraction) {
             return Err(OralExposureError::UnboundFraction);
         }
         Ok(Self {

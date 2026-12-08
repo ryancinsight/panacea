@@ -12,6 +12,13 @@ pub(crate) fn finite_positive<T: RealField>(value: T) -> bool {
     value.is_finite() && value > T::ZERO
 }
 
+/// Validate a dimensionless fraction before using it to scale a quantity.
+#[cfg(feature = "compartment-pk")]
+#[inline]
+pub(crate) fn finite_unit_interval<T: RealField>(value: T) -> bool {
+    finite_nonnegative(value) && value <= T::ONE
+}
+
 /// Scan only until the first non-whitespace character.
 #[inline]
 pub(crate) fn has_text(value: &str) -> bool {

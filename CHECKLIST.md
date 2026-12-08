@@ -1,12 +1,17 @@
-# Checklist · 0.6.0-alpha.2
+# Checklist · 0.6.0-alpha.3
 
-Source baseline [0.6.0-alpha.1](https://github.com/ryancinsight/panacea/commit/a77a758db0e1e0dcd380b0f209dfef527bb72de9).
+Source baseline [0.6.0-alpha.2](https://github.com/ryancinsight/panacea/commit/ee50f6bb98d5fd09b7a96e87ceae4c274fd31993).
 
-## Free brain exposure and barrier competition
+## Primary metabolite accounting
+
+- [x] [minor] Route a typed molar yield from parent removal to one circulating metabolite and project unconverted parent loss.
+- [x] [minor] Verify the joint ledger, unbound metabolite exposure, yield endpoints, numerical range, and the analytical and discrete reference trajectories.
+- [ ] [minor] Complete the independently documented PBPK comparison cases and qualification evidence for the 0.6.0 milestone.
+
+## 0.6.0-alpha.2 free brain exposure and barrier competition
 
 - [x] [minor] Compose the oral ledger with passive exchange and competitive efflux, using typed quantities and a fixed-size Horae state.
 - [x] [minor] Verify signed transfer, donor boundaries, range handling, and the passive trajectory and exposure against independent references.
-- [ ] [minor] Qualify metabolite accounting in the next 0.6.0 increment.
 
 ## 0.6.0-alpha.1 first-order absorption and exposure
 

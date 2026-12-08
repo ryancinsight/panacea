@@ -49,6 +49,12 @@ reports unbound brain concentration and its time integral. Run the
 ledger, competition, and trajectory checks with
 `cargo test --locked -p panacea-core --features compartment-pk --test brain_exposure`.
 
+The [metabolite accounting reference](docs/metabolite-accounting-reference.md)
+tracks one circulating primary metabolite formed from parent removal. It
+reports unconverted parent loss, metabolite elimination and unbound
+metabolite exposure. Verify the joint tracer ledger with
+`cargo test --locked -p panacea-core --features compartment-pk --test metabolite_accounting`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

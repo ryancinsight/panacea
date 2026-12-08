@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0-alpha.3
+
+### Added
+
+- Extend the parent exposure model with one circulating primary metabolite,
+  typed unbound concentration and exposure, and cumulative loss accounting.
+- Check the joint tracer balance and parent/metabolite trajectories through
+  the Horae stepper in both native precisions.
+
 ## 0.6.0-alpha.2
 
 ### Added

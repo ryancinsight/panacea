@@ -1,5 +1,17 @@
 # Gap audit · Compartment PK development
 
+## 0.6.0-alpha.3 primary metabolite accounting
+
+The [metabolite reference](docs/metabolite-accounting-reference.md) defines
+a one-to-one molar conversion, explicit metabolite loss, and unbound
+metabolite exposure. A projected unconverted parent amount keeps the
+parent state prefix and avoids integrating a duplicate loss coordinate.
+Evidence covers exact joint Euler steps, a reproducible integer ledger,
+independent analytic and discrete RK4 values, yield and representability
+boundaries, and rejection without changing the written derivative in
+binary32 and binary64. Independent PBPK comparisons and physiological
+calibration remain open.
+
 ## 0.6.0-alpha.2 brain exposure
 
 The [brain exposure reference](docs/brain-exposure-reference.md) specifies
@@ -8,8 +20,7 @@ a competitive outward flux. The model composes the existing oral ledger and
 keeps one fixed-size derivative. Native tests check both transfer directions,
 empty-donor signs, exact oral and barrier accounting in a Horae Euler step,
 an independent RK4 and analytical reference, and finite fluxes across
-intermediate underflow and overflow in binary32 and binary64. Metabolite
-accounting and compound-specific qualification remain open.
+intermediate underflow and overflow in binary32 and binary64. Compound-specific qualification remains open.
 
 ## 0.6.0-alpha.1 oral exposure
 
