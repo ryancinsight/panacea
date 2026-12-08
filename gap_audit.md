@@ -3,9 +3,9 @@
 ## 0.6.0 source qualification
 
 The release candidate at
-[c7f75269](https://github.com/ryancinsight/panacea/commit/c7f752690b44adf29a00b4b153a1375715dfc821)
+[60105580](https://github.com/ryancinsight/panacea/commit/60105580e94f75999a9e6b7671ef0362b46ba612)
 passed the hosted source gates. The Rust 1.95 archive has SHA-256
-`fbb208c448c036e19a5523f91973465f3374b00578ba40b29ea6f8b331d01b28`.
+`c5bc21d4bc4502eef7d867d514d1bcca7abbdd8d3968f67e84172edc4916a321`.
 The archived generator reproduced the comparison table, and a standalone
 consumer replayed both barrier cases with a single registry copy of each
 of Aequitas, Eunomia, and Horae. This source receipt records the archived
