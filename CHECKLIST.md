@@ -1,4 +1,17 @@
-# Checklist · 0.6.0
+# Checklist · 0.6.1
+
+Source baseline [v0.6.0](https://github.com/ryancinsight/panacea/tree/v0.6.0).
+
+## Exposure and balance
+
+- [x] [patch] Qualify constant exposure and zero free concentration through
+  Horae with nonzero starting histories, split steps, and a fresh workspace.
+- [x] [patch] Check zero and complete yield, intermediate yield, and zero
+  metabolite clearance against [exact discrete balances](docs/metabolite-accounting-reference.md#exposure-and-balance-limits).
+- [x] [patch] Verify typed observations, positivity and cumulative
+  monotonicity at each routing checkpoint in binary32 and binary64.
+
+## 0.6.0 source and release qualification
 
 Source baseline [0.6.0-rc.1](https://github.com/ryancinsight/panacea/commit/60105580e94f75999a9e6b7671ef0362b46ba612).
 
@@ -8,7 +21,7 @@ Source baseline [0.6.0-rc.1](https://github.com/ryancinsight/panacea/commit/6010
 - [x] [minor] Verify passive transfer and competition against the separated nonlinear barrier equation in both transfer directions.
 - [x] [minor] Replay the documented checkpoints, typed exposures, conserved tracer ledger and grid refinement through Horae.
 - [x] [minor] Verify the release candidate archive from the [checked RC revision](https://github.com/ryancinsight/panacea/pull/40) in a standalone Rust 1.95 consumer.
-- [ ] [minor] Publish 0.6.0 under release authorization and verify the registry receipt and a fresh registry consumer.
+- [x] [minor] Verify [tag CI](https://github.com/ryancinsight/panacea/actions/runs/48174563596), the [published 0.6.0 archive](https://crates.io/crates/panacea-core/0.6.0), and a fresh registry consumer.
 
 ## 0.6.0-alpha.3 primary metabolite accounting
 

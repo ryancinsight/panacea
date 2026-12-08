@@ -57,7 +57,10 @@ metabolite exposure. Verify the joint tracer ledger with
 
 The [independent PBPK comparison](docs/pbpk-qualification.md) verifies
 the coupled and competitive barrier cases in both native precisions and
-checks RK4 refinement over three grids.
+checks RK4 refinement over three grids. The
+[exposure and balance limits](docs/metabolite-accounting-reference.md#exposure-and-balance-limits)
+check exact amounts and concentration-time integrals with nonzero histories
+and restarted Horae steps.
 
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).

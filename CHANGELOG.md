@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+### Changed
+
+- Qualify exact exposure increments across restarts with nonzero cumulative
+  histories, including fully bound pools with both barrier routes enabled.
+- Verify fixed-yield routing, retention without metabolite clearance and
+  loss-to-exposure identities in both native precisions.
+
 ## 0.6.0
 
 ### Added

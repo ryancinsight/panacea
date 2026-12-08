@@ -1,5 +1,33 @@
 # Gap audit · Compartment PK development
 
+## 0.6.1 exposure and balance
+
+The [exact discrete reference](docs/metabolite-accounting-reference.md#exposure-and-balance-limits)
+qualifies stationary exposure with persisted histories, fully bound pools
+with both barrier routes enabled, parent yield endpoints, and retention
+without metabolite clearance. The tests exercise public Panacea and Horae
+APIs in both native precisions and assert each amount and exposure coordinate.
+Both tests reject a temporary mutation that drops metabolite exposure.
+The all-feature comparison with the published 0.6.0 API passes all 223
+applicable SemVer checks. Synthetic limits establish the stated fixed-parameter contracts. The next
+qualification step is externally sourced PK-Sim or MoBi interoperability.
+
+## 0.6.0 registry verification
+
+The [v0.6.0 tag](https://github.com/ryancinsight/panacea/tree/v0.6.0) resolves
+to `b984cd025980adc65ed075ff0a4c1b58967a3155` and passed
+[tag CI](https://github.com/ryancinsight/panacea/actions/runs/48174563596).
+The [crates.io archive](https://crates.io/crates/panacea-core/0.6.0) matches
+the uploaded archive and the consumer's downloaded bytes. The registry
+SHA-256 is
+`e51335cc7664bb14011379c2d9629e07fe35fc1f6e0a0ed46418a35737f498fa`.
+A fresh Rust 1.95 consumer with an empty Cargo cache resolves the registry
+crate and its Aequitas, Eunomia, and Horae providers. It runs the packaged
+one-compartment example and verifies a compartment derivative of
+−2 mol/(m³·s). The archived generator reproduces the fixture, and the
+archived comparison test passes for both barrier directions and the coupled
+metabolite case in binary32 and binary64.
+
 ## 0.6.0 source qualification
 
 The release candidate at

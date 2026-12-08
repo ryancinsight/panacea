@@ -75,3 +75,48 @@ coordinates then give (240 × 16 + 2) epsilons including reference rounding.
 The alternating Taylor bounds on R and R' at −h are h⁵/120 and h⁴/24,
 respectively. Using them in the endpoint formula, the largest discrete to
 continuous difference among the tested coordinates is below 5 × 10⁻⁷.
+
+## Exposure and balance limits
+
+Use fixed volumes and unbound fractions in each run. Start at 2 s with
+(D, P, R, U_p, B, U_b, M, W, U_m) = (2, 8, 3, 5, 6, 7, 4, 2, 9)
+in the state units above. The nonzero loss and exposure histories refer
+to the same run and fixed yield. Their increments use the starting values
+as offsets.
+
+With zero absorption, exchange and clearance, amounts and both loss
+ledgers remain constant. Each exposure increases by f_i A_i Δt / V_i
+for its pool amount A_i. With positive free fractions the three rates
+are 2, 3 and 1/2 mol/m³. With zero free fractions these rates vanish,
+and passive clearance and competitive efflux transfer nothing even when
+both are enabled. One step of 1 s and four steps of 1/4 s agree exactly
+with those analytical expressions, including a replay that resumes from
+the first checkpoint with a fresh Horae workspace.
+
+For the routing limits, keep exchange and absorption zero, use a step
+h = 1/4 s and parent elimination frequency k_e = 1/2 s⁻¹. For
+metabolite elimination frequency k_m of 1/4 s⁻¹ or zero, write
+a = 1 − h k_e = 7/8 and b = 1 − h k_m = 15/16 or 1. After n Euler
+steps the parent amount is P₀ aⁿ. Summing the formed amounts weighted
+by remaining clearance steps gives
+
+    Mₙ = M₀ bⁿ + y h k_e P₀ (bⁿ − aⁿ) / (b − a).
+    Rₙ − R₀ = P₀ − Pₙ.
+    Wₙ − W₀ = M₀ + y (Rₙ − R₀) − Mₙ.
+
+The ledger D + P + B + (1 − y)R + M + W is invariant. Plasma exposure
+increases by (f_p/V_p)(Rₙ − R₀)/k_e. Brain exposure is linear because B
+is constant. When k_m > 0, metabolite exposure increases by
+(f_m/V_m)(Wₙ − W₀)/k_m. When k_m = 0, W is constant and the metabolite
+exposure increment is h(f_m/V_m) times the sum of M_j over j = 0 to n − 1.
+Verify yields 0, 1/2 and 1, with the no-clearance case using yield 1/2.
+The nonnegative Euler factors and formation term give nonnegative
+amounts, and the loss and AUC increments are nonnegative.
+
+Over four steps the denominators of the oracle's dyadic intermediates and
+Euler state updates divide 2¹⁷. The smallest possible term for the
+exposure update uses a third-step amount with denominator 2¹² and the
+increment factor h f_m/V_m = 1/32. The division by b − a is a power-of-two
+rescaling. The magnitudes in the oracle and state updates are below 32,
+so their integer significands fit within 22 bits. Equality therefore
+uses no tolerance in binary32 or binary64.
