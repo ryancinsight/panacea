@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- Qualify first-order oral absorption, unbound plasma and brain exposure,
+  and passive transfer with competitive barrier efflux.
+- Account for formation and clearance of one circulating primary
+  metabolite and its unbound exposure.
+
+### Changed
+
+- Verify the supported models against independent continuous and discrete
+  trajectories, two native precisions, and three integration grids.
+- Verify package compatibility and replay the barrier comparison in a
+  standalone source-archive consumer.
+
 ## 0.6.0-rc.1
 
 ### Changed
