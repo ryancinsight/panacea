@@ -1,0 +1,4 @@
+case ka ke Vp fp Vb fb PS Q Km I Ki yield km Vm fm D0 P0 B0 M0
+coupled_passive 1 .75 2 .5 1 .5 2 0 1 0 1 .25 .5 2 .5 4 3 .5 .25
+unopposed_efflux 0 0 2 1 1 1 1 6 1 0 1 0 0 1 0 0 5 1 0
+competitive_efflux 0 0 2 1 1 1 1 6 1 3 1 0 0 1 0 0 5 1 0

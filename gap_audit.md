@@ -1,5 +1,15 @@
 # Gap audit · Compartment PK development
 
+## 0.6.0-beta.1 independent PBPK comparison
+
+The [qualification reference](docs/pbpk-qualification.md) records synthetic
+inputs, an independent concentration-state matrix exponential, and the
+separated nonlinear barrier equation. The 48 checked rows cover continuous
+and discrete results at four checkpoints for three cases. Both native
+precisions run the public Horae path, and binary64 resolves fourth-order
+refinement across two halvings. Organ-resolved calibration and external
+PK-Sim or MoBi replay remain separate roadmap items.
+
 ## 0.6.0-alpha.3 primary metabolite accounting
 
 The [metabolite reference](docs/metabolite-accounting-reference.md) defines
@@ -9,8 +19,7 @@ parent state prefix and avoids integrating a duplicate loss coordinate.
 Evidence covers exact joint Euler steps, a reproducible integer ledger,
 independent analytic and discrete RK4 values, yield and representability
 boundaries, and rejection without changing the written derivative in
-binary32 and binary64. Independent PBPK comparisons and physiological
-calibration remain open.
+binary32 and binary64. Physiological calibration remains open.
 
 ## 0.6.0-alpha.2 brain exposure
 
