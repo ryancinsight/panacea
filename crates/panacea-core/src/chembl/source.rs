@@ -9,6 +9,9 @@ use serde_json::value::RawValue;
 
 use super::{IngestError, SourceRecord};
 
+mod target;
+pub(super) use target::{Target, parse_target};
+
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct RawSources<'a> {
@@ -125,22 +128,6 @@ pub(super) struct Assay<'a> {
     pub description: Option<Text<'a>>,
     #[serde(borrow, deserialize_with = "reported")]
     pub variant_sequence: Option<&'a RawValue>,
-}
-
-#[derive(Deserialize)]
-pub(super) struct Target<'a> {
-    pub target_chembl_id: &'a str,
-    pub tax_id: u32,
-    pub target_type: &'a str,
-    pub species_group_flag: bool,
-    #[serde(borrow)]
-    pub target_components: &'a RawValue,
-}
-
-#[derive(Deserialize)]
-pub(super) struct Component<'a> {
-    pub accession: &'a str,
-    pub component_type: &'a str,
 }
 
 #[derive(Deserialize)]

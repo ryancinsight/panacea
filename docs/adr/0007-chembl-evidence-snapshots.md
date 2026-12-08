@@ -1,4 +1,6 @@
-# ADR 0007 · ChEMBL evidence snapshots
+# ADR 0007: ChEMBL evidence snapshots
+
+Status: Accepted
 
 ## Decision
 
@@ -65,6 +67,21 @@ A snapshot represents one source observation. Batch import, duplicate
 resolution across snapshots, and a transactional repository have separate
 contracts. The caller owns the destination writer, including file replacement
 and durability policy.
+
+Version 1 is the supported archive revision. Envelope member order and
+insignificant outer whitespace can vary on read. Writing emits one fixed
+envelope around the exact captured JSON values. Rewriting that output in
+either native precision produces identical bytes. A future envelope revision
+requires an explicit decoder.
+
+The example's optional output path stages the buffered serialization in an
+exclusive temporary file alongside the destination. It publishes the file
+with one atomic replacement only after validation and flush succeed. A
+repeated import of the same immutable source has the same output bytes.
+Concurrent writers publish complete snapshots, with the final replacement
+determining the destination contents. The example does not synchronize the
+file or directory to durable storage. Abrupt process termination can leave
+an unreferenced staged file. A subsequent replay uses a fresh staged file.
 
 See the [ChEMBL API documentation](https://chembl.gitbook.io/chembl-interface-documentation/web-services/chembl-data-web-services)
 and the [source confidence and activity conventions](https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/chembl-data-questions).

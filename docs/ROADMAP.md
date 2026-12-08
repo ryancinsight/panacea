@@ -1,9 +1,11 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks the **0.4.1 import-validation**
-candidate and its 0.4.0 ChEMBL evidence-ingestion prerequisite. The next
-patch target is **0.4.2 format compatibility**. The
-[gap audit](../gap_audit.md) records verification evidence.
+The [checklist](../CHECKLIST.md) tracks **0.6.0-alpha.2** after the 0.5.2
+integration qualification registry release. The first 0.6.0 increment
+covers [first-order absorption and unbound plasma exposure](oral-exposure-reference.md).
+The second increment covers [free brain exposure and barrier competition](brain-exposure-reference.md).
+The next [minor] increment qualifies metabolite accounting. The
+[gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
 ## Version and release rules
@@ -63,8 +65,8 @@ versions, permissions, and acceptance criteria are recorded.
 
 | Line | Scope of the `.0` milestone and its exit gate | Planned compatible patch work and individual exits |
 | --- | --- | --- |
-| **0.4.x** | **0.4.0 [minor] · Evidence ingestion.** [Ingest qualified ChEMBL literature binding observations](adr/0007-chembl-evidence-snapshots.md) through a versioned evidence format. Preserve source attribution, registry identity, units, qualifiers, uncertainty, and missing fields. Verify source-to-record-to-persistence round trips on real, cited fixtures. | **0.4.1 [patch] · Import validation.** Use source fixtures to verify rejection and attribution for malformed, duplicate, ambiguous, and incomplete records. **0.4.2 [patch] · Format compatibility.** Verify lossless round trips for supported schema revisions and replay interrupted or repeated imports without duplicating accepted evidence. |
-| **0.5.x** | **0.5.0 [minor] · Compartment PK.** Introduce typed compartment mass balance and stoichiometric coupling through the owning Atlas providers. Verify a complete compartment slice against analytical or manufactured balances before qualifying stiff integration. | **0.5.1 [patch] · Conservation and positivity.** Check closed and open systems, limiting transfers, and dimensional consistency against independent balances. **0.5.2 [patch] · Integration qualification.** Verify expected convergence and stiff-path error bounds on documented reference problems. Profile time and storage on the same workloads before and after compatible changes. |
+| **0.4.x** | **0.4.0 [minor] · Evidence ingestion.** [Ingest qualified ChEMBL literature binding observations](adr/0007-chembl-evidence-snapshots.md) through a versioned evidence format. Preserve source attribution, registry identity, units, qualifiers, uncertainty, and missing fields. Verify source-to-record-to-persistence round trips on real, cited fixtures. | **0.4.1 [patch] · Import validation.** Use source fixtures to verify rejection and attribution for malformed, duplicate, ambiguous, and incomplete records. **0.4.2 [patch] · Format compatibility.** Verify lossless round trips for supported schema revisions and replay interrupted or repeated imports without duplicating accepted evidence. **0.4.3 [patch] · Normal PK decay precision.** Compare native rate-time residuals with the independent Decimal corpus and qualify the complementary evaluation against the same benchmark inputs. |
+| **0.5.x** | **0.5.0 [minor] · Compartment PK.** [Evaluate typed fixed-volume compartment balances](adr/0008-compartment-balances.md) through Horae and verify stoichiometric coupling against the pinned Prometheus source. Keep the verification dependency outside the core registry graph. Use the analytical tracer before qualifying stiff integration. | **0.5.1 [patch] · Conservation and positivity.** Qualifies closed and open systems against the integer amount ledger, the zero-clearance boundary, and Horae's forward Euler positivity limit. **0.5.2 [patch] · Integration qualification.** Verify RK4 convergence and backward Euler stiff-step error against the [two-volume transport reference](compartment-integration-reference.md), including the negative-predictor boundary. |
 | **0.6.x** | **0.6.0 [minor] · PBPK and exposure.** Qualify absorption, elimination, free plasma and brain exposure, barrier competition, and metabolite accounting within the supported model. Use independently documented PK reference cases before expanding coverage. | **0.6.1 [patch] · Exposure and balance.** Check analytical limiting cases and mass and exposure accounting under the documented assumptions. **0.6.2 [patch] · Reference interoperability.** Replay supported PK-Sim or MoBi comparison cases with pinned versions, explicit species and unit mappings, and explained residuals. |
 | **0.7.x** | **0.7.0 [minor] · Target engagement and pharmacodynamics.** Qualify binding, inhibition, transport, and enzyme kinetics against measured evidence. Establish supported links to response, feedback, interactions, and exposure uncertainty through the applicable providers. | **0.7.1 [patch] · Kinetic boundaries.** Verify analytical limits, dimensional consistency, and distinct handling of binding and response endpoints. **0.7.2 [patch] · Response reproducibility.** Replay supported time courses and uncertainty cases against reference values. Verify that invalid conditions produce explicit diagnostics. |
 | **0.8.x** | **0.8.0 [minor] · Parkinson QSP.** Qualify the planned transporter, enzyme, vesicle, protein-modification, synuclein, mitochondrial, and lysosomal modules individually before coupling. Establish a coupled reference case with explicit boundaries between initiation, progression, symptoms, and irreversible loss. | **0.8.1 [patch] · Component and coupling checks.** Verify dimensional closure, component conservation laws, and the supported solver convergence properties. **0.8.2 [patch] · Calibration replay.** Reproduce stated calibration and held-out results with recorded initialization, seeds, provider revisions, and uncertainty. Preserve the interpretation limits of exploratory models. |
@@ -76,6 +78,12 @@ The QSP scope in 0.8.0 retains LAT1/2, MCT1–10, TH, AADC, VMAT/VGLUT/VAMP,
 DAT, MAO/ALDH, TTL/VASH/MATCAP, synuclein, and mitochondrial and lysosomal
 pathways. Each enters the coupled reference case only after its component
 contract and verification evidence are recorded.
+
+### 0.4.4 import and storage qualification
+
+- [patch] Measure import, replay, cached projections, and record storage on the
+  same fixture and build settings as 0.4.3. Preserve complete archive payloads,
+  native-precision values, concentration relations, and rejected-record order.
 
 ## Stable release and maintenance
 
@@ -96,8 +104,7 @@ contracts, Asclepius owns biological-response laws, and Prometheus owns
 generic species balances and reaction-network assembly. Use verified Atlas
 providers for shared numerical capabilities.
 
-Atlas registration depends on its
-[new-construction promotion contract](https://github.com/ryancinsight/atlas/blob/efb7538e6293845e105e41f6ca817abca431d9d0/docs/adr/0056-new-construction-promotion-path.md).
-Identify the first cross-package consumer and review its interface, ownership
-boundary, and acyclic dependency verification before adding the Panacea
-gitlink and stack metadata.
+Atlas registered Panacea and its cross-package reference consumer under
+[Atlas ADR 0074](https://github.com/ryancinsight/atlas/blob/cb79024466dcf49632e3585da43f3d336850bfa9/docs/adr/0074-panacea-pharmacology-promotion.md).
+The registration qualifies the provider boundary and dependency graph for
+the recorded 0.5.2 source revision.

@@ -1,4 +1,6 @@
-# ADR 0006 · Qualified affinity evidence
+# ADR 0006: Qualified affinity evidence
+
+Status: Accepted
 
 ## Decision
 

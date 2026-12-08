@@ -10,15 +10,21 @@ rust-version.workspace = true
 
 [features]
 chembl = ["dep:serde", "dep:serde_json"]
+compartment-pk = ["dep:horae-time"]
 
 [dependencies]
 aequitas.workspace = true
 eunomia.workspace = true
+horae-time = { workspace = true, optional = true }
+# Enable native fused arithmetic where libm supports it. Eunomia continues
+# to supply the scalar operation, including the portable no_std fallback.
+libm = { version = "0.2.16", default-features = false, features = ["arch"] }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest = { version = "1", default-features = false, features = ["std"] }
+tempfile = "3.27.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
 
@@ -38,3 +44,11 @@ required-features = ["chembl"]
 name = "chembl"
 harness = false
 required-features = ["chembl"]
+
+[[bench]]
+name = "compartment_pk"
+harness = false
+required-features = ["compartment-pk"]
+
+[lints]
+workspace = true

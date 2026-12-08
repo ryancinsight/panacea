@@ -16,7 +16,7 @@ fn model<T: RealField>(amount: T, rate: T, volume: T) -> OneCompartment<T> {
     .expect("valid benchmark model")
 }
 
-fn evaluate(label: &str, cases: &[(OneCompartment<f64>, f64)]) {
+fn evaluate<T: RealField>(label: &str, cases: &[(OneCompartment<T>, T)]) {
     measure::<250_000>(label, cases.len(), || {
         for (model, time) in black_box(cases) {
             let _ = black_box(model.at(Time::from_base(*time)));
@@ -28,15 +28,31 @@ fn main() {
     evaluate(
         "Ordinary PK evaluation",
         &[
-            (model(8.0, 0.5, 4.0), 1.0),
+            (model(8.0_f64, 0.5, 4.0), 1.0),
             (model(1.0, 2.0, 4.0), 0.125),
             (model(7.0, 0.0625, 0.5), 4.0),
         ],
     );
     evaluate(
+        "Binary64 normal decay with nonexact rate-time products",
+        &[
+            (model(7.0_f64, 0.7, 3.0), 503.0),
+            (model(7.0, 1.1, 3.0), 483.0),
+            (model(7.0, 2.3, 3.0), 269.0),
+        ],
+    );
+    evaluate(
+        "Binary32 normal decay with nonexact rate-time products",
+        &[
+            (model(7.0_f32, 0.7, 3.0), 63.0),
+            (model(7.0, 1.1, 3.0), 60.0),
+            (model(7.0, 2.3, 3.0), 33.0),
+        ],
+    );
+    evaluate(
         "Zero rate or elapsed time",
         &[
-            (model(8.0, 0.5, 4.0), 0.0),
+            (model(8.0_f64, 0.5, 4.0), 0.0),
             (model(1.0, 2.0, 4.0), -0.0),
             (model(7.0, 0.0, 0.5), 4.0),
         ],

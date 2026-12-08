@@ -1,16 +1,78 @@
-# Checklist · 0.4.1
+# Checklist · 0.6.0-alpha.2
 
-Source baseline: 0.4.0 candidate at `b83031e89aaa60b960f743c29b0f79c77b318a71`.
+Source baseline [0.6.0-alpha.1](https://github.com/ryancinsight/panacea/commit/a77a758db0e1e0dcd380b0f209dfef527bb72de9).
+
+## Free brain exposure and barrier competition
+
+- [x] [minor] Compose the oral ledger with passive exchange and competitive efflux, using typed quantities and a fixed-size Horae state.
+- [x] [minor] Verify signed transfer, donor boundaries, range handling, and the passive trajectory and exposure against independent references.
+- [ ] [minor] Qualify metabolite accounting in the next 0.6.0 increment.
+
+## 0.6.0-alpha.1 first-order absorption and exposure
+
+- [x] [minor] Define the amount balance and typed unbound plasma exposure. Reuse the scaled product and quotient and the Horae stepping interface.
+- [x] [minor] Verify exact dyadic steps, independent RK4 trajectories, and invalid-state and representability boundaries in binary32 and binary64.
+
+## 0.5.2 integration and registry qualification
+
+Source baseline: [0.5.1 at `1915af41554b5ac0c54c4400eb46c17deb8c1918`](https://github.com/ryancinsight/panacea/tree/v0.5.1).
+
+- [x] [patch] Check RK4 refinement at three resolutions against the analytical and exact discrete trajectories in both native precisions.
+- [x] [patch] Check stiff-mode amplification, backward Euler residual and state error bounds, and the negative-predictor error through Horae.
+- [x] [patch] Raise the ChEMBL JSON dependency floor and workspace lock to `serde_json` 1.0.157.
+- [x] [patch] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47937222082) on the tagged 0.5.2 revision and run the compartment example from the [published package](https://crates.io/crates/panacea-core/0.5.2) in a fresh Rust 1.95 consumer.
+
+## 0.5.1 conservation and positivity
+
+Source baseline: 0.5.0 at `4f62718851cded7ca7ed567f3e9394410de6ce1b`.
+
+
+- [x] [patch] Compare each compartment and species with an independent integer amount balance in both native precisions, for closed and externally drained systems.
+- [x] [patch] Verify the derivative sign at empty compartments and clearances adjacent to zero.
+- [x] [patch] Verify the three representable steps around the forward Euler positivity limit through Horae.
+- [x] [patch] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47836745581) and run the example from the [published 0.5.1 crate](https://crates.io/crates/panacea-core/0.5.1) in a fresh consumer.
+
+## 0.5.0 compartment PK
+
+Source baseline: 0.4.4 at `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
+The reviewed compartment stack landed at `a8d57a982b55baf2453256d0273d2ea6b02ebfc1`.
+
+- [x] [minor] Validate fixed volumes, mapped solute transfers, and the compartment-major concentration state.
+- [x] [minor] Compare the coupled Prometheus and Horae trajectory with the analytical tracer in both native precisions.
+- [x] [minor] Verify external clearance, volume-weighted conservation, range boundaries, and contextual input errors.
+- [x] [minor] Measure native concentration evaluation and the compact borrowed topology.
+- [x] [patch] Qualify the smaller model handle and block validator against the same transport workloads.
+- [x] [minor] Review and merge the six compartment slices with green hosted checks on their exact heads.
+- [x] [minor] Verify [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47393698503) on the version integration revision and verify the [released package](https://crates.io/crates/panacea-core/0.5.0) from a fresh Cargo consumer.
+
+## 0.4.4 ChEMBL import and storage
+
+- [x] [patch] Share typed target decoding across import and replay and preserve error attribution and order.
+- [x] [patch] Verify compact native-precision storage and all supported concentration relations.
+- [x] [patch] Compare the same import, reload, projection, and archive workloads against the baseline.
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.4 merge revision `3d2b2d09f67ae2f35c737b9940673d5fb35d893e`.
+
+## 0.4.3 analytical PK precision
+
+- [x] [patch] Reproduce the normal-decay error with independent Decimal references.
+- [x] [patch] Qualify the shared rate-time residual and complementary fractions in both native precisions, including signed zero, saturation and subnormal boundaries.
+- [x] [patch] Compare throughput and storage using identical baseline and candidate workloads.
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.3 merge revision `ac8cfbc0989c60e786a68dca53b550743226384e`.
+
+## 0.4.2 format compatibility
+
+- [x] [patch] Verify the version-1 payload and exact reserialization in both native precisions.
+- [x] [patch] Verify repeated replay and destination preservation on validation and write failure.
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.2 merge revision `cef1cb99a48032c11c25eebf5cabca6b3c1a578b`.
+
 Patch scopes and gates live in the [roadmap](docs/ROADMAP.md).
 
-## Import validation
+## 0.4.1 import validation
 
 - [x] [patch] Reject positional source records, target components and snapshot envelopes.
 - [x] [patch] Qualify duplicate and malformed projected members with source attribution, and reject missing interval, text and variant fields on both entry points.
 - [x] [patch] Preserve version-1 archives from complete source captures, typed values in both native precisions and borrowed source storage.
-- [ ] [patch] Verify hosted CI and the crate artifact on the exact integration revision before release.
-
-Next patch target: [0.4.2 format compatibility](docs/ROADMAP.md#planned-pre-10-lines).
+- [x] [patch] Verify hosted CI and crate packaging on 0.4.1 merge revision `709b72554b66cc9b1223391cc1d23219ad57134b`.
 
 ## 0.4.0 evidence ingestion
 
@@ -22,7 +84,7 @@ The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
 - [x] [minor] Round-trip raw source records and typed values through a versioned file archive in both native precisions.
 - [x] [minor] Verify mismatch, unsupported interpretation, invalid scalar, schema, and write-error paths.
 - [x] [minor] Measure import, cached projection, and archive writing while retaining the default `no_std` core.
-- [ ] [minor] Verify hosted CI and the crate artifact on the exact 0.4.0 integration revision before release.
+- [x] [minor] Verify hosted CI and crate packaging on 0.4.0 merge revision `d6d788bcfe3ed6c5240237be3fe8ad292c7e1aa0`.
 
 ## Completed work and later gates
 
@@ -38,4 +100,4 @@ The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
 - [ ] [minor] Acquire independently verified PK and assay-specific affinity data.
 - [ ] [minor] Qualify the exploratory model against mass-balance and independent evidence criteria before calibration.
 - [ ] [arch] Qualify Atlas registration under ADR 0056, including an agreed first consumer and reviewed ownership boundary.
-- [ ] [minor] Publish a qualified registry release and verify resolution from crates.io.
+- [x] [minor] Publish a qualified registry release and verify resolution from crates.io.

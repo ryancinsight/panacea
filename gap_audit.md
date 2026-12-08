@@ -1,4 +1,213 @@
-# Gap audit · 0.4.1
+# Gap audit · Compartment PK development
+
+## 0.6.0-alpha.2 brain exposure
+
+The [brain exposure reference](docs/brain-exposure-reference.md) specifies
+typed unbound brain concentration and AUC, bidirectional passive transfer, and
+a competitive outward flux. The model composes the existing oral ledger and
+keeps one fixed-size derivative. Native tests check both transfer directions,
+empty-donor signs, exact oral and barrier accounting in a Horae Euler step,
+an independent RK4 and analytical reference, and finite fluxes across
+intermediate underflow and overflow in binary32 and binary64. Metabolite
+accounting and compound-specific qualification remain open.
+
+## 0.6.0-alpha.1 oral exposure
+
+The [oral exposure reference](docs/oral-exposure-reference.md) specifies
+single-input first-order absorption, linear elimination and constant
+unbound plasma fraction. A four-coordinate Horae state tracks three amounts
+and the unbound concentration-time integral. The native tests cover exact
+dyadic steps and independent zero-rate, repeated-rate, and distinct-rate
+references.
+
+## 0.5.2 registry verification
+
+The [v0.5.2 tag](https://github.com/ryancinsight/panacea/tree/v0.5.2) resolves
+to `4b2c755e57514e904654a2319dcb042c0a04a019` and passed
+[tag CI](https://github.com/ryancinsight/panacea/actions/runs/47937222082).
+The [published archive](https://crates.io/crates/panacea-core/0.5.2) matches
+the locally built archive and the registry SHA-256
+`141706a007e400970518c5cad301df2cee56a868ee7e9263477d3fbb8c83043e`.
+The all-feature API comparison against released 0.5.1 passes 223 checks.
+A clean external Cargo 1.95 consumer resolves the registry package and its
+providers, runs the packaged compartment example, and asserts a derivative
+of −2 mol/(m³·s). The resolved core graph omits Prometheus.
+
+## 0.5.2 integration qualification
+
+The [two-volume reference](docs/compartment-integration-reference.md)
+derives a closed concentration trajectory and exact discrete modal
+amplitudes. Three RK4 grids qualify fourth-order refinement in both
+precisions. Two stiff step sizes verify RK4 amplification, backward Euler
+damping, and the residual and state error bounds. A separate case verifies
+the rejected negative predictor. The tests run the unchanged Panacea
+transport evaluator and Horae stepper. The linear Jacobian adapter belongs
+to the non-publishable verification workspace. That workspace's pinned
+Prometheus graph resolves Leto 0.52.2 at
+`8bf7d38df7f5b9fdc974f2e5203a982a18a5538e` for the Atlas overlay. The next minor milestone
+requires documented PBPK reference cases and evidence for exposure balances.
+The ChEMBL feature and the locked workspace require `serde_json` 1.0.157,
+the first patched release for RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
+## 0.5.1 registry verification
+
+The [v0.5.1 tag](https://github.com/ryancinsight/panacea/tree/v0.5.1)
+resolves to `1915af41554b5ac0c54c4400eb46c17deb8c1918`, which passed
+[hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47836745581).
+The [published crate](https://crates.io/crates/panacea-core/0.5.1) archive
+matches the registry SHA-256
+`ddbb99eac981a56fbac0bc0a49189e9d7d22c77395a329df7b51ab1099fcaa1c`.
+A fresh Cargo cache resolved the released providers from crates.io and ran
+the archived PK example, obtaining −2 mol/(m³·s) without Prometheus in
+the resolved core graph.
+
+## 0.5.1 conservation and positivity
+
+The deterministic property suite uses 256 generated topologies, each
+evaluated closed and with independent external clearances in binary32 and
+binary64. It compares each species and compartment with integer amount
+fluxes, checks the total external loss, and exercises empty concentrations.
+Separate cases cover clearance immediately below, at, and above zero,
+and the adjacent Horae forward Euler steps around the one-second positivity
+limit. The three tests pass on the unchanged 0.5.0 solver. Reversing the
+credit to a receiving compartment makes all three tests fail. Omitting
+external losses makes the amount-balance property fail. The scope is
+transport qualification. The next sprint covers convergence and stiff
+integration error against independent trajectories.
+
+## 0.5.0 registry verification
+
+GitHub's `v0.5.0` tag resolves to `4f62718851cded7ca7ed567f3e9394410de6ce1b`,
+which passed [hosted CI](https://github.com/ryancinsight/panacea/actions/runs/47393698503).
+Cargo published [panacea-core 0.5.0](https://crates.io/crates/panacea-core/0.5.0).
+The downloaded archive and the release upload match the registry SHA-256
+`1405828c2d30f8bf0eb405810d8783de1182f39aea53d502c16b8f6c2e36a158`.
+A consumer outside the workspace with a fresh Cargo cache resolved only
+crates.io dependencies and ran the compartment Rustdoc example from the
+archive. It asserted a derivative of −2 mol/(m³·s). The resolved core
+graph omits the source-pinned Prometheus verification provider.
+
+## Compartment PK verification
+
+The independent tracer starts at four mol/m³ in a two-m³ source. A
+first-order conversion rate and a transfer rate of 0.5/s give a source
+decay of exp(-t). The four-m³ receiving volume receives its corresponding
+share. The exact initial derivative is [-4, 2, 1, 0] mol/(m³·s). The
+two-precision Horae trajectory verifies nonnegative accepted states and
+volume-weighted conservation against the closed form. Core coverage
+includes open clearance, range-normalized transfer, and context for shape
+and concentration errors. See [ADR 0008](docs/adr/0008-compartment-balances.md).
+
+Five release runs on an Apple M4 Max with Rust 1.97.0 used
+`cargo bench --locked -p panacea-core --features compartment-pk --bench compartment_pk`.
+The transport workload has 32 compartments, four species, and 128 edges.
+Each run makes nine samples of 25,000 evaluations. The medians of the run
+medians were 412.20 ns in binary32 and 415.32 ns in binary64. The observed
+ranges were [402.87, 434.84] ns and [409.01, 439.58] ns. The initial
+borrowed model used 48 bytes, each edge used 32 bytes, and the optional
+destination used 8 bytes in place of the conventional 16 on this target. Each
+evaluation uses the caller's state and derivative slices as the provider
+buffers.
+
+### Compartment validation and storage
+
+Five counterbalanced pairs on the same machine and workload compare
+`535b4882e0a78298ae2477b75f0df39f8c42e500` with the block validator,
+derived state length, and indexed receiving rate. Each time is the median
+of run medians with the range across all 45 samples.
+
+| Scalar | Baseline ns/evaluation | Candidate ns/evaluation |
+| --- | ---: | ---: |
+| Binary32 | 422.51 [409.05, 451.24] | 353.58 [339.99, 456.50] |
+| Binary64 | 428.83 [410.12, 462.17] | 380.08 [361.81, 1287.34] |
+
+Sample ranges overlap and include candidate outliers. Each model handle
+occupies 40 bytes in either precision. Transfer records remain 32 bytes.
+The size test reproduces 48 bytes on the baseline before the fix.
+Across 992 comparison cases, both precisions return the same diagnostics
+and derivative bits, including partial buffers on arithmetic failure.
+The committed tests verify first-invalid attribution across block boundaries,
+open and internal transport in multiple species, and the derived footprint.
+
+The registry core graph includes Horae 0.4.0, Aequitas 0.5.0, and Eunomia
+0.12.1. The separate verification consumer uses Prometheus at
+`90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978`. Cargo still reports that
+`prometheus-kinetics` is absent from crates.io. The source-pinned consumer
+qualifies the coupled behavior, and the core package resolves separately
+through published dependencies.
+
+## 0.4.4 ChEMBL import and storage
+
+The target decoder reads the sole component with the parent object and
+skips the retained annotations in that pass. A failed typed decode falls
+back to the borrowed decoder to preserve outer-record precedence and
+component-relative diagnostics. Failed target input can take an additional
+decode. Across 436 target cases, import and reload match 0.4.3 in both
+native precisions for projected values, archive bytes and diagnostics.
+
+Cached evidence stores one native concentration and its relation. The
+borrowed affinity projection supplies the full concentration representation,
+including missing uncertainty for point observations. The layout test
+reproduces the 256- and 280-byte baseline and verifies a smaller budget.
+
+Three alternating benchmark pairs on an Apple M4 Max with Rust 1.97.0 used
+the 0.4.3 source baseline `633053e39a58614de3ed83b727277d366ffee945`,
+the optimized candidate, and the same locked release settings and ChEMBL 37
+fixture. Times are medians of run medians with the observed 27-sample range.
+
+| Workload | 0.4.3, ns/item [min, max] | Optimized, ns/item [min, max] |
+| --- | ---: | ---: |
+| Source import | 64160.31 [63225.93, 71808.34] | 43997.43 [43492.33, 45658.34] |
+| Snapshot reload | 64409.45 [63521.63, 66010.98] | 44069.61 [43696.80, 44702.64] |
+| Cached affinity | 3.52 [3.33, 4.18] | 3.20 [3.05, 3.61] |
+| Cached affinity with a 4 KiB blank note | 3.52 [3.34, 3.92] | 3.17 [2.94, 3.53] |
+| Snapshot write to a reused buffer | 360.03 [338.53, 377.63] | 354.93 [339.92, 370.23] |
+
+Cached records use 240 bytes instead of 256 in binary32 and 248 instead
+of 280 in binary64. The fixture archive remains 35,523 bytes. Projection
+and write sample ranges overlap. The paired runs cover qualified imports.
+
+## 0.4.3 analytical PK precision
+
+On 0.4.2 at `cef1cb99a48032c11c25eebf5cabca6b3c1a578b`, the widened
+Decimal reference reproduces remaining-amount errors of 22 ULPs in one
+binary32 case and 88 ULPs in one binary64 case. The 88 added oracle
+rows qualify finite nonexact rate-time products and representable times
+adjacent to the half-life crossover. All 228 rows pass the reference test
+with the existing acceptance bounds. The exact subnormal and signed-zero
+regressions remain in the suite. See the
+[normal decay analysis](docs/analytical-pk-reference.md#normal-decay).
+
+Five alternating runs on arm64 macOS with Rust 1.95.0 compare
+`cargo bench --locked -p panacea-core --bench pk` on both revisions.
+Both builds use the same harness and compiler profile. Each run measures
+nine samples of 250,000 corpus iterations. The table reports medians of
+run medians, with minima and maxima across all samples in ns/item.
+
+| PK workload | 0.4.2 median [min, max] | 0.4.3 median [min, max] |
+| --- | ---: | ---: |
+| Ordinary evaluation | 6.88 [6.68, 8.16] | 5.06 [4.92, 7.44] |
+| Binary64 normal decay, nonexact product | 5.63 [5.54, 5.89] | 5.34 [5.24, 5.46] |
+| Binary32 normal decay, nonexact product | 4.58 [4.45, 4.95] | 4.07 [3.96, 4.13] |
+| Zero rate or elapsed time | 1.34 [1.27, 1.40] | 1.50 [1.46, 1.58] |
+| Subnormal rate-time evaluation | 31.05 [29.88, 40.52] | 30.87 [29.81, 41.29] |
+
+Zero rate or elapsed time costs 0.16 ns more at these medians. The
+subnormal ranges overlap. The model and the state each occupy 12 bytes in
+binary32 and 24 bytes in binary64. The regular path uses scalar temporaries
+and no heap allocation. Enabling the existing libm architecture feature
+allows Eunomia's fused operation to use supported native instructions in
+default-feature-free builds. Portable targets retain the libm fallback.
+
+## 0.4.2 format compatibility
+
+The output-path replay test fails against 0.4.1 at
+`709b72554b66cc9b1223391cc1d23219ad57134b`. On the candidate a complete
+ChEMBL 37 replay produces one byte-identical archive through stdout and file
+output. Malformed input and a real process file-size-limit write error
+preserve the prior archive, and retry replaces it with the complete revised
+observation. The version-1 round-trip test checks source payload bytes,
+identifier attribution, native-precision values, and unknown schema rejection.
 
 | Gap | Evidence or exit criterion |
 | --- | --- |

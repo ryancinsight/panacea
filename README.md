@@ -14,7 +14,9 @@ identified reagents and molecular context. Assay conditions preserve missing
 values. See the [changelog](CHANGELOG.md) for the 0.2.0 assay-field migration.
 
 The [analytical PK reference](docs/analytical-pk-reference.md) includes a runnable
-abstract tracer example with closed-form mass balance.
+abstract tracer example with closed-form mass balance. The native scalar
+solver evaluates complementary decay fractions with one transcendental on
+the ordinary path.
 
 
 Affinity concentrations preserve [reported uncertainty and limits](docs/adr/0006-qualified-affinity-evidence.md).
@@ -24,26 +26,42 @@ provider-source migration. Reproduce the validation microbenchmarks with
 `cargo bench --locked -p panacea-core --bench validation`.
 
 
+The optional `compartment-pk` feature adds
+[fixed-volume compartment balances](docs/adr/0008-compartment-balances.md)
+with typed clearance and the Horae stepping interface. The coupled tracer
+test uses Prometheus from its pinned source. Run it with
+`cargo test --locked -p panacea-compartment-verification`. Measure the
+transport path with
+`cargo bench --locked -p panacea-core --features compartment-pk --bench compartment_pk`.
+
+The [integration reference](docs/compartment-integration-reference.md) qualifies
+RK4 convergence and backward Euler stiff-step error on a reversible transport
+pair in both native precisions.
+
+Under the same feature, the [oral exposure reference](docs/oral-exposure-reference.md)
+models first-order depot absorption and elimination, with unbound plasma
+concentration and its time integral. Verify the reference trajectories with
+`cargo test --locked -p panacea-core --features compartment-pk --test oral_exposure`.
+
+The [brain exposure reference](docs/brain-exposure-reference.md) extends the
+oral tracer with reversible passive transfer and competitive efflux. It
+reports unbound brain concentration and its time integral. Run the
+ledger, competition, and trajectory checks with
+`cargo test --locked -p panacea-core --features compartment-pk --test brain_exposure`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
-In a POSIX shell, run the example with captured status, activity, assay,
-and target JSON objects. Stage the output beside the destination, then
-replace the snapshot only if the example succeeds:
+Pass the destination after the four captured source objects:
 
 ```sh
-(
-  test ! -d ./snapshot.json || exit 1
-  staged=$(mktemp ./snapshot.json.XXXXXX) || exit 1
-  trap 'rm -f "$staged"' 0
-  cargo run --locked -p panacea-core --features chembl --example chembl_snapshot -- \
-    status.json activity.json assay.json target.json > "$staged" &&
-    mv -f "$staged" ./snapshot.json
-)
+cargo run --locked -p panacea-core --features chembl --example chembl_snapshot -- \
+  status.json activity.json assay.json target.json snapshot.json
 ```
 
-Do not redirect directly into an existing snapshot: the shell truncates it
-before Panacea can validate the inputs. Staging preserves the previous file
-if validation or writing fails; it does not guarantee power-loss durability.
+The example validates the inputs, writes a temporary file in the destination
+directory, and replaces the snapshot after the write succeeds. Replaying the
+same capture at the same path yields the same complete archive. Omit the
+destination to stream to standard output.
 
 The [attributed ChEMBL 37 fixture](crates/panacea-core/tests/fixtures/chembl37/README.md)
 contains a complete input set. API users can reload the snapshot from a string

@@ -1,5 +1,100 @@
 # Changelog
 
+## 0.6.0-alpha.2
+
+### Added
+
+- Add typed unbound brain concentration and exposure by coupling the oral
+  tracer to a reversible passive barrier and a competitive efflux site.
+- Verify amount balance, analytic exposure, concentration boundaries, and
+  recoverable barrier flux in both native precisions.
+
+## 0.6.0-alpha.1
+
+### Added
+
+- Add an allocation-free Horae system for first-order depot absorption and
+  elimination, with typed unbound plasma concentration and cumulative exposure.
+- Qualify the oral tracer at zero, equal, and unequal elimination rates against
+  independently computed analytical and discrete trajectories.
+
+## 0.5.2
+
+### Changed
+
+- Qualify fourth-order RK4 convergence and backward Euler stiff-step error
+  against a reversible, two-volume transport reference in both native precisions.
+- Verify the stiff predictor rejection boundary and document the residual,
+  truncation and roundoff bounds for the tested steps.
+
+### Fixed
+
+- Require `serde_json` 1.0.157 or later for the optional ChEMBL feature,
+  covering RustSec advisories RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
+## 0.5.1
+
+### Changed
+
+- Qualify per-species, volume-weighted conservation and external solute
+  loss against independent integer amount balances in both native precisions.
+- Verify nonnegative transport at empty compartments, the smallest positive
+  clearance, and the forward Euler step limit with the Horae stepper.
+
+## 0.5.0
+
+### Added
+
+- Optional `compartment-pk` feature for typed, fixed-volume solute
+  transfer and external clearance. A generic Horae system evaluates
+  local reactions over borrowed concentration blocks.
+- A separate verification consumer couples the real Prometheus network to
+  the Panacea model and advances it with Horae in both native precisions.
+
+### Changed
+
+- Share native binary normalization with the analytical PK solver.
+  Optional receiving-compartment indices occupy one machine word.
+- Derive the state dimension from the borrowed topology. Reuse a block
+  validator for concentrations and derivatives, preserving first-error
+  attribution. Carry each receiving index with its computed gain.
+
+## 0.4.4
+
+### Changed
+
+- Decode a qualified target component in the parent record's pass. Retain
+  source attribution, diagnostic precedence, and component-relative locations
+  when decoding fails.
+- Cache ChEMBL observations as one native concentration and its qualifier.
+  Expand to the general affinity contract when callers request the projection.
+- Share the attributed fixture between import, replay, and benchmark targets.
+
+## 0.4.3
+
+### Fixed
+
+- Recover the native rounding residual of finite rate-time products when
+  it can materially affect normal one-compartment decay.
+
+### Changed
+
+- Evaluate one transcendental per ordinary result by computing the smaller
+  complementary fraction directly. Reuse the same product residual in
+  the scaled path and enable libm's hardware selection through the existing
+  Eunomia scalar operation. The model and state layouts stay allocation-free.
+
+## 0.4.2
+
+### Fixed
+
+- The ChEMBL example accepts an output path and stages the archive there
+  before atomically replacing the previous snapshot. Repeating the same
+  import overwrites one archive with identical bytes. The example still
+  accepts four arguments for streaming to stdout.
+- Verify version-1 serialization across native precisions, including
+  unchanged provider payloads and explicit rejection of future revisions.
+
 ## 0.4.1
 
 ### Fixed
