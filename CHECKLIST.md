@@ -1,6 +1,6 @@
-# Checklist · 0.6.0-beta.1
+# Checklist · 0.6.0-rc.1
 
-Source baseline [0.6.0-alpha.3](https://github.com/ryancinsight/panacea/commit/e02c402cf7183250b6daabaf63a7b51b02356782).
+Source baseline [0.6.0-beta.1](https://github.com/ryancinsight/panacea/commit/020fb22315f17fd38111ba99fbd53af55ee729f1).
 
 ## Independent PBPK comparison
 
