@@ -1,5 +1,16 @@
 # Gap audit · Compartment PK development
 
+## 0.6.0-alpha.2 brain exposure
+
+The [brain exposure reference](docs/brain-exposure-reference.md) specifies
+typed unbound brain concentration and AUC, bidirectional passive transfer, and
+a competitive outward flux. The model composes the existing oral ledger and
+keeps one fixed-size derivative. Native tests check both transfer directions,
+empty-donor signs, exact oral and barrier accounting in a Horae Euler step,
+an independent RK4 and analytical reference, and finite fluxes across
+intermediate underflow and overflow in binary32 and binary64. Metabolite
+accounting and compound-specific qualification remain open.
+
 ## 0.6.0-alpha.1 oral exposure
 
 The [oral exposure reference](docs/oral-exposure-reference.md) specifies
@@ -7,8 +18,7 @@ single-input first-order absorption, linear elimination and constant
 unbound plasma fraction. A four-coordinate Horae state tracks three amounts
 and the unbound concentration-time integral. The native tests cover exact
 dyadic steps and independent zero-rate, repeated-rate, and distinct-rate
-references. Brain exposure, barrier competition and metabolite accounting
-require later model and verification increments.
+references.
 
 ## 0.5.2 registry verification
 

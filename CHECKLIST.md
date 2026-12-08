@@ -1,12 +1,17 @@
-# Checklist · 0.6.0-alpha.1
+# Checklist · 0.6.0-alpha.2
 
-Source baseline [0.5.2](https://github.com/ryancinsight/panacea/tree/v0.5.2).
+Source baseline [0.6.0-alpha.1](https://github.com/ryancinsight/panacea/commit/a77a758db0e1e0dcd380b0f209dfef527bb72de9).
 
-## First-order absorption and exposure
+## Free brain exposure and barrier competition
+
+- [x] [minor] Compose the oral ledger with passive exchange and competitive efflux, using typed quantities and a fixed-size Horae state.
+- [x] [minor] Verify signed transfer, donor boundaries, range handling, and the passive trajectory and exposure against independent references.
+- [ ] [minor] Qualify metabolite accounting in the next 0.6.0 increment.
+
+## 0.6.0-alpha.1 first-order absorption and exposure
 
 - [x] [minor] Define the amount balance and typed unbound plasma exposure. Reuse the scaled product and quotient and the Horae stepping interface.
 - [x] [minor] Verify exact dyadic steps, independent RK4 trajectories, and invalid-state and representability boundaries in binary32 and binary64.
-- [ ] [minor] Qualify free brain exposure, barrier competition, and metabolite accounting in later 0.6.0 increments.
 
 ## 0.5.2 integration and registry qualification
 

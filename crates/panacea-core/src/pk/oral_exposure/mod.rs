@@ -16,7 +16,7 @@ use aequitas::{
 };
 use eunomia::RealField;
 
-use super::numeric::{ScaledProduct, normal_floor};
+use super::numeric::{Normalized, fractional_concentration, scaled_concentration};
 use crate::validation::{finite_nonnegative, finite_positive};
 
 /// Coordinate count of the Horae state and derivative.
@@ -146,23 +146,21 @@ impl<T: RealField> OralExposure<T> {
 
     #[inline]
     fn unbound_plasma(&self, plasma: T) -> Result<T, OralExposureError> {
-        let fraction = *self.unbound_fraction.as_base();
-        let volume = *self.volume.as_base();
-        let unbound = fraction * plasma;
-        // The fraction lies in [0, 1], so the product cannot overflow. A
-        // positive subnormal product can lose precision before division.
-        let concentration =
-            if unbound >= normal_floor::<T>() || fraction == T::ZERO || plasma == T::ZERO {
-                unbound / volume
-            } else {
-                ScaledProduct::positive(fraction, plasma)
-                    .and_then(|amount| amount.divided_by(volume))
-                    .ok_or(OralExposureError::FreeConcentrationOutOfRange)?
-            };
-        if !concentration.is_finite() {
-            return Err(OralExposureError::FreeConcentrationOutOfRange);
-        }
-        Ok(concentration)
+        fractional_concentration(
+            plasma,
+            *self.unbound_fraction.as_base(),
+            *self.volume.as_base(),
+        )
+        .ok_or(OralExposureError::FreeConcentrationOutOfRange)
+    }
+
+    #[inline]
+    pub(super) fn scaled_unbound_plasma(&self, plasma: T) -> Option<Normalized<T>> {
+        scaled_concentration(
+            plasma,
+            *self.unbound_fraction.as_base(),
+            *self.volume.as_base(),
+        )
     }
 }
 

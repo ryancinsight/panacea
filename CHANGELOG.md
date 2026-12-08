@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0-alpha.2
+
+### Added
+
+- Add typed unbound brain concentration and exposure by coupling the oral
+  tracer to a reversible passive barrier and a competitive efflux site.
+- Verify amount balance, analytic exposure, concentration boundaries, and
+  recoverable barrier flux in both native precisions.
+
 ## 0.6.0-alpha.1
 
 ### Added

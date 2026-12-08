@@ -43,6 +43,12 @@ models first-order depot absorption and elimination, with unbound plasma
 concentration and its time integral. Verify the reference trajectories with
 `cargo test --locked -p panacea-core --features compartment-pk --test oral_exposure`.
 
+The [brain exposure reference](docs/brain-exposure-reference.md) extends the
+oral tracer with reversible passive transfer and competitive efflux. It
+reports unbound brain concentration and its time integral. Run the
+ledger, competition, and trajectory checks with
+`cargo test --locked -p panacea-core --features compartment-pk --test brain_exposure`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:
