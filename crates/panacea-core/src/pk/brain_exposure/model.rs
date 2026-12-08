@@ -8,7 +8,7 @@ use crate::pk::{
     numeric::fractional_concentration,
     oral_exposure::{self, MolarExposure, OralExposure, OralExposureError, OralExposureState},
 };
-use crate::validation::{finite_nonnegative, finite_positive};
+use crate::validation::{finite_nonnegative, finite_positive, finite_unit_interval};
 
 /// Coordinate count of the Horae state and derivative.
 pub const STATE_LEN: usize = oral_exposure::STATE_LEN + 2;
@@ -86,7 +86,7 @@ impl<T: RealField> BrainExposure<T> {
             return Err(BrainExposureError::Volume);
         }
         let fraction = *brain_unbound_fraction.as_base();
-        if !finite_nonnegative(fraction) || fraction > T::ONE {
+        if !finite_unit_interval(fraction) {
             return Err(BrainExposureError::UnboundFraction);
         }
         Ok(Self {

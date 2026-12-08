@@ -9,6 +9,8 @@ pub mod brain_exposure;
 #[cfg(feature = "compartment-pk")]
 pub mod compartment;
 mod decay;
+#[cfg(feature = "compartment-pk")]
+pub mod metabolite_accounting;
 mod numeric;
 #[cfg(feature = "compartment-pk")]
 pub mod oral_exposure;

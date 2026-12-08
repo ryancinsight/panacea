@@ -1,10 +1,12 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.6.0-alpha.2** after the 0.5.2
+The [checklist](../CHECKLIST.md) tracks **0.6.0-alpha.3** after the 0.5.2
 integration qualification registry release. The first 0.6.0 increment
 covers [first-order absorption and unbound plasma exposure](oral-exposure-reference.md).
 The second increment covers [free brain exposure and barrier competition](brain-exposure-reference.md).
-The next [minor] increment qualifies metabolite accounting. The
+The third increment covers [primary metabolite accounting](metabolite-accounting-reference.md).
+Independent PBPK comparison cases and their qualification evidence remain
+the next [minor] gate for 0.6.0. The
 [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
