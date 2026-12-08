@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0-beta.1
+
+### Changed
+
+- Qualify coupled parent and metabolite accounting and both directions of
+  barrier transfer against independent trajectories.
+- Replay the documented fixtures and require conservation, nonnegative
+  states, typed exposure, and binary64 grid refinement.
+
 ## 0.6.0-alpha.3
 
 ### Added

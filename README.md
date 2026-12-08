@@ -55,6 +55,10 @@ reports unconverted parent loss, metabolite elimination and unbound
 metabolite exposure. Verify the joint tracer ledger with
 `cargo test --locked -p panacea-core --features compartment-pk --test metabolite_accounting`.
 
+The [independent PBPK comparison](docs/pbpk-qualification.md) verifies
+the coupled and competitive barrier cases in both native precisions and
+checks RK4 refinement over three grids.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

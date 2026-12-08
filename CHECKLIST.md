@@ -1,12 +1,18 @@
-# Checklist · 0.6.0-alpha.3
+# Checklist · 0.6.0-beta.1
 
-Source baseline [0.6.0-alpha.2](https://github.com/ryancinsight/panacea/commit/ee50f6bb98d5fd09b7a96e87ceae4c274fd31993).
+Source baseline [0.6.0-alpha.3](https://github.com/ryancinsight/panacea/commit/e02c402cf7183250b6daabaf63a7b51b02356782).
 
-## Primary metabolite accounting
+## Independent PBPK comparison
+
+- [x] [minor] Verify the coupled parent and metabolite path against a concentration-state matrix exponential.
+- [x] [minor] Verify passive transfer and competition against the separated nonlinear barrier equation in both transfer directions.
+- [x] [minor] Replay the documented checkpoints, typed exposures, conserved tracer ledger and grid refinement through Horae.
+- [ ] [minor] Verify the release candidate package and complete the exact source and downstream checks.
+
+## 0.6.0-alpha.3 primary metabolite accounting
 
 - [x] [minor] Route a typed molar yield from parent removal to one circulating metabolite and project unconverted parent loss.
 - [x] [minor] Verify the joint ledger, unbound metabolite exposure, yield endpoints, numerical range, and the analytical and discrete reference trajectories.
-- [ ] [minor] Complete the independently documented PBPK comparison cases and qualification evidence for the 0.6.0 milestone.
 
 ## 0.6.0-alpha.2 free brain exposure and barrier competition
 
