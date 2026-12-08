@@ -1,7 +1,7 @@
 use eunomia::RealField;
 use horae::{system::ExplicitSystem, time::Instant};
 
-use super::{OralExposure, OralExposureError, STATE_LEN, validate_state};
+use super::{OralExposure, OralExposureError, STATE_LEN, model::validate_state};
 
 impl<T: RealField> ExplicitSystem<T> for OralExposure<T> {
     type Error = OralExposureError;

@@ -1,7 +1,10 @@
 use eunomia::RealField;
 use horae::{system::ExplicitSystem, time::Instant};
 
-use super::{BRAIN_AMOUNT, BRAIN_AUC, BrainExposure, BrainExposureError, STATE_LEN};
+use super::{
+    BrainExposure, BrainExposureError, STATE_LEN,
+    model::{BRAIN_AMOUNT, BRAIN_AUC},
+};
 use crate::pk::{numeric::scaled_concentration, oral_exposure};
 
 impl<T: RealField> ExplicitSystem<T> for BrainExposure<T> {
