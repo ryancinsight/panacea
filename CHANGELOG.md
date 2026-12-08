@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0-rc.1
+
+### Changed
+
+- Freeze the qualified oral, brain and metabolite models and their reference
+  fixtures for package and downstream verification.
+
 ## 0.6.0-beta.1
 
 ### Changed

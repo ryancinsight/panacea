@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.6.0-beta.1** after the 0.5.2
+The [checklist](../CHECKLIST.md) tracks **0.6.0-rc.1** after the 0.5.2
 integration qualification registry release. The first 0.6.0 increment
 covers [first-order absorption and unbound plasma exposure](oral-exposure-reference.md).
 The second increment covers [free brain exposure and barrier competition](brain-exposure-reference.md).
