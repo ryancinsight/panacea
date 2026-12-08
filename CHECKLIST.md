@@ -99,5 +99,5 @@ The 0.4.0 candidate includes the late-decay qualification from 0.3.2 at
 - [ ] [minor] Verify identities and crosswalks against registries, including variants, binding sites, and complex stoichiometry.
 - [ ] [minor] Acquire independently verified PK and assay-specific affinity data.
 - [ ] [minor] Qualify the exploratory model against mass-balance and independent evidence criteria before calibration.
-- [ ] [arch] Qualify Atlas registration under ADR 0056, including an agreed first consumer and reviewed ownership boundary.
+- [x] [arch] Register Panacea under [Atlas ADR 0074](https://github.com/ryancinsight/atlas/blob/cb79024466dcf49632e3585da43f3d336850bfa9/docs/adr/0074-panacea-pharmacology-promotion.md) and [Atlas #903](https://github.com/ryancinsight/atlas/pull/903). The [reference analysis](https://github.com/ryancinsight/atlas/actions/runs/47995541612) passes on the registered 0.6.0-alpha.2 pin; registration is distinct from V1 qualification.
 - [x] [minor] Publish a qualified registry release and verify resolution from crates.io.
