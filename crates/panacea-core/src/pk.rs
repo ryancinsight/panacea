@@ -5,6 +5,8 @@ use aequitas::systems::si::quantities::{
 use eunomia::RealField;
 
 #[cfg(feature = "compartment-pk")]
+pub mod brain_exposure;
+#[cfg(feature = "compartment-pk")]
 pub mod compartment;
 mod decay;
 mod numeric;
