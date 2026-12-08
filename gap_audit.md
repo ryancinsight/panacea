@@ -1,5 +1,16 @@
 # Gap audit · Compartment PK development
 
+## 0.6.0 source qualification
+
+The release candidate at
+[c7f75269](https://github.com/ryancinsight/panacea/commit/c7f752690b44adf29a00b4b153a1375715dfc821)
+passed the hosted source gates. The Rust 1.95 archive has SHA-256
+`fbb208c448c036e19a5523f91973465f3374b00578ba40b29ea6f8b331d01b28`.
+The archived generator reproduced the comparison table, and a standalone
+consumer replayed both barrier cases with a single registry copy of each
+of Aequitas, Eunomia, and Horae. This source receipt records the archived
+candidate. The published registry receipt is a separate release gate.
+
 ## 0.6.0-beta.1 independent PBPK comparison
 
 The [qualification reference](docs/pbpk-qualification.md) records synthetic

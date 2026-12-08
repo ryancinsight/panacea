@@ -1,13 +1,14 @@
-# Checklist · 0.6.0-rc.1
+# Checklist · 0.6.0
 
-Source baseline [0.6.0-beta.1](https://github.com/ryancinsight/panacea/commit/020fb22315f17fd38111ba99fbd53af55ee729f1).
+Source baseline [0.6.0-rc.1](https://github.com/ryancinsight/panacea/commit/60105580e94f75999a9e6b7671ef0362b46ba612).
 
 ## Independent PBPK comparison
 
 - [x] [minor] Verify the coupled parent and metabolite path against a concentration-state matrix exponential.
 - [x] [minor] Verify passive transfer and competition against the separated nonlinear barrier equation in both transfer directions.
 - [x] [minor] Replay the documented checkpoints, typed exposures, conserved tracer ledger and grid refinement through Horae.
-- [ ] [minor] Verify the release candidate package and complete the exact source and downstream checks.
+- [x] [minor] Verify the release candidate archive from the [checked RC revision](https://github.com/ryancinsight/panacea/pull/40) in a standalone Rust 1.95 consumer.
+- [ ] [minor] Publish 0.6.0 under release authorization and verify the registry receipt and a fresh registry consumer.
 
 ## 0.6.0-alpha.3 primary metabolite accounting
 
