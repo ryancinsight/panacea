@@ -1,8 +1,21 @@
-# Checklist · 0.6.2
+# Checklist · 0.7.0-alpha.1
+
+Source baseline [0.6.2](https://github.com/ryancinsight/panacea/commit/931c39196c7360394d0431c97bf034f0bc79f3ac).
+
+## Single-site equilibrium target engagement
+
+- [x] [minor] Admit validated point K_d evidence and reject censored and
+  incompatible assay endpoints with typed errors.
+- [x] [minor] Evaluate bounded occupancy from a site-specific free ligand
+  concentration and retain source, assay, uncertainty and identity by reference.
+- [x] [minor] Verify [the measured K_d replay](docs/equilibrium-binding.md)
+  and independent boundary and integer-ratio cases in binary32 and binary64.
+
+## 0.6.2 reference interoperability
 
 Source baseline [0.6.1](https://github.com/ryancinsight/panacea/commit/582ec811eef57d12c26cb550283ce8bf379d0ab4).
 
-## Reference interoperability
+### Reference interoperability
 
 - [x] [patch] Capture both paths in the upstream MoBi model using the
   pinned OSP release and verify byte agreement at two CVODES tolerances.

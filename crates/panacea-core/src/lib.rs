@@ -14,6 +14,8 @@ pub use assay::{
     InhibitionMode, Ph, ProteinConformation,
 };
 
+pub mod binding;
+
 #[cfg(feature = "chembl")]
 pub mod chembl;
 
