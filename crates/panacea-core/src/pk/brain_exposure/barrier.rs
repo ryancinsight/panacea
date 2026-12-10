@@ -1,22 +1,12 @@
-use aequitas::{
-    Quantity,
-    dimension::DivideDimension,
-    systems::si::{
-        dimensions,
-        quantities::{MolarConcentration, VolumetricFlowRate},
-    },
-};
+use aequitas::systems::si::quantities::{MolarConcentration, VolumetricFlowRate};
 use eunomia::RealField;
 
 use super::BrainExposureError;
 use crate::{
     numeric::Normalized,
+    transport::{MolarAmountRate, SaturatingFlux},
     validation::{finite_nonnegative, finite_positive},
 };
-
-/// Amount of substance per unit time, in mol/s.
-pub type MolarAmountRate<T> =
-    Quantity<T, <dimensions::AmountOfSubstance as DivideDimension<dimensions::Time>>::Output>;
 
 /// Reversible passive clearance and an optional outward efflux pathway.
 #[derive(Clone, Copy, Debug)]
@@ -31,13 +21,7 @@ pub struct BrainBarrier<T: RealField> {
 /// of sites. Every turnover transfers tracer from brain to plasma.
 #[derive(Clone, Copy, Debug)]
 pub struct CompetitiveEfflux<T: RealField> {
-    active: Option<EffluxTerms<T>>,
-}
-
-#[derive(Clone, Copy, Debug)]
-struct EffluxTerms<T> {
-    capacity: Normalized<T>,
-    effective_half: Normalized<T>,
+    active: Option<SaturatingFlux<T>>,
 }
 
 impl<T: RealField> CompetitiveEfflux<T> {
@@ -71,22 +55,14 @@ impl<T: RealField> CompetitiveEfflux<T> {
             half.sum(half.product(inhibitor.quotient(affinity)))
         });
         Ok(Self {
-            active: Normalized::positive(capacity).map(|capacity| EffluxTerms {
-                capacity,
-                effective_half,
-            }),
+            active: Normalized::positive(capacity)
+                .map(|capacity| SaturatingFlux::new(capacity, effective_half)),
         })
     }
 
     #[inline]
     fn outward(self, brain: Normalized<T>) -> Option<Normalized<T>> {
-        let terms = self.active?;
-        Some(
-            terms
-                .capacity
-                .product(brain)
-                .quotient(brain.sum(terms.effective_half)),
-        )
+        self.active.map(|site| site.at(brain))
     }
 }
 

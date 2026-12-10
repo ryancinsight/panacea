@@ -34,4 +34,6 @@ pub mod pk;
 mod target;
 pub use target::{ComplexId, GeneId, ProteinId, ProteinTarget, TargetId, TaxonId};
 
+pub mod transport;
+
 mod validation;

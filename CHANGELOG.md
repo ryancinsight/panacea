@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0-alpha.3
+
+### Added
+
+- Evaluate one-site initial substrate uptake from point K_m evidence and
+  a typed, specimen-normalized capacity. Preserve the original assay,
+  capacity uncertainty and parameter provenance.
+- Qualify the rate law with published human GLUT1 fit parameters.
+
+### Changed
+
+- Share scaled one-site flux arithmetic and the molar amount-rate
+  quantity with the compartment PK brain-efflux model.
+
 ## 0.7.0-alpha.2
 
 ### Added

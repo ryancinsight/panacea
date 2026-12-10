@@ -1,5 +1,20 @@
 # Gap audit · Compartment PK development
 
+## 0.7.0-alpha.3 saturable transporter uptake
+
+The [uptake reference](docs/saturable-uptake.md) specifies zero-trans initial
+rates, the specimen basis and the published GLUT1 parameter replay. The
+shared kernel evaluates product, sum and quotient in the native precision.
+Brain efflux retains its operation order and couples the same scaled flux
+to opposing amount derivatives. Both native precisions exercise the
+published-fit predictions, independent integer ratios, maximum finite
+values, subnormal results, rounding ties and invalid assay evidence.
+The boundary regression rejects an unscaled calculation that returns NaN
+at finite inputs. The all-feature API comparison against 0.7.0-alpha.2
+passes 196 applicable SemVer checks. The parameter replay uses reported
+means and analytically derived rates. The next increment qualifies enzyme
+initial rates with an independent published turnover reference.
+
 ## 0.7.0-alpha.2 competitive enzyme inhibition
 
 The [competitive inhibition reference](docs/competitive-inhibition.md)

@@ -75,6 +75,12 @@ point K_i and K_m evidence and evaluates the remaining and inhibited
 initial-rate fractions from typed free concentrations. The reference
 replays published human DPP4 parameters.
 
+[Single-site transporter uptake](docs/saturable-uptake.md) evaluates initial
+substrate flux from a point K_m and a typed capacity with its specimen basis.
+The reference replays published human GLUT1 fit parameters. Run
+`cargo test --locked -p panacea-core --all-features --test transporter_kinetics`
+to verify the reference and the shared brain-efflux route.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

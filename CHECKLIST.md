@@ -1,8 +1,21 @@
-# Checklist · 0.7.0-alpha.2
+# Checklist · 0.7.0-alpha.3
+
+Source baseline [0.7.0-alpha.2](https://github.com/ryancinsight/panacea/commit/45815b5f0cb39de3129bce9ed22242be4be9c5e5).
+
+## Saturable transporter uptake
+
+- [x] [minor] Qualify one point K_m and a typed specimen-normalized
+  capacity from the same uptake assay.
+- [x] [minor] Share the scaled one-site flux with brain efflux and
+  preserve the signed amount balance through Horae.
+- [x] [minor] Verify [human GLUT1 reference predictions](docs/saturable-uptake.md),
+  independent integer ratios, native scalar limits and invalid evidence.
+
+## 0.7.0-alpha.2 competitive enzyme inhibition
 
 Source baseline [0.7.0-alpha.1](https://github.com/ryancinsight/panacea/commit/2e9e9f4ecf979edd24a637cfc7c4c6346d84b088).
 
-## Competitive enzyme inhibition
+### Competitive enzyme inhibition
 
 - [x] [minor] Pair positive point K_i and K_m evidence with a matching
   target and substrate and explicit competitive mode.
