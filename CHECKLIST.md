@@ -1,8 +1,22 @@
-# Checklist · 0.7.0-alpha.1
+# Checklist · 0.7.0-alpha.2
+
+Source baseline [0.7.0-alpha.1](https://github.com/ryancinsight/panacea/commit/2e9e9f4ecf979edd24a637cfc7c4c6346d84b088).
+
+## Competitive enzyme inhibition
+
+- [x] [minor] Pair positive point K_i and K_m evidence with a matching
+  target and substrate and explicit competitive mode.
+- [x] [minor] Verify separate remaining and inhibited rate fractions
+  across native range limits and rounding boundaries.
+- [x] [minor] Replay the published DPP4 parameters and verify independent
+  integer ratios and typed diagnostics. See the
+  [inhibition reference](docs/competitive-inhibition.md).
+
+## 0.7.0-alpha.1 equilibrium target engagement
 
 Source baseline [0.6.2](https://github.com/ryancinsight/panacea/commit/931c39196c7360394d0431c97bf034f0bc79f3ac).
 
-## Single-site equilibrium target engagement
+### Single-site equilibrium target engagement
 
 - [x] [minor] Admit validated point K_d evidence and reject censored and
   incompatible assay endpoints with typed errors.

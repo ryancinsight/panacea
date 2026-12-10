@@ -70,6 +70,11 @@ to compute an occupied fraction. The model borrows the source affinity
 and its assay. Run the measured-reference replay with
 `cargo test --locked -p panacea-core --test equilibrium_binding`.
 
+[Competitive enzyme inhibition](docs/competitive-inhibition.md) pairs
+point K_i and K_m evidence and evaluates the remaining and inhibited
+initial-rate fractions from typed free concentrations. The reference
+replays published human DPP4 parameters.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

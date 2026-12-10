@@ -2,7 +2,7 @@
 
 use eunomia::RealField;
 
-use super::numeric::Normalized;
+use crate::numeric::Normalized;
 
 // The high part is exactly representable in binary32 and binary64. The
 // low part is the rounded value of ln(2) minus that exact high part.

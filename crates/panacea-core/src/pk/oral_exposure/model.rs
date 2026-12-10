@@ -8,8 +8,11 @@ use aequitas::{
 };
 use eunomia::RealField;
 
-use crate::pk::numeric::{Normalized, fractional_concentration, scaled_concentration};
 use crate::validation::{finite_nonnegative, finite_positive, finite_unit_interval};
+use crate::{
+    numeric::Normalized,
+    pk::numeric::{fractional_concentration, scaled_concentration},
+};
 
 /// Coordinate count of the Horae state and derivative.
 pub const STATE_LEN: usize = 4;

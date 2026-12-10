@@ -10,7 +10,7 @@ use eunomia::RealField;
 
 use super::BrainExposureError;
 use crate::{
-    pk::numeric::Normalized,
+    numeric::Normalized,
     validation::{finite_nonnegative, finite_positive},
 };
 

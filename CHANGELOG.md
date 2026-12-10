@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0-alpha.2
+
+### Added
+
+- Evaluate reversible competitive enzyme inhibition from matched
+  point K_i and substrate K_m evidence and typed free concentrations.
+- Retain small remaining and inhibited activity fractions and verify
+  the mapping against published human DPP4 kinetics.
+
+### Changed
+
+- Share native scaled arithmetic between inhibition and brain exposure.
+
 ## 0.7.0-alpha.1
 
 ### Added
