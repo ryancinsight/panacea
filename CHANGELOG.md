@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2
+
+### Changed
+
+- Qualify the analytical compartment model against two independent MoBi
+  trajectories for remaining tracer, formed product and concentration.
+- Record the pinned OSPSuite capture and verify the quantity mappings
+  and conservative ledger in both native precisions.
+- Resolve the ChEMBL feature with Serde 1.0.230 after the 1.0.229 yank.
+
 ## 0.6.1
 
 ### Changed

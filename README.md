@@ -60,7 +60,9 @@ the coupled and competitive barrier cases in both native precisions and
 checks RK4 refinement over three grids. The
 [exposure and balance limits](docs/metabolite-accounting-reference.md#exposure-and-balance-limits)
 check exact amounts and concentration-time integrals with nonzero histories
-and restarted Horae steps.
+and restarted Horae steps. The [MoBi reference comparison](docs/mobi-reference.md)
+replays the independently exported first-order reaction at two volumes
+and checks the analytical compartment API and its unit mappings.
 
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
