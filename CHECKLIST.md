@@ -1,8 +1,22 @@
-# Checklist · 0.6.1
+# Checklist · 0.6.2
+
+Source baseline [0.6.1](https://github.com/ryancinsight/panacea/commit/582ec811eef57d12c26cb550283ce8bf379d0ab4).
+
+## Reference interoperability
+
+- [x] [patch] Capture both paths in the upstream MoBi model using the
+  pinned OSP release and verify byte agreement at two CVODES tolerances.
+- [x] [patch] Map minutes, inverse minutes, litres and micromoles, and
+  compare amounts and concentrations at all 21 checkpoints in both native precisions.
+- [x] [patch] Verify the analytical conservation law, explain the export
+  residuals, and document [reproduction](docs/mobi-reference.md).
+- [x] [patch] Update the ChEMBL Serde floor and lock to an available release.
+
+## 0.6.1 exposure and balance
 
 Source baseline [v0.6.0](https://github.com/ryancinsight/panacea/tree/v0.6.0).
 
-## Exposure and balance
+### Exposure and balance
 
 - [x] [patch] Qualify constant exposure and zero free concentration through
   Horae with nonzero starting histories, split steps, and a fresh workspace.

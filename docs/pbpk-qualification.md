@@ -4,8 +4,8 @@ The cases exercise the supported models through Horae using the Aequitas
 quantities and Eunomia native scalars that Panacea exposes to callers.
 Each case uses an abstract, uncalibrated tracer. All fixture parameters are
 assumed exact for the numerical test, with no associated species, assay,
-sampling uncertainty, or measured data. Clinical calibration and PK-Sim
-or MoBi interoperability are separate roadmap items.
+sampling uncertainty, or measured data. Clinical calibration is a separate roadmap item. The
+[MoBi comparison](mobi-reference.md) qualifies the first-order compartment interface.
 
 The [input table](../crates/panacea-core/tests/fixtures/pbpk/cases.tsv)
 gives rates and affinities in SI. Frequencies are in s⁻¹, volumes in m³,

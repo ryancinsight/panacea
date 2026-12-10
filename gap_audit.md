@@ -1,5 +1,21 @@
 # Gap audit · Compartment PK development
 
+## 0.6.2 reference interoperability
+
+The [MoBi reference](docs/mobi-reference.md) records the upstream model,
+engine, archive checksum and capture procedure. The two CVODES tolerance
+settings produce byte-identical exports. The comparison covers 21
+checkpoints in each of two compartments, with independent amounts,
+product histories and concentration outputs. Exact first-order
+conservation supplies the ledger check. The captured residual is below
+one binary32 spacing against the closed form for all 126 output values.
+The replay rejects a temporary unit mutation that interprets the rate
+as inverse seconds. The all-feature API comparison against 0.6.1 passes
+223 applicable SemVer checks. The two cases qualify the supported
+first-order conversion mapping.
+Packaging detected yanked Serde 1.0.229 artifacts. The ChEMBL feature
+now resolves Serde, serde_core and serde_derive 1.0.230.
+
 ## 0.6.1 exposure and balance
 
 The [exact discrete reference](docs/metabolite-accounting-reference.md#exposure-and-balance-limits)
