@@ -25,6 +25,10 @@ pub use chemical::{ChemblId, CompoundId, InchiKey};
 mod evidence;
 pub use evidence::{ConcentrationEstimate, ConcentrationUncertainty, EstimateError, LimitRelation};
 
+pub mod inhibition;
+
+mod numeric;
+
 pub mod pk;
 
 mod target;

@@ -1,5 +1,21 @@
 # Gap audit · Compartment PK development
 
+## 0.7.0-alpha.2 competitive enzyme inhibition
+
+The [competitive inhibition reference](docs/competitive-inhibition.md)
+defines the initial-rate ratio, input pairing and scalar range argument.
+The borrowed model retains both evidence records. It uses the shared
+normalized arithmetic from brain exposure to evaluate complementary
+rate fractions without losing a representable small tail. The DPP4
+replay pairs published K_i and K_m values and verifies the response to
+two substrate concentrations. Binary32 and binary64 cases exercise
+the endpoint errors, positive-domain limits and independent integer
+ratios. The boundary regression rejects an unscaled calculation that
+overflows at finite inputs. All existing PK qualification tests pass
+after the arithmetic move. The all-feature comparison against
+0.7.0-alpha.1 passes 196 applicable SemVer checks. The next increment
+qualifies transporter kinetics.
+
 ## 0.7.0-alpha.1 single-site equilibrium target engagement
 
 The [equilibrium-binding reference](docs/equilibrium-binding.md) states
