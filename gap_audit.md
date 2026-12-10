@@ -1,5 +1,19 @@
 # Gap audit · Compartment PK development
 
+## 0.7.0-alpha.1 single-site equilibrium target engagement
+
+The [equilibrium-binding reference](docs/equilibrium-binding.md) states
+the one-site mass-action contract, the numerical range proof and the
+source of the 46 nM measured dissociation constant. The borrowed model
+preserves endpoint, assay, provenance, identity and uncertainty. Native
+precision tests exercise invalid and censored evidence, measured-input
+calculation, extreme values and complementary rounding. The boundary
+test rejects the unscaled denominator at the maximum finite inputs.
+The all-feature API comparison against 0.6.2 passes 196 applicable
+SemVer checks. The next
+increment qualifies inhibition with evidence specific to its kinetic
+endpoint. Functional response depends on Asclepius's response contract.
+
 ## 0.6.2 reference interoperability
 
 The [MoBi reference](docs/mobi-reference.md) records the upstream model,

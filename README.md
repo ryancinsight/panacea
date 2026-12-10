@@ -64,6 +64,12 @@ and restarted Horae steps. The [MoBi reference comparison](docs/mobi-reference.m
 replays the independently exported first-order reaction at two volumes
 and checks the analytical compartment API and its unit mappings.
 
+[Single-site equilibrium target engagement](docs/equilibrium-binding.md)
+uses point dissociation evidence and a typed free ligand concentration
+to compute an occupied fraction. The model borrows the source affinity
+and its assay. Run the measured-reference replay with
+`cargo test --locked -p panacea-core --test equilibrium_binding`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

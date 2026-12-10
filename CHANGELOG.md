@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0-alpha.1
+
+### Added
+
+- Evaluate single-site equilibrium occupancy from a validated point K_d
+  and typed free ligand concentration, retaining the source affinity.
+- Qualify the endpoint admission, native precision and range behavior
+  with a measured acetazolamide K_d and independent analytical cases.
+
 ## 0.6.2
 
 ### Changed
