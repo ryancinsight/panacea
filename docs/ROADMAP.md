@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.2**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.3**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -8,8 +8,9 @@ The **0.6.2** patch verifies [two MoBi transfer cases](mobi-reference.md).
 The first pharmacodynamics increment qualifies
 [single-site equilibrium target engagement](equilibrium-binding.md).
 The second increment qualifies [competitive enzyme inhibition](competitive-inhibition.md).
-Later increments qualify transport, enzyme kinetics and response
-coupling in that order. The
+The third increment qualifies [saturable transporter uptake](saturable-uptake.md).
+Next, qualify enzyme initial rates against published substrate turnover
+parameters before adding response coupling. The
 [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 

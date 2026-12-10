@@ -9,6 +9,7 @@ mod barrier;
 mod model;
 mod system;
 
-pub use barrier::{BrainBarrier, CompetitiveEfflux, MolarAmountRate};
+pub use crate::transport::MolarAmountRate;
+pub use barrier::{BrainBarrier, CompetitiveEfflux};
 
 pub use model::{BrainExposure, BrainExposureError, BrainExposureState, STATE_LEN};
