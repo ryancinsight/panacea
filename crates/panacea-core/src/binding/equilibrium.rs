@@ -59,8 +59,8 @@ impl<'record, 'source, T: RealField, A: Borrow<AssayContext<'source, T>>>
 
     /// Evaluate L / (K_d + L) for the concentration of free ligand at the site.
     ///
-    /// At equilibrium K_d = [R][L]/[RL]. Dividing [RL] by total receptor
-    /// [R] + [RL] gives this fraction. The bounded ratio form avoids overflow
+    /// At equilibrium `K_d = [R][L]/[RL]`. Dividing `[RL]` by total receptor
+    /// `[R] + [RL]` gives this fraction. The bounded ratio form avoids overflow
     /// of the sum even when both inputs are near the scalar maximum.
     ///
     /// # Errors
