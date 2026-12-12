@@ -15,7 +15,7 @@ pub(crate) struct Effects<T> {
 use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration};
 use asclepius::response::pharmacology::HillError;
 use eunomia::RealField;
-use panacea_core::pd::{CellKillAgent, CellKillExposure, CellKillFit, ExposureError};
+use panacea_core::pd::{CellKillExposure, CellKillFit, ExposureError};
 
 use crate::DirectCellKill;
 
@@ -67,7 +67,7 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         'fit: 'record,
     {
         let bounds = exposure.bounds().map_err(IntervalError::Exposure)?;
-        if !self.matches_exposure(exposure) {
+        if !self.matches_agent(exposure.agent, exposure.source) {
             return Err(IntervalError::AgentMismatch);
         }
         let effects = self.evaluate_bounds(bounds)?;
@@ -78,14 +78,6 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
             lower: Dimensionless::from_base(effects.lower),
             upper: Dimensionless::from_base(effects.upper),
         })
-    }
-
-    #[inline]
-    pub(crate) fn matches_exposure(&self, exposure: &CellKillExposure<'_, T>) -> bool {
-        let fit = self.fit();
-        fit.agent == exposure.agent
-            && (!matches!(fit.agent, CellKillAgent::Reported(_))
-                || exposure.source == fit.assay.source)
     }
 
     /// Caller has verified ordering, identity and feasibility.

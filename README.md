@@ -109,6 +109,13 @@ Cartesian product or specify feasible regions. Only feasible corners
 contribute to the bounds. No joint confidence level is inferred.
 Run `cargo test --locked -p panacea-response --test joint`.
 
+For [time-indexed response](docs/response-course.md), pass ordered direct
+models and an ExposureCourse to `ResponseCourse::new`. Iterate over
+`course.samples()` for each tracer concentration, its direct prediction
+and the same-time independent response. Each time represents a separate
+assay on the fixed protocol. Run
+`cargo test --locked -p panacea-response --test course`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

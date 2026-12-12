@@ -24,8 +24,9 @@ Panacea requires a functional assay, named agent, specimen, control and
 source. It retains optional taxon and parameter uncertainties. Predictions
 carry their exposure and predicted status. The [bounded exposure API](bounded-exposure.md)
 propagates explicit concentration intervals at fixed parameters. Parameter
-uncertainty, time courses, clinical efficacy and synergy remain outside
-this model.
+uncertainty, clinical efficacy and synergy remain outside this model.
+The [response course](response-course.md) evaluates the same fixed fit
+at a series of modeled concentrations.
 
 Asclepius 0.6.0 is pending publication. The adapter is a non-publishable
 workspace member pinned to Git. Keeping the pin here preserves the registry
