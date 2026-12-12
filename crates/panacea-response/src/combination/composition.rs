@@ -8,7 +8,7 @@ use eunomia::RealField;
 /// a singleton exactly. Folding two at a time lets each intermediate
 /// rounding error enter the enclosure without allocating an agent array.
 #[inline]
-fn union<T: RealField>(a: T, b: T) -> Result<T, ResponseError<T>> {
+pub(crate) fn union<T: RealField>(a: T, b: T) -> Result<T, ResponseError<T>> {
     IndependentInsults::<2>
         .evaluate(&[Probability::new(a)?, Probability::new(b)?])
         .map(Probability::get)

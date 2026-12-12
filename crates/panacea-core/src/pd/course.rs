@@ -1,0 +1,83 @@
+//! A common sampling clock for one-compartment exposure models.
+use aequitas::systems::si::quantities::Time;
+use eunomia::RealField;
+
+use super::CellKillAgent;
+use crate::{
+    EvidenceKind,
+    pk::OneCompartment,
+    validation::{finite_nonnegative, has_text},
+};
+
+/// Identity and provenance of one tracer model at a shared input origin.
+#[derive(Clone, Copy, Debug)]
+pub struct TracerExposure<'record, 'source, T: RealField> {
+    pub agent: CellKillAgent<'source>,
+    pub model: &'record OneCompartment<T>,
+    pub source: &'source str,
+    /// Evidence for the supplied PK parameters, separate from predicted outputs.
+    pub evidence: EvidenceKind,
+}
+
+/// Absolute elapsed times from the common input, in strictly increasing order.
+#[derive(Clone, Copy, Debug)]
+pub struct ExposureCourse<'record, 'source, T: RealField, const N: usize> {
+    pub tracers: &'record [TracerExposure<'record, 'source, T>; N],
+    pub times: &'record [Time<T>],
+}
+
+/// Invalid exposure course. Indices are zero-based.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CourseError {
+    NoTracers,
+    EmptySchedule,
+    InvalidTime { index: usize },
+    UnorderedTime { index: usize },
+    MissingSource { agent: usize },
+    BlankAgent { agent: usize },
+    DuplicateAgent { first: usize, repeated: usize },
+}
+
+impl<T: RealField, const N: usize> ExposureCourse<'_, '_, T, N> {
+    /// Validate the entire represented schedule and all tracer identities.
+    ///
+    /// # Errors
+    /// Rejects empty input, negative or nonfinite times, duplicates,
+    /// reversals, missing provenance and blank or repeated agents.
+    #[inline]
+    pub fn validate(&self) -> Result<(), CourseError> {
+        use CourseError as Error;
+        if N == 0 {
+            return Err(Error::NoTracers);
+        }
+        if self.times.is_empty() {
+            return Err(Error::EmptySchedule);
+        }
+        for (index, time) in self.times.iter().enumerate() {
+            if !finite_nonnegative(time.into_base()) {
+                return Err(Error::InvalidTime { index });
+            }
+            if index > 0 && *time <= self.times[index - 1] {
+                return Err(Error::UnorderedTime { index });
+            }
+        }
+        for (agent, tracer) in self.tracers.iter().enumerate() {
+            if !has_text(tracer.source) {
+                return Err(Error::MissingSource { agent });
+            }
+            if !tracer.agent.has_identity() {
+                return Err(Error::BlankAgent { agent });
+            }
+            if let Some(first) = self.tracers[..agent]
+                .iter()
+                .position(|prior| prior.agent == tracer.agent)
+            {
+                return Err(Error::DuplicateAgent {
+                    first,
+                    repeated: agent,
+                });
+            }
+        }
+        Ok(())
+    }
+}

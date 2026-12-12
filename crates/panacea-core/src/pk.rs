@@ -85,6 +85,12 @@ impl<T: RealField> OneCompartment<T> {
         })
     }
 
+    /// Input amount before elimination, including a genuine zero control.
+    #[must_use]
+    pub const fn initial_amount(&self) -> AmountOfSubstance<T> {
+        self.initial
+    }
+
     /// Evaluate the closed-form mass balance at elapsed time.
     ///
     /// # Errors

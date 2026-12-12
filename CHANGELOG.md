@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0-alpha.9
+
+### Added
+
+- [minor] Bind one-compartment tracer evidence to a strictly increasing
+  elapsed-time schedule. Expose the initial amount to distinguish an
+  untreated control from loss of concentration resolution.
+- [minor] Stream fixed-fit direct and independent combination responses
+  in panacea-response, retaining assay provenance and indexed failures.
+
 ## 0.7.0-alpha.8
 
 ### Added

@@ -6,7 +6,7 @@ use asclepius::{
 use eunomia::RealField;
 use panacea_core::{
     EvidenceKind,
-    pd::{CellKillFit, CellKillObservation, FitError},
+    pd::{CellKillAgent, CellKillFit, CellKillObservation, FitError},
 };
 use provider_units::systems::si::quantities as provider;
 
@@ -57,6 +57,12 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         self.fit
     }
 
+    #[inline]
+    pub(crate) fn matches_agent(&self, agent: CellKillAgent<'_>, source: &str) -> bool {
+        self.fit.agent == agent
+            && (!matches!(agent, CellKillAgent::Reported(_)) || source == self.fit.assay.source)
+    }
+
     /// Predict treatment-attributable kill on the fit's assay basis.
     /// Parameter uncertainties remain on the fit. The point prediction
     /// carries no estimate of predictive uncertainty.
@@ -77,4 +83,29 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
             evidence: EvidenceKind::Predicted,
         })
     }
+}
+
+pub(crate) enum PanelMismatch {
+    Assay(usize),
+    Agent(usize),
+}
+
+/// Both interval and time-course panels require the same assay object
+/// and the same ordered agent identities, including label namespaces.
+#[inline]
+pub(crate) fn match_panel<'s, T: RealField, R, const N: usize>(
+    models: &[DirectCellKill<'_, '_, T>; N],
+    records: &[R; N],
+    identity: impl Fn(&R) -> (CellKillAgent<'s>, &'s str),
+) -> Result<(), PanelMismatch> {
+    for (agent, (model, record)) in models.iter().zip(records).enumerate() {
+        if !core::ptr::eq(model.fit().assay, models[0].fit().assay) {
+            return Err(PanelMismatch::Assay(agent));
+        }
+        let (id, source) = identity(record);
+        if !model.matches_agent(id, source) {
+            return Err(PanelMismatch::Agent(agent));
+        }
+    }
+    Ok(())
 }

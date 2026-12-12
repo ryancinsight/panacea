@@ -1,8 +1,24 @@
-# Checklist · 0.7.0-alpha.8
+# Checklist · 0.7.0-alpha.9
+
+Source baseline [0.7.0-alpha.8](https://github.com/ryancinsight/panacea/commit/ba6d6876d37def10b9becab56f4755e8ddb390e0).
+
+## Time-indexed response
+
+- [x] [minor] Validate the elapsed-time schedule and tracer evidence
+  before coupling fixed PK models to assay fits.
+- [x] [minor] Stream direct and independent responses with sample and
+  agent diagnostics for unresolved predictions.
+- [x] [minor] Verify [trajectories](docs/response-course.md) against
+  MoBi and independent rational outcome counts in both precisions.
+
+### Next sprint
+
+- [ ] [minor] Propagate matched exposure scenarios across time while
+  preserving each scenario's identity throughout the trajectory.
+
+## 0.7.0-alpha.8 matched exposure intervals
 
 Source baseline [0.7.0-alpha.7](https://github.com/ryancinsight/panacea/commit/85c63d2175f56f79639ed58f03a4259e8b66b238).
-
-## Matched exposure intervals
 
 - [x] [minor] Validate distinct agents, shared assay and the declared
   joint domain before evaluating any response.
@@ -10,11 +26,6 @@ Source baseline [0.7.0-alpha.7](https://github.com/ryancinsight/panacea/commit/8
   regions with indexed errors and borrowed provenance.
 - [x] [minor] Verify [containment](docs/joint-exposure.md) against exact
   disjoint outcome counts in both precisions.
-
-### Next sprint
-
-- [ ] [minor] Qualify time-indexed exposure and response against an
-  independent trajectory at fixed fit parameters.
 
 ## 0.7.0-alpha.7 bounded exposure uncertainty
 

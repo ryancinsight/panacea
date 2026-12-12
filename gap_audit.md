@@ -1,5 +1,18 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.9 time-indexed response
+
+The [fixed-fit course](docs/response-course.md) replays 21 MoBi times
+and 256 seeded schedules per precision. A third tracer checks agreement
+with the joint interval API. Replacing elapsed time with the sample index
+fails four tests. Treating an underflowed concentration as a control fails
+one. Dropping subsequent agents from the combination fails three.
+
+The course uses simultaneous inputs and point PK parameters. It predicts
+separate assay responses without carrying biological state between times.
+The next increment needs scenario identity across the whole schedule so
+pointwise extrema cannot be mistaken for a single attainable trajectory.
+
 ## 0.7.0-alpha.8 matched exposure intervals
 
 [Joint propagation](docs/joint-exposure.md) checks 256 seeded pairs of
@@ -11,8 +24,7 @@ records. Unresolved feasible endpoints fail the entire prediction.
 
 The domain is a finite union of closed boxes. Curved constraints require
 an explicit covering or discrete scenarios. No joint probability or
-temporal dependence follows from marginal confidence levels. The next
-increment needs time-indexed evidence and a reference trajectory.
+temporal dependence follows from marginal confidence levels.
 
 ## 0.7.0-alpha.7 bounded exposure uncertainty
 

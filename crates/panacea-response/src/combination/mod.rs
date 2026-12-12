@@ -1,12 +1,17 @@
 //! Matched fixed-fit Bliss responses on an explicit feasible set.
 mod composition;
+pub(crate) use composition::union;
 
 use aequitas::systems::si::quantities::Dimensionless;
 use asclepius::ResponseError;
 use eunomia::RealField;
 use panacea_core::pd::{ExposureDomain, ExposureRegion, JointExposure, JointExposureError};
 
-use crate::{DirectCellKill, IntervalError, interval::Effects};
+use crate::{
+    DirectCellKill, IntervalError,
+    direct::{PanelMismatch, match_panel},
+    interval::Effects,
+};
 
 /// Joint exposure or response failure. Agent and region indices start at zero.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -65,14 +70,13 @@ impl<'record, 'source, T: RealField, const N: usize> BlissInterval<'record, 'sou
         exposure: &'record JointExposure<'record, 'source, T, N>,
     ) -> Result<Self, CombinationError<T>> {
         exposure.validate().map_err(CombinationError::Domain)?;
-        for (agent, model) in models.iter().enumerate() {
-            if !core::ptr::eq(model.fit().assay, models[0].fit().assay) {
-                return Err(CombinationError::AssayMismatch { agent });
-            }
-            if !model.matches_exposure(&exposure.marginals[agent]) {
-                return Err(CombinationError::AgentMismatch { agent });
-            }
-        }
+        match_panel(models, exposure.marginals, |record| {
+            (record.agent, record.source)
+        })
+        .map_err(|error| match error {
+            PanelMismatch::Assay(agent) => CombinationError::AssayMismatch { agent },
+            PanelMismatch::Agent(agent) => CombinationError::AgentMismatch { agent },
+        })?;
 
         let evaluate = |region: usize, axes: Option<&ExposureRegion<T, N>>| {
             let marginal = |agent: usize| {
