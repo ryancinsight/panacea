@@ -1,4 +1,22 @@
-# Checklist · 0.7.0-alpha.12
+# Checklist · 0.7.0-alpha.13
+
+Source baseline [0.7.0-alpha.12](https://github.com/ryancinsight/panacea/commit/4f59141f380690375c2b7b64efadc6da55d0e667).
+
+## Moirai streaming
+
+- [x] [minor] Drive maximum decline with one [ordered transition](docs/window-decline.md#moirai-integration)
+  for direct and cooperative evaluation.
+- [x] [patch] Check wake counts, first errors, path boundaries, positive
+  zero and the native subnormal spacing in both precisions.
+- [x] [patch] Compare public results, allocations and release timing with
+  alpha.12. Include a repeatable benchmark for both drivers.
+
+### Next sprint
+
+- [ ] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+
+## 0.7.0-alpha.12
 
 Source baseline [0.7.0-alpha.11](https://github.com/ryancinsight/panacea/commit/2edaa4ae35e1000805573a07741849148d4cd7e8).
 
@@ -10,11 +28,6 @@ Source baseline [0.7.0-alpha.11](https://github.com/ryancinsight/panacea/commit/
   and paired bounds in both native precisions.
 - [x] [patch] Verify repeated inputs, first witnesses, cross-scenario
   bound selection and original failure indices.
-
-### Next sprint
-
-- [ ] [minor] Bound the longest run of consecutive scheduled readouts
-  at or above a declared response threshold within each scenario.
 
 ## 0.7.0-alpha.11
 

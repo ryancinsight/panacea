@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.12**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.13**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -25,6 +25,8 @@ The eleventh increment qualifies [paired changes](paired-change.md)
 on named paths or a declared product of continuous intervals.
 The twelfth increment bounds [maximum decline](window-decline.md)
 over all ordered pairs within a schedule window and each named path.
+The thirteenth increment shares one [Moirai reduction](adr/0009-incremental-response-reduction.md)
+across direct and cooperative evaluations with a per-poll sample budget.
 Next [minor], bound the longest run of scheduled readouts meeting a
 declared threshold within each scenario, without interpolation.
 The [gap audit](../gap_audit.md) records verification and provider readiness.

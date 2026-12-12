@@ -2,7 +2,9 @@
 use super::{ResponseScenarios, ScenarioSampleError, ScenarioTrajectory};
 use crate::interval::{Effects, down};
 use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration, Time};
+use core::num::NonZeroUsize;
 use eunomia::RealField;
+use moirai_stream::Fold;
 
 /// Maximum nonnegative drop in the predicted fraction killed.
 /// The witness attains the native result. Other pairs or scenarios
@@ -35,7 +37,7 @@ pub enum DeclineError<'s, T: RealField> {
 struct UpperPeak<T: RealField, const N: usize> {
     vector: [MolarConcentration<T>; N],
     upper: T,
-    other: Option<T>,
+    other: T,
 }
 
 impl<T: RealField, const N: usize> UpperPeak<T, N> {
@@ -45,17 +47,153 @@ impl<T: RealField, const N: usize> UpperPeak<T, N> {
     #[inline]
     fn advance(&mut self, vector: [MolarConcentration<T>; N], effect: Effects<T>) -> T {
         if vector == self.vector {
-            return self.other.map_or(T::ZERO, |u| -down(effect.lower, u));
+            // Clamp before negation to keep a repeated zero control
+            // at positive zero, even when max ties select the right operand.
+            return if self.other <= effect.lower {
+                T::ZERO
+            } else {
+                -down(effect.lower, self.other)
+            };
         }
         let prior = self.upper;
         if effect.upper > prior {
             self.vector = vector;
             self.upper = effect.upper;
-            self.other = Some(prior);
+            self.other = prior;
         } else {
-            self.other = Some(self.other.map_or(effect.upper, |u| u.max(effect.upper)));
+            self.other = self.other.max(effect.upper);
         }
         -down(effect.lower, prior)
+    }
+}
+
+/// One prefix per path. The first pair witnesses a zero maximum.
+struct Prefix<T: RealField, const N: usize> {
+    upper_peak: UpperPeak<T, N>,
+    lower_peak: T,
+    peak: T,
+    origin: usize,
+    indices: [usize; 2],
+    decline: T,
+    lower: T,
+    upper: T,
+}
+
+impl<T: RealField, const N: usize> Prefix<T, N> {
+    #[inline]
+    fn new(first: usize, vector: [MolarConcentration<T>; N], start: Effects<T>) -> Self {
+        Self {
+            // Zero is neutral when no distinct vector exists. Subtracting
+            // a nonnegative lower endpoint cannot raise the upper maximum.
+            upper_peak: UpperPeak {
+                vector,
+                upper: start.upper,
+                other: T::ZERO,
+            },
+            lower_peak: start.lower,
+            peak: start.corners[0],
+            origin: first,
+            indices: [first, first + 1],
+            decline: T::ZERO,
+            lower: T::ZERO,
+            upper: T::ZERO,
+        }
+    }
+
+    /// Each directed difference is monotone in the origin for a fixed
+    /// destination. Only the upper maximum needs equal-vector exclusion.
+    #[inline]
+    fn advance(&mut self, j: usize, values: [MolarConcentration<T>; N], current: Effects<T>) {
+        let native = current.corners[0];
+        let candidate = self.peak - native;
+        if candidate > self.decline {
+            self.decline = candidate;
+            self.indices = [self.origin, j];
+        }
+        self.lower = self.lower.max(down(self.lower_peak, current.upper));
+        self.upper = self.upper.max(self.upper_peak.advance(values, current));
+        if native > self.peak {
+            self.peak = native;
+            self.origin = j;
+        }
+        self.lower_peak = self.lower_peak.max(current.lower);
+    }
+}
+
+struct Scan<'s, T: RealField, const N: usize> {
+    window: [usize; 2],
+    prefix: Option<Prefix<T, N>>,
+    best: Option<MaximumDecline<'s, T>>,
+}
+
+impl<'s, T: RealField, const N: usize> Scan<'s, T, N> {
+    #[inline]
+    fn new(len: usize, first: usize, last: usize) -> Result<Self, DeclineError<'s, T>> {
+        for index in [first, last] {
+            if index >= len {
+                return Err(DeclineError::Index { index, len });
+            }
+        }
+        if first >= last {
+            return Err(DeclineError::InvalidWindow { first, last });
+        }
+        Ok(Self {
+            window: [first, last],
+            prefix: None,
+            best: None,
+        })
+    }
+
+    #[inline]
+    fn push(
+        &mut self,
+        (path, i): (ScenarioTrajectory<'_, 's, T, N>, usize),
+    ) -> Result<(), DeclineError<'s, T>> {
+        let times = path.scenario.course.times;
+        let (values, current) = path.bounded(i, times[i]).map_err(DeclineError::Sample)?;
+        let Some(prefix) = &mut self.prefix else {
+            self.prefix = Some(Prefix::new(i, values, current));
+            return Ok(());
+        };
+        prefix.advance(i, values, current);
+        if i == self.window[1] {
+            let mut row = MaximumDecline {
+                window: self.window,
+                scenario_id: path.scenario.id,
+                indices: prefix.indices,
+                offsets: prefix.indices.map(|k| times[k]),
+                decline: Dimensionless::from_base(prefix.decline),
+                lower: Dimensionless::from_base(prefix.lower),
+                upper: Dimensionless::from_base(prefix.upper),
+            };
+            if let Some(best) = self.best {
+                // The winning path and the two extremal bounds may differ.
+                let lower = if row.lower > best.lower {
+                    row.lower
+                } else {
+                    best.lower
+                };
+                let upper = if row.upper > best.upper {
+                    row.upper
+                } else {
+                    best.upper
+                };
+                if row.decline <= best.decline {
+                    row = best;
+                }
+                row.lower = lower;
+                row.upper = upper;
+            }
+            self.best = Some(row);
+            self.prefix = None;
+        }
+        Ok(())
+    }
+
+    #[inline]
+    fn finish(self) -> MaximumDecline<'s, T> {
+        self.best
+            .expect("validated nonempty set and complete window")
     }
 }
 
@@ -74,62 +212,37 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
         first: usize,
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let times = self.scenario.course.times;
-        for index in [first, last] {
-            if index >= times.len() {
-                return Err(DeclineError::Index {
-                    index,
-                    len: times.len(),
-                });
-            }
-        }
-        if first >= last {
-            return Err(DeclineError::InvalidWindow { first, last });
-        }
-        let sample = |i| self.bounded(i, times[i]).map_err(DeclineError::Sample);
-        let (vector, start) = sample(first)?;
-        let mut upper_peak = UpperPeak {
-            vector,
-            upper: start.upper,
-            other: None,
-        };
-        let mut lower_peak = start.lower;
-        let mut peak = start.corners[0];
-        let mut origin = first;
-        let mut indices = [first, first + 1];
-        let (mut decline, mut lower, mut upper) = (T::ZERO, T::ZERO, T::ZERO);
-        // For a fixed destination each directed difference is monotone
-        // in its origin. Equal inputs contribute at most zero to the
-        // lower and native maxima. Only the upper needs exclusion.
-        for j in first + 1..=last {
-            let (values, current) = sample(j)?;
-            let native = current.corners[0];
-            let candidate = peak - native;
-            if candidate > decline {
-                decline = candidate;
-                indices = [origin, j];
-            }
-            lower = lower.max(down(lower_peak, current.upper));
-            upper = upper.max(upper_peak.advance(values, current));
-            if native > peak {
-                peak = native;
-                origin = j;
-            }
-            lower_peak = lower_peak.max(current.lower);
-        }
-        Ok(MaximumDecline {
-            window: [first, last],
-            scenario_id: self.scenario.id,
-            indices,
-            offsets: indices.map(|i| times[i]),
-            decline: Dimensionless::from_base(decline),
-            lower: Dimensionless::from_base(lower),
-            upper: Dimensionless::from_base(upper),
-        })
+        let state = Scan::new(self.scenario.course.times.len(), first, last)?;
+        let items = (first..=last).map(|i| (self, i));
+        Ok(Fold::new(state, Scan::push).run(items)?.finish())
     }
 }
 
-impl<'s, T: RealField, const N: usize> ResponseScenarios<'_, 's, T, N> {
+/// Borrowed scenario view with a per-poll sample budget.
+#[derive(Clone, Copy, Debug)]
+pub struct CooperativeScenarios<'r, 's, T: RealField, const N: usize> {
+    set: ResponseScenarios<'r, 's, T, N>,
+    budget: NonZeroUsize,
+}
+
+impl<'r, 's, T: RealField, const N: usize> ResponseScenarios<'r, 's, T, N> {
+    /// Yield after each budget of successful samples across all paths.
+    #[inline]
+    pub const fn cooperative(self, budget: NonZeroUsize) -> CooperativeScenarios<'r, 's, T, N> {
+        CooperativeScenarios { set: self, budget }
+    }
+
+    // Scenario validation establishes a common schedule and nonempty set.
+    #[inline]
+    fn window(
+        self,
+        first: usize,
+        last: usize,
+    ) -> impl Iterator<Item = (ScenarioTrajectory<'r, 's, T, N>, usize)> {
+        self.trajectories()
+            .flat_map(move |path| (first..=last).map(move |i| (path, i)))
+    }
+
     /// Bound the maximum decline over complete named paths. The first
     /// scenario wins a native tie. Within each scenario the ordering
     /// follows [the trajectory query](ScenarioTrajectory::maximum_decline).
@@ -143,31 +256,31 @@ impl<'s, T: RealField, const N: usize> ResponseScenarios<'_, 's, T, N> {
         first: usize,
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let mut paths = self.trajectories();
-        let mut best = paths
-            .next()
-            .expect("validated nonempty scenario set")
-            .maximum_decline(first, last)?;
-        for path in paths {
-            let row = path.maximum_decline(first, last)?;
-            // max over paths of the lower bounds is a lower bound on
-            // the global maximum, independently of which path wins.
-            let lower = if row.lower > best.lower {
-                row.lower
-            } else {
-                best.lower
-            };
-            let upper = if row.upper > best.upper {
-                row.upper
-            } else {
-                best.upper
-            };
-            if row.decline > best.decline {
-                best = row;
-            }
-            best.lower = lower;
-            best.upper = upper;
-        }
-        Ok(best)
+        let state = Scan::new(self.rows[0].course.times.len(), first, last)?;
+        Ok(Fold::new(state, Scan::push)
+            .run(self.window(first, last))?
+            .finish())
+    }
+}
+
+impl<'s, T: RealField, const N: usize> CooperativeScenarios<'_, 's, T, N> {
+    /// Evaluate [ResponseScenarios::maximum_decline] in delivery order.
+    /// Self-wakes and yields after each full sample budget, including an
+    /// exact final multiple. Dropping the future discards all partial state.
+    ///
+    /// # Errors
+    /// Preserves the direct query's validation and first failing sample.
+    #[inline]
+    pub async fn maximum_decline(
+        self,
+        first: usize,
+        last: usize,
+    ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
+        let state = Scan::new(self.set.rows[0].course.times.len(), first, last)?;
+        let stream = futures_util::stream::iter(self.set.window(first, last));
+        Ok(Fold::new(state, Scan::push)
+            .consume(stream, self.budget)
+            .await?
+            .finish())
     }
 }

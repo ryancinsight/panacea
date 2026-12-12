@@ -4,13 +4,55 @@ use aequitas::systems::si::quantities::Time;
 use eunomia::RealField;
 use panacea_response::{DeclineError, DirectCellKill, ResponseScenarios};
 use proptest::prelude::*;
+use std::{
+    future::Future,
+    num::NonZeroUsize,
+    pin::pin,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+    task::{Context, Poll, Wake, Waker},
+};
 use tracing::info_span;
+
+#[derive(Default)]
+struct Wakes(AtomicUsize);
+
+impl Wake for Wakes {
+    fn wake(self: Arc<Self>) {
+        self.0.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+fn drive<F: Future>(future: F, yields: usize) -> F::Output {
+    let mut future = pin!(future);
+    let wakes = Arc::new(Wakes::default());
+    let waker = Waker::from(Arc::clone(&wakes));
+    let mut cx = Context::from_waker(&waker);
+    for expected in 1..=yields {
+        assert!(future.as_mut().poll(&mut cx).is_pending());
+        assert_eq!(wakes.0.load(Ordering::Relaxed), expected);
+    }
+    let Poll::Ready(output) = future.as_mut().poll(&mut cx) else {
+        panic!("exceeded sample budget")
+    };
+    assert_eq!(wakes.0.load(Ordering::Relaxed), yields);
+    output
+}
 
 fn exhaustive<T: RealField>(choices: [[(i64, i64); 2]; 3], scale: i32, first: usize, last: usize) {
     with_paths::<T>(choices, scale, |set, times| {
         let result =
             info_span!("act", first, last).in_scope(|| set.maximum_decline(first, last).unwrap());
         info_span!("assert").in_scope(|| {
+            // Five steps cross a trajectory boundary for every window.
+            let budget = NonZeroUsize::new(5).unwrap();
+            let cooperative = set.cooperative(budget).maximum_decline(first, last);
+            assert_eq!(
+                drive(cooperative, 3 * (last - first + 1) / budget.get()),
+                Ok(result)
+            );
             let mut winner = None;
             let (mut lo, mut hi) = (T::ZERO, T::ZERO);
             let mut rational = (0_i64, 1_i64);
@@ -154,6 +196,19 @@ fn boundaries<T: RealField>() {
         )
     });
     info_span!("assert").in_scope(|| {
+        let bounded = set.cooperative(NonZeroUsize::MIN);
+        // The second scenario fails at offset four after nine successes.
+        assert_eq!(drive(bounded.maximum_decline(0, 4), 9), Err(failure));
+        let whole_path = set.cooperative(NonZeroUsize::new(5).unwrap());
+        // A failed last sample must not yield for an incomplete budget.
+        assert_eq!(drive(whole_path.maximum_decline(0, 4), 1), Err(failure));
+        assert_eq!(drive(bounded.maximum_decline(0, 3), 12), Ok(span));
+        for (i, j) in [(3, 1), (2, 2), (usize::MAX, 3), (0, 5)] {
+            assert_eq!(
+                drive(bounded.maximum_decline(i, j), 0),
+                set.maximum_decline(i, j)
+            );
+        }
         assert_eq!((flat.indices, flat.scenario_id), ([1, 2], "flat"));
         assert_eq!(
             (flat.lower.into_base(), flat.upper.into_base()),
@@ -309,5 +364,34 @@ fn another_scenario_can_supply_the_upper_bound() {
     trace::traced(|| {
         saturated::<f32>();
         saturated::<f64>();
+    });
+}
+
+fn controls<T: RealField>(positive_zero: impl Fn(T) -> bool) {
+    with_paths::<T>([[(0, 1), (0, 0)]; 3], 0, |set, _| {
+        let results = info_span!("act").in_scope(|| {
+            [
+                set.maximum_decline(0, 3).unwrap(),
+                drive(set.cooperative(NonZeroUsize::MIN).maximum_decline(0, 3), 12).unwrap(),
+            ]
+        });
+        info_span!("assert").in_scope(|| {
+            for row in results {
+                assert!(
+                    [row.decline, row.lower, row.upper]
+                        .into_iter()
+                        .all(|x| positive_zero(x.into_base()))
+                );
+                assert_eq!((row.scenario_id, row.indices), ("red", [0, 1]));
+            }
+        });
+    });
+}
+
+#[test]
+fn repeated_zero_controls_keep_positive_zero_endpoints() {
+    trace::traced(|| {
+        controls::<f32>(|x| x.to_bits() == 0);
+        controls::<f64>(|x| x.to_bits() == 0);
     });
 }

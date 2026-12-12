@@ -25,15 +25,37 @@ pub(super) fn endpoint<T: RealField>(p: T, maximum: T, midpoint: bool) -> [T; 2]
     let depth = maximum.binary_exponent().expect("positive ceiling")
         - p.binary_exponent().expect("resolved effect");
     let relative = T::from_integer(16 + 8 * i64::from(depth)) * T::EPSILON;
-    let radius = p.scalar_fmadd(relative, quantum.scale_binary(3));
+    let radius = p.scalar_fmadd(relative, quantum * T::from_integer(8));
     [(p - radius).max(T::ZERO), (p + radius).min(maximum)]
 }
 
-/// Least positive subnormal for the native IEEE format.
+/// Least positive subnormal q of a native binary IEEE format.
+/// For precision p and maximum exponent E, MAX = 2^(E+1)(1 - 2^-p)
+/// and q = epsilon * 2^(1-E). Thus 4 epsilon / MAX = q/(1 - 2^-p)
+/// lies strictly between q and 1.5 q. One nearest rounding gives q.
+/// The numerator is exact and all operands are format constants.
 #[inline]
 pub(crate) fn quantum<T: RealField>() -> T {
-    let largest = T::max_value()
-        .binary_exponent()
-        .expect("finite IEEE maximum");
-    T::EPSILON.scale_binary(1 - largest)
+    let twice = T::EPSILON + T::EPSILON;
+    (twice + twice) / T::max_value()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::quantum;
+    use tracing::info_span;
+
+    #[test]
+    fn native_lattice_steps_are_exact() {
+        crate::trace::traced(|| {
+            let expected =
+                info_span!("arrange").in_scope(|| (f32::from_bits(1), f64::from_bits(1)));
+            let (a, b) = info_span!("act").in_scope(|| (quantum::<f32>(), quantum::<f64>()));
+            info_span!("assert").in_scope(|| {
+                assert_eq!((a, b), expected);
+                assert_eq!(((a + a).to_bits(), (b + b).to_bits()), (2, 2));
+                assert_eq!(((a * 8.).to_bits(), (b * 8.).to_bits()), (8, 8));
+            });
+        });
+    }
 }

@@ -23,7 +23,8 @@ fn radius<T: RealField>(a: T, b: T, p: T) -> T {
     if a == T::ZERO || b == T::ZERO || a == T::ONE || b == T::ONE {
         return T::ZERO;
     }
-    p.scalar_fmadd(T::EPSILON + T::EPSILON, quantum::<T>().scale_binary(1))
+    let unit = quantum::<T>();
+    p.scalar_fmadd(T::EPSILON + T::EPSILON, unit + unit)
 }
 
 impl<T: RealField> Effects<T> {

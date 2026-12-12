@@ -9,6 +9,8 @@ description = "Assay-qualified pharmacodynamics with the Asclepius direct respon
 publish = false
 
 [dependencies]
+moirai-stream = { git = "https://github.com/ryancinsight/Moirai", rev = "22c593e21b3ba0ea4537104dc18876bd7432c18b", version = "=0.12.0", default-features = false }
+futures-util = { version = "0.3", default-features = false }
 panacea-core = { path = "../panacea-core", features = ["pharmacodynamics"] }
 aequitas.workspace = true
 provider-units = { package = "aequitas", version = "=0.6.0", default-features = false }
@@ -22,3 +24,7 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "decline"
+harness = false
