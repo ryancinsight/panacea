@@ -9,10 +9,7 @@ pub(super) fn endpoint<T: RealField>(p: T, maximum: T, midpoint: bool) -> [T; 2]
     if p == T::ZERO {
         return [p, p];
     }
-    let largest = T::max_value()
-        .binary_exponent()
-        .expect("finite IEEE maximum");
-    let quantum = T::EPSILON.scale_binary(1 - largest);
+    let quantum = quantum::<T>();
     if midpoint {
         // Division by two is exact except at odd subnormal lattice ties.
         // Doubling the rounded result identifies which neighbor is missing.
@@ -30,4 +27,13 @@ pub(super) fn endpoint<T: RealField>(p: T, maximum: T, midpoint: bool) -> [T; 2]
     let relative = T::from_integer(16 + 8 * i64::from(depth)) * T::EPSILON;
     let radius = p.scalar_fmadd(relative, quantum.scale_binary(3));
     [(p - radius).max(T::ZERO), (p + radius).min(maximum)]
+}
+
+/// Least positive subnormal for the native IEEE format.
+#[inline]
+pub(crate) fn quantum<T: RealField>() -> T {
+    let largest = T::max_value()
+        .binary_exponent()
+        .expect("finite IEEE maximum");
+    T::EPSILON.scale_binary(1 - largest)
 }

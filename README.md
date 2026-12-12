@@ -103,6 +103,12 @@ CellKillExposure with explicit concentration limits to
 native endpoint predictions and an outward numerical enclosure at fixed
 fit parameters. Run `cargo test --locked -p panacea-response --test bounded`.
 
+For [matched exposures](docs/joint-exposure.md), pass the ordered direct
+models and a JointExposure to `BlissInterval::predict`. Choose the full
+Cartesian product or specify feasible regions. Only feasible corners
+contribute to the bounds. No joint confidence level is inferred.
+Run `cargo test --locked -p panacea-response --test joint`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

@@ -1,19 +1,30 @@
-# Checklist · 0.7.0-alpha.7
+# Checklist · 0.7.0-alpha.8
+
+Source baseline [0.7.0-alpha.7](https://github.com/ryancinsight/panacea/commit/85c63d2175f56f79639ed58f03a4259e8b66b238).
+
+## Matched exposure intervals
+
+- [x] [minor] Validate distinct agents, shared assay and the declared
+  joint domain before evaluating any response.
+- [x] [minor] Enclose independent combination response over feasible
+  regions with indexed errors and borrowed provenance.
+- [x] [minor] Verify [containment](docs/joint-exposure.md) against exact
+  disjoint outcome counts in both precisions.
+
+### Next sprint
+
+- [ ] [minor] Qualify time-indexed exposure and response against an
+  independent trajectory at fixed fit parameters.
+
+## 0.7.0-alpha.7 bounded exposure uncertainty
 
 Source baseline [0.7.0-alpha.6](https://github.com/ryancinsight/panacea/commit/8271368675d8464dc036c9eb2f8ce7a61718c853).
-
-## Bounded exposure uncertainty
 
 - [x] [minor] Qualify closed exposure intervals, source and agent identity.
 - [x] [minor] Preserve the fixed fit and endpoint predictions and identify
   the failing endpoint on loss of numerical resolution.
 - [x] [minor] Check [containment](docs/bounded-exposure.md) against exact
   rational endpoints and interior samples in both precisions.
-
-### Next sprint
-
-- [ ] [minor] Propagate matched exposure intervals through the independent
-  combination reference with an explicit joint exposure domain.
 
 ## 0.7.0-alpha.6 direct concentration response
 

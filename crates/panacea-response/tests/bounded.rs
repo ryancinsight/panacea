@@ -1,16 +1,13 @@
 //! Check an independent integer construction through the public adapter.
 use aequitas::systems::si::{
-    quantities::{Dimensionless, MolarConcentration},
+    quantities::MolarConcentration,
     units::{MicromolePerLiter, MolePerLiter},
 };
 use asclepius::response::pharmacology::HillError;
 use eunomia::{RealField, UnitScalar};
 use panacea_core::{
-    AssayConditions, AssayContext, AssayMethod, CompoundId, ConcentrationEstimate,
-    ConcentrationUncertainty, EstimateError, EvidenceKind,
-    pd::{
-        CellKillAgent, CellKillAssay, CellKillExposure, CellKillFit, ExposureError, FitParameter,
-    },
+    CompoundId, ConcentrationUncertainty, EstimateError,
+    pd::{CellKillAgent, CellKillExposure, CellKillFit, ExposureError},
 };
 use panacea_response::{DirectCellKill, IntervalError};
 use proptest::prelude::*;
@@ -18,52 +15,9 @@ use tracing::info_span;
 #[path = "../../panacea-core/tests/common/trace.rs"]
 mod trace;
 
-fn assay<T: RealField>() -> CellKillAssay<'static, T> {
-    CellKillAssay {
-        source: "Integer odds reference",
-        specimen: "Synthetic population",
-        control_basis: "Untreated survival normalized to one",
-        context: AssayContext {
-            method: Some(AssayMethod::FunctionalResponse),
-            protocol: Some("Fixed Hill parameters"),
-            conditions: AssayConditions::default(),
-        },
-        taxon: None,
-    }
-}
-
-fn fit<'a, T: RealField>(
-    assay: &'a CellKillAssay<'static, T>,
-    midpoint: T,
-    h: T,
-    m: T,
-) -> CellKillFit<'a, 'static, T> {
-    let parameter = |value| FitParameter {
-        value: Dimensionless::from_base(value),
-        evidence: EvidenceKind::Assumed,
-        uncertainty: None,
-    };
-    CellKillFit {
-        assay,
-        agent: CellKillAgent::Reported("A"),
-        ec50: ConcentrationEstimate::point(MolarConcentration::from_base(midpoint)),
-        ec50_evidence: EvidenceKind::Assumed,
-        hill: parameter(h),
-        maximum: parameter(m),
-    }
-}
-
-fn exposure<T: RealField>(lo: T, hi: T) -> CellKillExposure<'static, T> {
-    CellKillExposure {
-        agent: CellKillAgent::Reported("A"),
-        source: "Integer odds reference",
-        evidence: EvidenceKind::Assumed,
-        uncertainty: ConcentrationUncertainty::ReportedInterval {
-            lower: MolarConcentration::from_base(lo),
-            upper: MolarConcentration::from_base(hi),
-        },
-    }
-}
+#[path = "common/interval.rs"]
+mod fixture;
+use fixture::{assay, exposure, fit};
 
 // c=a² 2^s, k=b² 2^s, h=j/2, m=r/8. The event counts r a^j
 // and 8(a^j+b^j) are exact in both precisions (at most 2^24).
