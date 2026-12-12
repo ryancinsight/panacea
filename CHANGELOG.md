@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0-alpha.5
+
+### Added
+
+- Couple matched pharmacodynamic cell-kill evidence to the Asclepius
+  Bliss independence law under the optional pharmacodynamics feature.
+- Qualify two-agent and three-agent expectations with published model
+  examples, the independent synergy package and exact joint-event counts.
+
 ## 0.7.0-alpha.4
 
 ### Added

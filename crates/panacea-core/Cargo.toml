@@ -11,8 +11,10 @@ rust-version.workspace = true
 [features]
 chembl = ["dep:serde", "dep:serde_json"]
 compartment-pk = ["dep:horae-time"]
+pharmacodynamics = ["dep:asclepius"]
 
 [dependencies]
+asclepius = { workspace = true, optional = true }
 aequitas.workspace = true
 eunomia.workspace = true
 horae-time = { workspace = true, optional = true }

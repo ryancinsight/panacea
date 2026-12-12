@@ -1,5 +1,19 @@
 # Gap audit · Compartment PK development
 
+## 0.7.0-alpha.5 pharmacodynamic response coupling
+
+The [response reference](docs/bliss-response.md) couples matched
+single-agent cell-kill observations to Asclepius 0.5.0 through its
+BiologicalResponse contract. The optional feature retains a
+registry-resolvable provider graph and borrows the original evidence.
+Verification reproduces published 75% and 99% examples, independently
+generated two-agent predictions and exact three-agent event counts in
+binary32 and binary64. The three-agent regression rejects dropping an
+agent before calling the provider. The adapter reports complete loss
+of a positive effect to native rounding. The published provider supplies the cell-kill
+independence law. A separate provider-owned direct concentration–response
+law remains the next increment.
+
 ## 0.7.0-alpha.4 enzyme initial-rate kinetics
 
 The [initial-rate reference](docs/enzyme-initial-rate.md) defines the

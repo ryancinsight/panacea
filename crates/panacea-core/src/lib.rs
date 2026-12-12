@@ -31,6 +31,9 @@ pub mod inhibition;
 
 mod numeric;
 
+#[cfg(feature = "pharmacodynamics")]
+pub mod pd;
+
 pub mod pk;
 
 mod target;

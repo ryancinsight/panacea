@@ -3,13 +3,14 @@ members = ["crates/panacea-core", "verification/compartment-pk"]
 resolver = "3"
 
 [workspace.package]
-version = "0.7.0-alpha.4"
+version = "0.7.0-alpha.5"
 rust-version = "1.95"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ryancinsight/panacea"
 
 [workspace.dependencies]
+asclepius = { version = "=0.5.0", default-features = false }
 aequitas = { version = "=0.5.0", default-features = false }
 eunomia = { version = "=0.12.1", default-features = false }
 horae-time = { version = "=0.4.0", default-features = false }
