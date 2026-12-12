@@ -90,6 +90,13 @@ The optional pharmacodynamics feature couples matched monotherapy effects
 to Asclepius for an [independent cell-kill reference](docs/bliss-response.md).
 The panel retains reported exposures, assay context and evidence status.
 
+The same feature qualifies EC50, slope and maximum-effect evidence in
+CellKillFit. The [direct concentration response](docs/direct-response.md)
+uses DirectCellKill in the separate panacea-response workspace crate.
+This adapter pins the Asclepius source until its registry cohort is ready.
+Run the independent two-curve and combination replay with
+`cargo test --locked -p panacea-response --test direct`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:
