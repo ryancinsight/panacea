@@ -113,7 +113,7 @@ impl<T: RealField> ConcentrationEstimate<T> {
 }
 
 impl<T: RealField> ConcentrationUncertainty<T> {
-    fn validate(self) -> Result<(), EstimateError> {
+    pub(crate) fn validate(self) -> Result<(), EstimateError> {
         match self {
             Self::StandardDeviation(spread) | Self::StandardError(spread) => {
                 finite_nonnegative(spread.into_base())

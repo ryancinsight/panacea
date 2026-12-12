@@ -97,6 +97,12 @@ This adapter pins the Asclepius source until its registry cohort is ready.
 Run the independent two-curve and combination replay with
 `cargo test --locked -p panacea-response --test direct`.
 
+For [bounded exposure uncertainty](docs/bounded-exposure.md), pass a
+CellKillExposure with explicit concentration limits to
+`DirectCellKill::predict_interval`. The workspace adapter returns both
+native endpoint predictions and an outward numerical enclosure at fixed
+fit parameters. Run `cargo test --locked -p panacea-response --test bounded`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

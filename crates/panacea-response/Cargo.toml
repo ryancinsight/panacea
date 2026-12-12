@@ -16,6 +16,7 @@ asclepius = { git = "https://github.com/ryancinsight/asclepius", rev = "4418c131
 eunomia.workspace = true
 
 [dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
 

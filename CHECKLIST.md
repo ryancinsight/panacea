@@ -1,8 +1,25 @@
-# Checklist · 0.7.0-alpha.6
+# Checklist · 0.7.0-alpha.7
+
+Source baseline [0.7.0-alpha.6](https://github.com/ryancinsight/panacea/commit/8271368675d8464dc036c9eb2f8ce7a61718c853).
+
+## Bounded exposure uncertainty
+
+- [x] [minor] Qualify closed exposure intervals, source and agent identity.
+- [x] [minor] Preserve the fixed fit and endpoint predictions and identify
+  the failing endpoint on loss of numerical resolution.
+- [x] [minor] Check [containment](docs/bounded-exposure.md) against exact
+  rational endpoints and interior samples in both precisions.
+
+### Next sprint
+
+- [ ] [minor] Propagate matched exposure intervals through the independent
+  combination reference with an explicit joint exposure domain.
+
+## 0.7.0-alpha.6 direct concentration response
 
 Source baseline [0.7.0-alpha.5](https://github.com/ryancinsight/panacea/commit/41a5ca20b12ce3afdb3b52081a106ddf178e0779).
 
-## Direct concentration response
+### Direct concentration response
 
 - [x] [minor] Qualify functional EC50 fits with assay, uncertainty and
   per-parameter evidence in panacea-core.
@@ -10,11 +27,6 @@ Source baseline [0.7.0-alpha.5](https://github.com/ryancinsight/panacea/commit/4
   the pinned Asclepius provider in panacea-response.
 - [x] [minor] Replay two curves and their Bliss prediction in binary32
   and binary64, including invalid inputs and unresolved effects.
-
-### Next sprint
-
-- [ ] [minor] Propagate bounded exposure uncertainty
-  through qualified monotone direct responses.
 
 ## 0.7.0-alpha.5 response coupling
 

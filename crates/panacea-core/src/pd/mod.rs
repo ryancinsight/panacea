@@ -2,10 +2,12 @@
 
 mod bliss;
 mod evidence;
+mod exposure;
 mod fit;
 
 pub use bliss::BlissError;
 pub use evidence::{
     CellKillAgent, CellKillAssay, CellKillAssayError, CellKillObservation, CellKillPanel,
 };
+pub use exposure::{CellKillExposure, ExposureError};
 pub use fit::{CellKillFit, FitError, FitParameter};

@@ -22,8 +22,10 @@ assigns this calculation to Asclepius. A radiation dose, affinity,
 inhibitory threshold or censored concentration cannot serve as this EC50.
 Panacea requires a functional assay, named agent, specimen, control and
 source. It retains optional taxon and parameter uncertainties. Predictions
-carry their exposure and predicted status. The model does not propagate
-uncertainty or infer a time course, clinical efficacy or synergy.
+carry their exposure and predicted status. The [bounded exposure API](bounded-exposure.md)
+propagates explicit concentration intervals at fixed parameters. Parameter
+uncertainty, time courses, clinical efficacy and synergy remain outside
+this model.
 
 Asclepius 0.6.0 is pending publication. The adapter is a non-publishable
 workspace member pinned to Git. Keeping the pin here preserves the registry

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0-alpha.7
+
+### Added
+
+- [minor] Qualify explicit reported and confidence intervals for a
+  named agent under the core pharmacodynamics feature.
+- [minor] Propagate exposure through a fixed direct response fit in
+  panacea-response. Return native endpoint predictions and an outward
+  numerical enclosure with endpoint-specific failure diagnostics.
+
 ## 0.7.0-alpha.6
 
 ### Added

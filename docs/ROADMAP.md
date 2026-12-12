@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.6**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.7**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -13,8 +13,10 @@ The fourth increment qualifies [enzyme initial rates](enzyme-initial-rate.md)
 against published substrate turnover parameters. The fifth increment
 qualifies [cell-kill response coupling through Asclepius](bliss-response.md).
 The sixth increment qualifies [direct concentration response](direct-response.md)
-through Asclepius. Next [minor], map bounded exposure intervals through
-the monotone response at fixed parameters and verify endpoint containment.
+through Asclepius. The seventh increment qualifies [bounded exposure
+uncertainty](bounded-exposure.md) at fixed response parameters.
+Next [minor], propagate matched exposure intervals through the independent
+combination model with an explicit joint exposure domain.
 The [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 

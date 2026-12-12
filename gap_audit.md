@@ -1,5 +1,19 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.7 bounded exposure uncertainty
+
+[Endpoint verification](docs/bounded-exposure.md) checks 256 seeded intervals
+in each precision against an independent integer oracle. Removing the
+outward radius fails four adapter tests. The property shrinks to [0,1]
+with midpoint 81, slope 1/2 and maximum 1/8. The unguarded upper endpoint
+misses the exact 1/80 response. The result retains two borrows and four
+scalar quantities. Both endpoints use the same pinned Asclepius point API.
+
+The numerical allowance depends on the documented native math accuracy.
+No new registry dependency enters panacea-core. Direct evaluation remains
+in the workspace adapter. Subsequent combination propagation must specify
+which joint concentration values are feasible before using marginal limits.
+
 ## 0.7.0-alpha.6 direct response
 
 The [direct reference](docs/direct-response.md) verifies two single-agent
@@ -14,9 +28,8 @@ response at a positive concentration falls below native resolution.
 landed at 4418c1318b1f1d0c826c0404a140b9e02defe408. Its pending 0.6.0
 release remains separate from this source qualification. The published
 0.5.0 dependency of panacea-core remains unchanged. The workspace adapter
-isolates both Aequitas package identities at the SI boundary. The next
-step is a bounded exposure interval, with fixed parameters and explicit
-handling of unresolved endpoint predictions.
+isolates both Aequitas package identities at the SI boundary. The following
+increment qualifies bounded exposure at fixed parameters.
 
 ## 0.7.0-alpha.5 pharmacodynamic response coupling
 
