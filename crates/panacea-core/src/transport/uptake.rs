@@ -5,11 +5,11 @@ use eunomia::RealField;
 
 use crate::{
     AffinityError, AssayContext, AssayMethod, ConcentrationEstimate, Measure,
-    numeric::Normalized,
+    numeric::{Normalized, SaturatingFlux},
     validation::{finite_nonnegative, has_text},
 };
 
-use super::{MolarAmountRate, UptakeFit, saturation::SaturatingFlux};
+use super::{MolarAmountRate, UptakeFit};
 
 /// The first failed check when constructing or evaluating a saturable uptake model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,10 +58,8 @@ impl<'record, 'source, T: RealField, A: Borrow<AssayContext<'source, T>>>
         if assay.method != Some(AssayMethod::SubstrateUptake) {
             return Err(UptakeError::Method(assay.method));
         }
-        match assay.conditions.substrates {
-            [] => {}
-            [substrate] if substrate.compound == record.compound => {}
-            _ => return Err(UptakeError::SubstrateIdentity),
+        if !assay.conditions.matches_single_substrate(record.compound) {
+            return Err(UptakeError::SubstrateIdentity);
         }
         let capacity = fit.capacity.estimate.into_base();
         if !has_text(fit.capacity.basis) {
@@ -115,10 +113,8 @@ impl<'record, 'source, T: RealField, A> SaturableUptake<'record, 'source, T, A> 
             return Ok(MolarAmountRate::from_base(T::ZERO));
         };
         let donor = Normalized::positive(donor).ok_or(UptakeError::ScalarRange)?;
-        let rate = active.at(donor).into_scalar();
-        let capacity = self.fit.capacity.estimate.into_base();
-        // Rounding of the scaled product and quotient may overshoot the exact bound.
-        let rate = if rate > capacity { capacity } else { rate };
-        Ok(MolarAmountRate::from_base(rate))
+        Ok(MolarAmountRate::from_base(
+            active.bounded_at(donor).into_scalar(),
+        ))
     }
 }

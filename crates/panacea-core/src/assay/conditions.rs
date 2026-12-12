@@ -115,6 +115,15 @@ impl<T: RealField> Default for AssayConditions<'_, T> {
 }
 
 impl<T: RealField> AssayConditions<'_, T> {
+    /// An absent reagent list leaves the observation compound as the substrate.
+    pub(crate) fn matches_single_substrate(&self, compound: CompoundId<'_>) -> bool {
+        match self.substrates {
+            [] => true,
+            [substrate] => substrate.compound == compound,
+            _ => false,
+        }
+    }
+
     /// Validate every reported numeric quantity and source text field.
     ///
     /// # Errors

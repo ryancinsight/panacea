@@ -3,8 +3,8 @@ use eunomia::RealField;
 
 use super::BrainExposureError;
 use crate::{
-    numeric::Normalized,
-    transport::{MolarAmountRate, SaturatingFlux},
+    numeric::{Normalized, SaturatingFlux},
+    transport::MolarAmountRate,
     validation::{finite_nonnegative, finite_positive},
 };
 

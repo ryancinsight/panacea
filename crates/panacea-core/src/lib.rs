@@ -22,6 +22,8 @@ pub mod chembl;
 mod chemical;
 pub use chemical::{ChemblId, CompoundId, InchiKey};
 
+pub mod enzyme;
+
 mod evidence;
 pub use evidence::{ConcentrationEstimate, ConcentrationUncertainty, EstimateError, LimitRelation};
 
