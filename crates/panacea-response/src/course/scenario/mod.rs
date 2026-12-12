@@ -2,7 +2,7 @@
 mod change;
 mod decline;
 pub use change::{PairedChange, PairedChangeError};
-pub use decline::{DeclineError, MaximumDecline};
+pub use decline::{CooperativeScenarios, DeclineError, MaximumDecline};
 mod envelope;
 pub use envelope::{ScenarioEnvelope, ScenarioRange};
 

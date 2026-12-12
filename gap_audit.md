@@ -1,5 +1,51 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.13 Moirai streaming
+
+Both [drivers](docs/window-decline.md#moirai-integration) preserve scenario,
+indices, offsets, native decline and both bounds. All 3,072 seeded window
+comparisons against the independent count oracle pass. The cooperative
+query yields and wakes once per complete sample budget across paths.
+Tests include failure within a partial budget, exact final yields,
+invalid windows, first errors, repeated control signs and subnormals.
+
+The initial direct migration cost 0.3–2.9% more per sample. Deriving the
+lattice increment from format constants removes repeated exponent and
+scaling calls. A zero secondary peak replaces the optional scalar using
+the nonnegative maximum identity.
+
+### Paired timing
+
+Apple M4 Max, Rust 1.97 release. A standalone consumer links
+[alpha.12](https://github.com/ryancinsight/panacea/commit/4f59141f380690375c2b7b64efadc6da55d0e667)
+and the migration in one binary. Use the [benchmark](crates/panacea-response/benches/decline.rs)
+fixture and an always-ready source with a 64-sample budget. After warmup,
+alternate baseline, direct, cooperative and the reverse order for 20
+batches of floor(125000 / (3W)) + 1 queries per variant. Black-box the
+validated set and output. Compare witness IDs, indices, time bits and
+all three result bit patterns. They match in every batch. A counting
+allocator records zero allocations during the timed queries, excluding
+input construction. No executor scheduling is timed.
+
+Medians are ns per scenario sample. The last two columns are medians
+of within-batch time changes against alpha.12. Negative means faster.
+Small changes can reflect measurement noise.
+
+| Precision | W | Baseline | Direct | Cooperative | Direct change | Cooperative change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| binary32 | 8 | 87.54 | 83.63 | 87.70 | -4.53% | -0.11% |
+| binary32 | 32 | 86.36 | 81.95 | 86.06 | -4.97% | -0.12% |
+| binary32 | 128 | 86.18 | 81.76 | 85.94 | -5.13% | -0.36% |
+| binary32 | 4097 | 85.53 | 80.99 | 83.75 | -5.25% | -2.05% |
+| binary64 | 8 | 105.65 | 103.36 | 104.82 | -2.00% | -0.92% |
+| binary64 | 32 | 104.50 | 101.33 | 102.78 | -2.63% | -1.19% |
+| binary64 | 128 | 104.40 | 101.47 | 103.07 | -2.85% | -1.28% |
+| binary64 | 4097 | 103.44 | 100.67 | 100.11 | -2.73% | -2.70% |
+
+These measurements cover two agents with unit Hill fits and three
+declared paths. They do not establish latency under executor contention.
+Next [minor], qualify consecutive threshold runs on the same path model.
+
 ## 0.7.0-alpha.12 maximum decline
 
 The [streaming scan](docs/window-decline.md) matches exhaustive pairs

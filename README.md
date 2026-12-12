@@ -136,6 +136,10 @@ For the [maximum response decline](docs/window-decline.md), call
 The result gives the largest nonnegative drop within a single scenario,
 its ID and sample pair, and bounds on the maximum across all scenarios.
 Call the same method on one trajectory to restrict the comparison.
+For cooperative evaluation, await
+`set.cooperative(budget).maximum_decline(first, last)` with a
+`NonZeroUsize` sample budget. Both paths use the [Moirai fold](docs/adr/0009-incremental-response-reduction.md).
+The source-only response crate needs no executor dependency.
 
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0-alpha.13
+
+### Added
+
+- [minor] Expose a cooperative scenario view for maximum decline with a
+  nonzero sample budget and self-waking yields. Preserve error order,
+  original witnesses and both independent response bounds.
+
+### Changed
+
+- [patch] Share the direct and cooperative transitions through moirai-stream.
+  Reduce prefix storage and compute lattice constants from native format
+  limits. Keep the provider dependency confined to panacea-response.
+
 ## 0.7.0-alpha.12
 
 ### Added

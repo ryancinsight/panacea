@@ -3,9 +3,9 @@ mod sample;
 mod scenario;
 pub use sample::{ResponseSample, SampleError, SampleFailure};
 pub use scenario::{
-    DeclineError, MaximumDecline, PairedChange, PairedChangeError, ResponseScenarios,
-    ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError, ScenarioSampleError,
-    ScenarioTrajectory,
+    CooperativeScenarios, DeclineError, MaximumDecline, PairedChange, PairedChangeError,
+    ResponseScenarios, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
+    ScenarioSampleError, ScenarioTrajectory,
 };
 
 use eunomia::RealField;

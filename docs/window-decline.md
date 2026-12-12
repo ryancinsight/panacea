@@ -82,3 +82,34 @@ A late underflow must retain the first failing index in the window.
 ```sh
 cargo test --locked -p panacea-response --test paired_change --test scenarios
 ```
+
+## Moirai integration
+
+Panacea owns the prefix invariant, evidence and response arithmetic.
+Moirai owns ordered traversal and suspension. Feed (trajectory, index)
+in declaration order to one typed fold. At each last offset, reduce the
+completed path into the global witness and clear the local peak. The next
+sample initializes a fresh path. This prevents a drop across scenarios.
+The cooperative view yields after a positive budget of successful samples
+across paths, including an exact final multiple. Errors stop immediately.
+Dropping the future releases its state. No jobs, queues or histories persist.
+
+A fold over whole trajectories could monopolize the caller on long paths.
+An unordered map could change the witness. Both are excluded. Compare both
+drivers against exhaustive pairs and check poll counts at path boundaries.
+
+For N agents the only retained concentration vector has N entries. The
+secondary peak uses zero as the identity of the nonnegative maximum.
+When it is at most the destination lower bound, the upper contribution
+is zero. This also preserves positive zero on a repeated control.
+
+For precision p, maximum exponent E and least subnormal q,
+4 epsilon / MAX equals q / (1 − 2⁻ᵖ). It rounds to q under nearest
+rounding with gradual underflow. The radius terms 2q and 8q are exact.
+The tests compare all three spacings to their native bit patterns.
+
+Run `cargo bench --locked -p panacea-response --bench decline` for direct
+and cooperative cost per (scenario, offset) on the same validated inputs.
+The benchmark polls the always-ready source with a budget of 64. This
+excludes external executor scheduling and setup. See the
+[gap audit](../gap_audit.md) for the paired baseline comparison.

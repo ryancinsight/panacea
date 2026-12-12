@@ -17,3 +17,4 @@
 | [0006](0006-qualified-affinity-evidence.md) | Qualified affinity evidence | Accepted |
 | [0007](0007-chembl-evidence-snapshots.md) | ChEMBL evidence snapshots | Accepted |
 | [0008](0008-compartment-balances.md) | Typed compartment balances | Accepted |
+| [0009](0009-incremental-response-reduction.md) | Incremental response reduction | Accepted |

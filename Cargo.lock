@@ -118,6 +118,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "futures-core"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
+
+[[package]]
+name = "futures-task"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
+
+[[package]]
+name = "futures-util"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
+dependencies = [
+ "futures-core",
+ "futures-task",
+ "pin-project-lite",
+]
+
+[[package]]
 name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -187,6 +210,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "moirai-stream"
+version = "0.12.0"
+source = "git+https://github.com/ryancinsight/Moirai?rev=22c593e21b3ba0ea4537104dc18876bd7432c18b#22c593e21b3ba0ea4537104dc18876bd7432c18b"
+dependencies = [
+ "futures-core",
+]
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -203,7 +234,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-compartment-verification"
-version = "0.7.0-alpha.12"
+version = "0.7.0-alpha.13"
 dependencies = [
  "aequitas 0.5.0",
  "eunomia",
@@ -216,7 +247,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-core"
-version = "0.7.0-alpha.12"
+version = "0.7.0-alpha.13"
 dependencies = [
  "aequitas 0.5.0",
  "asclepius 0.5.0",
@@ -233,12 +264,14 @@ dependencies = [
 
 [[package]]
 name = "panacea-response"
-version = "0.7.0-alpha.12"
+version = "0.7.0-alpha.13"
 dependencies = [
  "aequitas 0.5.0",
  "aequitas 0.6.0",
  "asclepius 0.6.0",
  "eunomia",
+ "futures-util",
+ "moirai-stream",
  "panacea-core",
  "proptest",
  "tracing",

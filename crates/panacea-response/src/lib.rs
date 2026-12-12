@@ -13,10 +13,10 @@ pub use combination::{BlissInterval, CombinationError, PanelError, expected_kill
 
 mod course;
 pub use course::{
-    DeclineError, MaximumDecline, PairedChange, PairedChangeError, ResponseCourse,
-    ResponseCourseError, ResponseSample, ResponseScenarios, SampleError, SampleFailure,
-    ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError, ScenarioSampleError,
-    ScenarioTrajectory,
+    CooperativeScenarios, DeclineError, MaximumDecline, PairedChange, PairedChangeError,
+    ResponseCourse, ResponseCourseError, ResponseSample, ResponseScenarios, SampleError,
+    SampleFailure, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
+    ScenarioSampleError, ScenarioTrajectory,
 };
 
 #[cfg(test)]
