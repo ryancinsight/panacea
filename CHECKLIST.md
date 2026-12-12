@@ -1,8 +1,21 @@
-# Checklist · 0.7.0-alpha.4
+# Checklist · 0.7.0-alpha.5
+
+Source baseline [0.7.0-alpha.4](https://github.com/ryancinsight/panacea/commit/0454e0902bbdcc2893e802d9a3590455d9a024e5).
+
+## Pharmacodynamic response coupling
+
+- [x] [minor] Borrow matched monotherapy effects with typed exposures,
+  shared functional assay provenance and explicit evidence status.
+- [x] [minor] Use the published Asclepius provider for the
+  [independent cell-kill response](docs/bliss-response.md).
+- [x] [minor] Verify published examples, independent software outputs,
+  exact three-agent counts and loss-of-resolution diagnostics.
+
+## 0.7.0-alpha.4 enzyme initial-rate kinetics
 
 Source baseline [0.7.0-alpha.3](https://github.com/ryancinsight/panacea/commit/8dd7842d67854d060e8d4cc80d4f1f94e70b460b).
 
-## Enzyme initial-rate kinetics
+### Enzyme initial-rate kinetics
 
 - [x] [minor] Qualify point K_m and enzyme-normalized k_cat parameters
   from one enzyme-activity assay.

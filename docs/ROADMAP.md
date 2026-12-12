@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.4**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.5**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -10,8 +10,10 @@ The first pharmacodynamics increment qualifies
 The second increment qualifies [competitive enzyme inhibition](competitive-inhibition.md).
 The third increment qualifies [saturable transporter uptake](saturable-uptake.md).
 The fourth increment qualifies [enzyme initial rates](enzyme-initial-rate.md)
-against published substrate turnover parameters. Next, qualify response
-coupling through the Asclepius provider contract. The
+against published substrate turnover parameters. The fifth increment
+qualifies [cell-kill response coupling through Asclepius](bliss-response.md).
+Next, qualify a provider-owned direct concentration–response law for
+assay fits. The
 [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 

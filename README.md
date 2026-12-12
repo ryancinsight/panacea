@@ -86,6 +86,10 @@ single-substrate Michaelis–Menten rate using K_m, a turnover number and
 typed substrate and enzyme concentrations. The published reference
 replays human DPP4 turnover under the reported assay conditions.
 
+The optional pharmacodynamics feature couples matched monotherapy effects
+to Asclepius for an [independent cell-kill reference](docs/bliss-response.md).
+The panel retains reported exposures, assay context and evidence status.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:
