@@ -4,3 +4,6 @@
 
 mod direct;
 pub use direct::{DirectCellKill, DirectError};
+
+mod interval;
+pub use interval::{IntervalError, ResponseInterval};
