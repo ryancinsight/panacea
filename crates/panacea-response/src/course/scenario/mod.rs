@@ -1,6 +1,8 @@
 //! One response path per named, complete joint exposure scenario.
 mod change;
+mod decline;
 pub use change::{PairedChange, PairedChangeError};
+pub use decline::{DeclineError, MaximumDecline};
 mod envelope;
 pub use envelope::{ScenarioEnvelope, ScenarioRange};
 

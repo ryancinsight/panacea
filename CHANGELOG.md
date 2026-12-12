@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0-alpha.12
+
+### Added
+
+- [minor] Compute the maximum nonnegative decline on a named trajectory
+  or across matched scenarios. Return the native witness, elapsed offsets
+  and outward bounds on the maximum. Reject invalid windows and retain
+  the first unresolved in-window sample with its scenario and agent.
+
 ## 0.7.0-alpha.11
 
 ### Added

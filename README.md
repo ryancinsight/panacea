@@ -131,6 +131,12 @@ of the two concentration boxes are admissible. For observed panels,
 `panacea_response::expected_kill(&panel)` uses the same fused provider
 as the course, preserving small effects the registry provider can lose.
 
+For the [maximum response decline](docs/window-decline.md), call
+`set.maximum_decline(first, last)` with inclusive schedule indices.
+The result gives the largest nonnegative drop within a single scenario,
+its ID and sample pair, and bounds on the maximum across all scenarios.
+Call the same method on one trajectory to restrict the comparison.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

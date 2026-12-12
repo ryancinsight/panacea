@@ -1,5 +1,33 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.12 maximum decline
+
+The [streaming scan](docs/window-decline.md) matches exhaustive pairs
+on all six windows of 256 generated sets per precision. Testing kills
+six isolated mutations covering endpoint-only scans, repeated inputs,
+tie replacement at the origin or destination, a lower-bound minimum,
+and taking both bounds from the native winner. The first run missed
+origin replacement. A saturated plateau followed by decay now exposes it.
+
+A local Rust 1.97 release measurement on Apple silicon compared the
+public scan with exhaustive reverse paired changes, including the same
+native and outward maxima. Three scenarios used two agents, unit fits,
+initial concentrations (2,1), (3,4), (5,0.25), rates 0.125 per second
+and equally spaced offsets from 0 to 1 second in binary64. Six batches
+alternated order, timing 10000/W scans and eight exhaustive queries
+per batch with inputs and outputs passed through black_box. Medians in
+microseconds per query are local observations, without a timing gate.
+
+| Samples W | Scan | Exhaustive |
+| --- | ---: | ---: |
+| 8 | 2.68 | 17.66 |
+| 32 | 10.36 | 312.35 |
+| 128 | 40.65 | 4987.10 |
+
+Results cover scheduled readouts at represented concentrations. No
+between-sample or parameter uncertainty guarantee follows. Next [minor],
+qualify consecutive threshold runs against exhaustive subwindows.
+
 ## 0.7.0-alpha.11 paired response change
 
 [Within-path subtraction](docs/paired-change.md) retains scenario identity
@@ -9,7 +37,6 @@ or taking the destination from the first path for every row each breaks
 the generated reference, crossing and late-failure tests. Continuous
 boxes require an explicit product domain and calibrated levels for the
 coverage guarantee. No PK parameter or fit uncertainty is inferred.
-Next [minor], qualify a window maximum decline against exhaustive pairs.
 
 [Provider parity](https://github.com/ryancinsight/panacea/issues/54)
 now has a fused observed-panel entry point. The registry method remains

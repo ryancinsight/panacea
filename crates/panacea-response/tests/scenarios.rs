@@ -106,6 +106,10 @@ fn crossing<T: RealField>() {
         let spliced =
             bands[0].fraction_killed.max.into_base() - bands[2].fraction_killed.max.into_base();
         assert!(changes[1] < spliced && spliced < changes[0]);
+        let decline = set.maximum_decline(0, 2).unwrap();
+        assert_eq!((decline.scenario_id, decline.indices), ("fast", [0, 2]));
+        assert_eq!(decline.decline.into_base(), changes[0]);
+        assert!(decline.lower.into_base() > spliced);
         let paired = set.paired_change(0, 2).unwrap();
         assert_eq!(paired.indices, [0, 2]);
         assert_eq!(paired.offsets, [times[0], times[2]]);
