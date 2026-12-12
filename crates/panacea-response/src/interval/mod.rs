@@ -5,6 +5,7 @@ mod enclosure;
 mod pair;
 pub use pair::{IntervalChange, IntervalChangeError};
 
+pub(crate) use difference::down;
 pub(crate) use enclosure::quantum;
 
 /// Native predictions at both ordered corners and the outward hull.

@@ -1,4 +1,22 @@
-# Checklist · 0.7.0-alpha.11
+# Checklist · 0.7.0-alpha.12
+
+Source baseline [0.7.0-alpha.11](https://github.com/ryancinsight/panacea/commit/2edaa4ae35e1000805573a07741849148d4cd7e8).
+
+## Maximum decline over scheduled offsets
+
+- [x] [minor] Bound the [maximum decline](docs/window-decline.md)
+  within complete named paths and retain the attaining sample pair.
+- [x] [minor] Check all valid windows against exhaustive integer counts
+  and paired bounds in both native precisions.
+- [x] [patch] Verify repeated inputs, first witnesses, cross-scenario
+  bound selection and original failure indices.
+
+### Next sprint
+
+- [ ] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+
+## 0.7.0-alpha.11
 
 Source baseline [0.7.0-alpha.10](https://github.com/ryancinsight/panacea/commit/6ab3b9f3c60913a8c7293102da0aacec1a645a2e).
 
@@ -11,11 +29,6 @@ Source baseline [0.7.0-alpha.10](https://github.com/ryancinsight/panacea/commit/
 - [x] [minor] Qualify observed panels for the fused response provider.
 - [x] [patch] Check the Aequitas bridge and verify native arithmetic
   against independent integer counts in both precisions.
-
-### Next sprint
-
-- [ ] [minor] Bound the largest within-scenario decline over a declared
-  schedule window and retain the attaining sample pair and scenario.
 
 ## 0.7.0-alpha.10
 
