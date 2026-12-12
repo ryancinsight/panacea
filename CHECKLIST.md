@@ -1,8 +1,24 @@
-# Checklist · 0.7.0-alpha.9
+# Checklist · 0.7.0-alpha.10
+
+Source baseline [0.7.0-alpha.9](https://github.com/ryancinsight/panacea/commit/c3e924d1f8ce32153f8f4dd8cf0b1b8c529c5e3c).
+
+## Matched exposure uncertainty over time
+
+- [x] [minor] Validate unique scenario IDs, evidence, ordered agent
+  identities and equal sampling offsets across courses.
+- [x] [minor] Preserve scenario identity on each complete trajectory
+  and identify the scenarios attaining pointwise extrema.
+- [x] [minor] Verify [crossings and containment](docs/matched-scenarios.md)
+  against independent rational references in both precisions.
+
+### Next sprint
+
+- [ ] [minor] Bound paired response changes between scheduled offsets
+  using only differences within the same scenario.
+
+## 0.7.0-alpha.9 time-indexed response
 
 Source baseline [0.7.0-alpha.8](https://github.com/ryancinsight/panacea/commit/ba6d6876d37def10b9becab56f4755e8ddb390e0).
-
-## Time-indexed response
 
 - [x] [minor] Validate the elapsed-time schedule and tracer evidence
   before coupling fixed PK models to assay fits.
@@ -10,11 +26,6 @@ Source baseline [0.7.0-alpha.8](https://github.com/ryancinsight/panacea/commit/b
   agent diagnostics for unresolved predictions.
 - [x] [minor] Verify [trajectories](docs/response-course.md) against
   MoBi and independent rational outcome counts in both precisions.
-
-### Next sprint
-
-- [ ] [minor] Propagate matched exposure scenarios across time while
-  preserving each scenario's identity throughout the trajectory.
 
 ## 0.7.0-alpha.8 matched exposure intervals
 

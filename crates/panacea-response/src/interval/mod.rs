@@ -80,18 +80,26 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         })
     }
 
+    /// Outward enclosure around an already evaluated direct prediction.
+    #[inline]
+    pub(crate) fn enclose(&self, c: MolarConcentration<T>, p: T) -> [T; 2] {
+        let fit = self.fit();
+        enclosure::endpoint(
+            p,
+            fit.maximum.value.into_base(),
+            c == fit.ec50.reference_value(),
+        )
+    }
+
     /// Caller has verified ordering, identity and feasibility.
     #[inline]
     pub(crate) fn evaluate_bounds(
         &self,
         [lo, hi]: [MolarConcentration<T>; 2],
     ) -> Result<Effects<T>, IntervalError> {
-        let fit = self.fit();
-        let midpoint = fit.ec50.reference_value();
-        let maximum = fit.maximum.value.into_base();
         let evaluate = |c| {
             let p = self.predict(c)?.fraction_killed.into_base();
-            Ok((p, enclosure::endpoint(p, maximum, c == midpoint)))
+            Ok((p, self.enclose(c, p)))
         };
         let (first, left) = evaluate(lo).map_err(IntervalError::Lower)?;
         let (last, right) = if lo == hi {

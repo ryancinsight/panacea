@@ -1,4 +1,7 @@
 //! A common sampling clock for one-compartment exposure models.
+mod scenario;
+pub use scenario::{ExposureScenario, ScenarioSetError};
+
 use aequitas::systems::si::quantities::Time;
 use eunomia::RealField;
 
@@ -61,6 +64,11 @@ impl<T: RealField, const N: usize> ExposureCourse<'_, '_, T, N> {
                 return Err(Error::UnorderedTime { index });
             }
         }
+        self.validate_tracers()
+    }
+
+    fn validate_tracers(&self) -> Result<(), CourseError> {
+        use CourseError as Error;
         for (agent, tracer) in self.tracers.iter().enumerate() {
             if !has_text(tracer.source) {
                 return Err(Error::MissingSource { agent });

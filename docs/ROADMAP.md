@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.9**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.10**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -19,8 +19,10 @@ The eighth increment qualifies [matched exposure intervals](joint-exposure.md)
 through the independent combination model on explicit feasible regions.
 The ninth increment qualifies [time-indexed response](response-course.md)
 against the MoBi exposure capture and exact joint outcome counts.
-Next [minor], propagate matched exposure scenarios across time while
-preserving each scenario's identity throughout the trajectory.
+The tenth increment qualifies [matched exposure scenarios](matched-scenarios.md)
+across time with separate path and pointwise views.
+Next [minor], bound paired response changes between scheduled offsets
+using only differences within the same scenario.
 The [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 

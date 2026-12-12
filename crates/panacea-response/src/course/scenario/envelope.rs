@@ -1,0 +1,134 @@
+use super::{ResponseScenarios, ScenarioSampleError, ScenarioTrajectory};
+use crate::interval::Effects;
+use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration, Time};
+use eunomia::RealField;
+
+/// Native extrema with the first scenario attaining each value.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ScenarioRange<'s, Q> {
+    pub min: Q,
+    pub min_id: &'s str,
+    pub max: Q,
+    pub max_id: &'s str,
+}
+
+impl<'s, Q: Copy + PartialOrd> ScenarioRange<'s, Q> {
+    #[inline]
+    fn new(id: &'s str, value: Q) -> Self {
+        Self {
+            min: value,
+            max: value,
+            min_id: id,
+            max_id: id,
+        }
+    }
+
+    #[inline]
+    fn include(&mut self, id: &'s str, value: Q) {
+        if value < self.min {
+            self.min = value;
+            self.min_id = id;
+        }
+        if value > self.max {
+            self.max = value;
+            self.max_id = id;
+        }
+    }
+}
+
+/// Pointwise summary. Extrema across agents or offsets may belong to
+/// different scenarios and must not be joined into a synthetic path.
+#[derive(Clone, Copy, Debug)]
+pub struct ScenarioEnvelope<'s, T: RealField, const N: usize> {
+    pub index: usize,
+    pub elapsed: Time<T>,
+    pub concentrations: [ScenarioRange<'s, MolarConcentration<T>>; N],
+    pub fraction_killed: ScenarioRange<'s, Dimensionless<T>>,
+    /// Outward response bounds at represented concentrations under the
+    /// arithmetic assumptions of the direct and joint interval APIs.
+    pub lower: Dimensionless<T>,
+    pub upper: Dimensionless<T>,
+}
+
+type BoundedSample<T, const N: usize> = ([MolarConcentration<T>; N], Effects<T>);
+
+impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
+    #[inline]
+    fn bounded(
+        self,
+        index: usize,
+        elapsed: Time<T>,
+    ) -> Result<BoundedSample<T, N>, ScenarioSampleError<'s, T>> {
+        self.course
+            .fold_sample(
+                index,
+                elapsed,
+                |agent, c, obs| {
+                    let p = obs.fraction_killed.into_base();
+                    let [lower, upper] = self.course.models[agent].enclose(c, p);
+                    (
+                        c,
+                        Effects {
+                            corners: [p, p],
+                            lower,
+                            upper,
+                        },
+                    )
+                },
+                Effects::combine,
+            )
+            .map_err(|source| ScenarioSampleError {
+                id: self.scenario.id,
+                source,
+            })
+    }
+}
+
+impl<'s, T: RealField, const N: usize> ResponseScenarios<'_, 's, T, N> {
+    /// Evaluate all matched alternatives before emitting each pointwise
+    /// range. No failed scenario is silently omitted. A failure at one
+    /// time leaves every other time independently evaluable.
+    #[inline]
+    pub fn envelopes(
+        self,
+    ) -> impl DoubleEndedIterator<
+        Item = Result<ScenarioEnvelope<'s, T, N>, ScenarioSampleError<'s, T>>,
+    > + ExactSizeIterator {
+        self.rows[0]
+            .course
+            .times
+            .iter()
+            .copied()
+            .enumerate()
+            .map(move |(index, elapsed)| {
+                let mut paths = self.trajectories();
+                let first = paths.next().expect("validated nonempty set");
+                let id = first.scenario.id;
+                let (values, effect) = first.bounded(index, elapsed)?;
+                let mut concentrations = values.map(|v| ScenarioRange::new(id, v));
+                let mut fraction_killed =
+                    ScenarioRange::new(id, Dimensionless::from_base(effect.corners[0]));
+                let (mut lower, mut upper) = (effect.lower, effect.upper);
+                // Combine within a scenario first. The pointwise hull over
+                // completed rows then contains the union by set inclusion.
+                for path in paths {
+                    let id = path.scenario.id;
+                    let (values, effect) = path.bounded(index, elapsed)?;
+                    for (range, value) in concentrations.iter_mut().zip(values) {
+                        range.include(id, value);
+                    }
+                    fraction_killed.include(id, Dimensionless::from_base(effect.corners[0]));
+                    lower = lower.min(effect.lower);
+                    upper = upper.max(effect.upper);
+                }
+                Ok(ScenarioEnvelope {
+                    index,
+                    elapsed,
+                    concentrations,
+                    fraction_killed,
+                    lower: Dimensionless::from_base(lower),
+                    upper: Dimensionless::from_base(upper),
+                })
+            })
+    }
+}

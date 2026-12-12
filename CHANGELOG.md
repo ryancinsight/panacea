@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0-alpha.10
+
+### Added
+
+- [minor] Qualify named joint tracer alternatives on matched elapsed
+  offsets with source-aware identity checks across courses.
+- [minor] Stream complete scenario trajectories and pointwise
+  concentration and response ranges. Retain the IDs attaining each
+  native extremum, outward response bounds and indexed failures.
+
 ## 0.7.0-alpha.9
 
 ### Added
