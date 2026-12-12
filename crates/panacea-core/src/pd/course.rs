@@ -22,10 +22,11 @@ pub struct TracerExposure<'record, 'source, T: RealField> {
     pub evidence: EvidenceKind,
 }
 
-/// Absolute elapsed times from the common input, in strictly increasing order.
+/// Strictly increasing elapsed durations from one common input.
 #[derive(Clone, Copy, Debug)]
 pub struct ExposureCourse<'record, 'source, T: RealField, const N: usize> {
     pub tracers: &'record [TracerExposure<'record, 'source, T>; N],
+    /// Each offset is measured from that input, never a step or wall time.
     pub times: &'record [Time<T>],
 }
 

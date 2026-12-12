@@ -6,14 +6,18 @@ mod direct;
 pub use direct::{DirectCellKill, DirectError};
 
 mod interval;
-pub use interval::{IntervalError, ResponseInterval};
+pub use interval::{IntervalChange, IntervalChangeError, IntervalError, ResponseInterval};
 
 mod combination;
-pub use combination::{BlissInterval, CombinationError};
+pub use combination::{BlissInterval, CombinationError, PanelError, expected_kill};
 
 mod course;
 pub use course::{
-    ResponseCourse, ResponseCourseError, ResponseSample, ResponseScenarios, SampleError,
-    SampleFailure, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
-    ScenarioSampleError, ScenarioTrajectory,
+    PairedChange, PairedChangeError, ResponseCourse, ResponseCourseError, ResponseSample,
+    ResponseScenarios, SampleError, SampleFailure, ScenarioEnvelope, ScenarioPoint, ScenarioRange,
+    ScenarioResponseError, ScenarioSampleError, ScenarioTrajectory,
 };
+
+#[cfg(test)]
+#[path = "../../panacea-core/tests/common/trace.rs"]
+mod trace;

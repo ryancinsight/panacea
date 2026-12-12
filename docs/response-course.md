@@ -2,7 +2,13 @@
 
 ## Contract
 
-Each time is elapsed since a common instantaneous input at time zero.
+Each entry in `ExposureCourse::times` is a duration from one common
+input, never a step size or wall-clock timestamp. For Horae instants
+subtract the same input instant before supplying offsets. Storing an
+instant and explicit origin could enforce point versus duration typing
+but would change existing callers and still require a shared origin.
+The closed-form evaluator consumes elapsed durations directly. New
+[paired inputs](paired-change.md) name these values `offsets`.
 One fixed-volume tracer and one fixed direct fit describe each agent.
 For elapsed t the concentration is A₀ exp(−kt)/V. Evaluate the direct
 response at that concentration on the original assay basis. For multiple

@@ -14,7 +14,7 @@ pub struct ScenarioRange<'s, Q> {
 
 impl<'s, Q: Copy + PartialOrd> ScenarioRange<'s, Q> {
     #[inline]
-    fn new(id: &'s str, value: Q) -> Self {
+    pub(super) fn new(id: &'s str, value: Q) -> Self {
         Self {
             min: value,
             max: value,
@@ -24,7 +24,7 @@ impl<'s, Q: Copy + PartialOrd> ScenarioRange<'s, Q> {
     }
 
     #[inline]
-    fn include(&mut self, id: &'s str, value: Q) {
+    pub(super) fn include(&mut self, id: &'s str, value: Q) {
         if value < self.min {
             self.min = value;
             self.min_id = id;
@@ -54,7 +54,7 @@ type BoundedSample<T, const N: usize> = ([MolarConcentration<T>; N], Effects<T>)
 
 impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
     #[inline]
-    fn bounded(
+    pub(super) fn bounded(
         self,
         index: usize,
         elapsed: Time<T>,

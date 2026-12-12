@@ -47,15 +47,22 @@ pub enum BlissError<'source, T> {
 }
 
 impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
-    /// Evaluate the expected cell-kill fraction under statistically independent effects.
-    ///
-    /// All observations belong to the same specimen, assay and control basis.
-    /// The expectation refers to the combination of the recorded monotherapy exposures.
+    /// Qualify every record without choosing a numerical response strategy.
     ///
     /// # Errors
-    /// Returns the first failing assay or observation check, or a numerical diagnostic
-    /// for an unresolved or invalid expectation.
-    pub fn expected_kill(&self) -> Result<Dimensionless<T>, BlissError<'source, T>> {
+    /// Returns the first failing panel, assay or observation check.
+    #[inline]
+    pub fn validate(&self) -> Result<(), BlissError<'source, T>> {
+        self.validate_into(None).map(drop)
+    }
+
+    /// Optionally collect validated probabilities for the registry provider.
+    /// Returns whether at least one observed effect is positive.
+    #[inline]
+    fn validate_into(
+        &self,
+        mut output: Option<&mut [Probability<T>; N]>,
+    ) -> Result<bool, BlissError<'source, T>> {
         if N < 2 {
             return Err(BlissError::TooFewAgents);
         }
@@ -67,16 +74,8 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
             CellKillAssayError::AssayMethod(m) => BlissError::AssayMethod(m),
         })?;
 
-        let zero =
-            Probability::new(T::ZERO).map_err(|source| BlissError::Provider(source.into()))?;
-        let mut probabilities = [zero; N];
         let mut positive_effect = false;
-        for ((index, record), probability) in self
-            .monotherapies
-            .iter()
-            .enumerate()
-            .zip(&mut probabilities)
-        {
+        for (index, record) in self.monotherapies.iter().enumerate() {
             if !record.agent.has_identity() {
                 return Err(BlissError::BlankAgent { index });
             }
@@ -94,7 +93,7 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
                 return Err(BlissError::Concentration { index });
             }
             let fraction = record.fraction_killed.into_base();
-            *probability = Probability::new(fraction)
+            let probability = Probability::new(fraction)
                 .map_err(|source| BlissError::Fraction { index, source })?;
             if concentration == Some(T::ZERO) && fraction > T::ZERO {
                 return Err(BlissError::NonzeroControl { index });
@@ -102,9 +101,32 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
             if record.uncertainty.is_some_and(|value| !has_text(value)) {
                 return Err(BlissError::BlankUncertainty { index });
             }
+            if let Some(ref mut values) = output {
+                values[index] = probability;
+            }
             positive_effect |= fraction > T::ZERO;
         }
 
+        Ok(positive_effect)
+    }
+
+    /// Evaluate the expected cell-kill fraction under statistically independent effects.
+    ///
+    /// All observations belong to the same specimen, assay and control basis.
+    /// The expectation refers to the combination of the recorded monotherapy exposures.
+    ///
+    /// Registry Asclepius 0.5 rounds the survival product. Small effects
+    /// can lose relative accuracy or disappear. For the same fused strategy
+    /// as modeled courses, use `panacea_response::expected_kill` on this panel.
+    ///
+    /// # Errors
+    /// Returns the first failing assay or observation check, or a numerical diagnostic
+    /// for an unresolved or invalid expectation.
+    pub fn expected_kill(&self) -> Result<Dimensionless<T>, BlissError<'source, T>> {
+        let zero =
+            Probability::new(T::ZERO).map_err(|source| BlissError::Provider(source.into()))?;
+        let mut probabilities = [zero; N];
+        let positive_effect = self.validate_into(Some(&mut probabilities))?;
         let result = IndependentInsults::<N>
             .evaluate(&probabilities)
             .map_err(BlissError::Provider)?

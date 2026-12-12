@@ -1,11 +1,15 @@
 //! Matched fixed-fit Bliss responses on an explicit feasible set.
 mod composition;
+mod panel;
 pub(crate) use composition::union;
+pub use panel::{PanelError, expected_kill};
 
 use aequitas::systems::si::quantities::Dimensionless;
 use asclepius::ResponseError;
 use eunomia::RealField;
-use panacea_core::pd::{ExposureDomain, ExposureRegion, JointExposure, JointExposureError};
+use panacea_core::pd::{
+    CellKillExposure, ExposureDomain, ExposureRegion, JointExposure, JointExposureError,
+};
 
 use crate::{
     DirectCellKill, IntervalError,
@@ -78,38 +82,7 @@ impl<'record, 'source, T: RealField, const N: usize> BlissInterval<'record, 'sou
             PanelMismatch::Agent(agent) => CombinationError::AgentMismatch { agent },
         })?;
 
-        let evaluate = |region: usize, axes: Option<&ExposureRegion<T, N>>| {
-            let marginal = |agent: usize| {
-                let bounds = match axes {
-                    Some(row) => row.bounds[agent],
-                    None => exposure.marginals[agent].bounds().map_err(|source| {
-                        CombinationError::Domain(JointExposureError::Marginal { agent, source })
-                    })?,
-                };
-                models[agent]
-                    .evaluate_bounds(bounds)
-                    .map_err(|source| CombinationError::Endpoint {
-                        region,
-                        agent,
-                        source,
-                    })
-            };
-            let mut result = (1..N).try_fold(marginal(0)?, |combined: Effects<T>, agent| {
-                combined
-                    .combine(marginal(agent)?)
-                    .map_err(|source| CombinationError::Provider {
-                        region,
-                        agent,
-                        source,
-                    })
-            })?;
-            // Roundoff can reverse adjacent predictions. Keep the paired
-            // corners intact until every agent has contributed.
-            if result.corners[0] > result.corners[1] {
-                result.corners.swap(0, 1);
-            }
-            Ok::<_, CombinationError<T>>(result)
-        };
+        let evaluate = |region, axes| evaluate_region(models, exposure.marginals, region, axes);
         let mut regions = match exposure.domain {
             ExposureDomain::Cartesian => [].iter(),
             ExposureDomain::Regions(rows) => rows.iter(),
@@ -142,4 +115,44 @@ impl<'record, 'source, T: RealField, const N: usize> BlissInterval<'record, 'sou
             upper: Dimensionless::from_base(hull.upper),
         })
     }
+}
+
+/// One validated nonempty rectangle, shared by both interval APIs.
+#[inline]
+pub(crate) fn evaluate_region<T: RealField, const N: usize>(
+    models: &[DirectCellKill<'_, '_, T>; N],
+    marginals: &[CellKillExposure<'_, T>; N],
+    region: usize,
+    axes: Option<&ExposureRegion<T, N>>,
+) -> Result<Effects<T>, CombinationError<T>> {
+    let marginal = |agent: usize| {
+        let bounds = match axes {
+            Some(row) => row.bounds[agent],
+            None => marginals[agent].bounds().map_err(|source| {
+                CombinationError::Domain(JointExposureError::Marginal { agent, source })
+            })?,
+        };
+        models[agent]
+            .evaluate_bounds(bounds)
+            .map_err(|source| CombinationError::Endpoint {
+                region,
+                agent,
+                source,
+            })
+    };
+    let mut result = (1..N).try_fold(marginal(0)?, |combined: Effects<T>, agent| {
+        combined
+            .combine(marginal(agent)?)
+            .map_err(|source| CombinationError::Provider {
+                region,
+                agent,
+                source,
+            })
+    })?;
+    // Roundoff can reverse adjacent predictions. Keep the paired
+    // corners intact until every agent has contributed.
+    if result.corners[0] > result.corners[1] {
+        result.corners.swap(0, 1);
+    }
+    Ok(result)
 }

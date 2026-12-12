@@ -1,14 +1,7 @@
 //! Named, matched exposure paths through the public response adapter.
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::Time;
 use eunomia::RealField;
-use panacea_core::{
-    EvidenceKind,
-    pd::{
-        CellKillAgent, CellKillFit, ExposureCourse, ExposureScenario, ScenarioSetError,
-        TracerExposure,
-    },
-    pk::OneCompartment,
-};
+use panacea_core::pd::{CellKillAgent, CellKillFit, ScenarioSetError};
 use panacea_response::{DirectCellKill, ResponseScenarios, SampleFailure, ScenarioResponseError};
 use proptest::prelude::*;
 use tracing::info_span;
@@ -17,37 +10,9 @@ mod fixture;
 #[path = "../../panacea-core/tests/common/trace.rs"]
 mod trace;
 
-fn pk<T: RealField>(initial: T, rate: T) -> OneCompartment<T> {
-    OneCompartment::new(
-        AmountOfSubstance::from_base(initial),
-        Volume::from_base(T::ONE),
-        Frequency::from_base(rate),
-    )
-    .unwrap()
-}
-fn tracer<'a, T: RealField>(
-    name: &'static str,
-    model: &'a OneCompartment<T>,
-) -> TracerExposure<'a, 'static, T> {
-    TracerExposure {
-        agent: CellKillAgent::Reported(name),
-        model,
-        source: "Integer odds reference",
-        evidence: EvidenceKind::Assumed,
-    }
-}
-fn scenario<'a, T: RealField, const N: usize>(
-    id: &'static str,
-    tracers: &'a [TracerExposure<'a, 'static, T>; N],
-    times: &'a [Time<T>],
-) -> ExposureScenario<'a, 'static, T, N> {
-    ExposureScenario {
-        id,
-        source: "joint model choices",
-        evidence: EvidenceKind::Assumed,
-        course: ExposureCourse { tracers, times },
-    }
-}
+#[path = "common/scenario.rs"]
+mod inputs;
+use inputs::{pk, scenario, tracer};
 
 fn crossing<T: RealField>() {
     let assay = fixture::assay();
@@ -141,6 +106,30 @@ fn crossing<T: RealField>() {
         let spliced =
             bands[0].fraction_killed.max.into_base() - bands[2].fraction_killed.max.into_base();
         assert!(changes[1] < spliced && spliced < changes[0]);
+        let paired = set.paired_change(0, 2).unwrap();
+        assert_eq!(paired.indices, [0, 2]);
+        assert_eq!(paired.offsets, [times[0], times[2]]);
+        assert_eq!(paired.change.min_id, "fast");
+        assert_eq!(paired.change.max_id, "steady");
+        assert_eq!(paired.change.min.into_base(), -changes[0]);
+        assert_eq!(paired.change.max.into_base(), T::ZERO);
+        assert_eq!(paired.upper.into_base(), T::ZERO);
+        assert!(
+            paired
+                .lower
+                .into_base()
+                .scalar_fmadd(T::from_integer(225), T::from_integer(124))
+                <= T::ZERO
+        );
+        let reverse = set.paired_change(2, 0).unwrap();
+        assert_eq!(reverse.upper.into_base(), -paired.lower.into_base());
+        assert_eq!(reverse.change.max_id, "fast");
+        let same = set.paired_change(2, 2).unwrap();
+        assert_eq!(
+            (same.lower.into_base(), same.upper.into_base()),
+            (T::ZERO, T::ZERO)
+        );
+        assert_eq!((same.change.min_id, same.change.max_id), ("fast", "fast"));
     });
 }
 
@@ -284,6 +273,23 @@ fn a_late_failure_cannot_silently_narrow_the_envelope() {
             let mut bands = set.envelopes();
             let e = bands.next_back().unwrap().unwrap_err();
             assert_eq!(e.id, "decay");
+            use panacea_response::PairedChangeError;
+            assert_eq!(
+                set.paired_change(0, 2).unwrap_err(),
+                PairedChangeError::Sample(e)
+            );
+            assert_eq!(
+                set.paired_change(2, 2).unwrap_err(),
+                PairedChangeError::Sample(e)
+            );
+            assert_eq!(
+                set.paired_change(2, usize::MAX).unwrap_err(),
+                PairedChangeError::Index {
+                    index: usize::MAX,
+                    len: 3
+                }
+            );
+            assert_eq!(set.paired_change(0, 1).unwrap().change.min_id, "decay");
             assert_eq!(
                 (e.source.index, e.source.agent, e.source.elapsed),
                 (2, 0, times[2])

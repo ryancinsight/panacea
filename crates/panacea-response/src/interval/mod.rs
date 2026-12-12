@@ -1,6 +1,9 @@
 //! Exposure uncertainty at fixed model parameters.
 
+mod difference;
 mod enclosure;
+mod pair;
+pub use pair::{IntervalChange, IntervalChangeError};
 
 pub(crate) use enclosure::quantum;
 

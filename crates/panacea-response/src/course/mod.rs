@@ -3,8 +3,8 @@ mod sample;
 mod scenario;
 pub use sample::{ResponseSample, SampleError, SampleFailure};
 pub use scenario::{
-    ResponseScenarios, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
-    ScenarioSampleError, ScenarioTrajectory,
+    PairedChange, PairedChangeError, ResponseScenarios, ScenarioEnvelope, ScenarioPoint,
+    ScenarioRange, ScenarioResponseError, ScenarioSampleError, ScenarioTrajectory,
 };
 
 use eunomia::RealField;
