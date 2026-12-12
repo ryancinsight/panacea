@@ -34,7 +34,9 @@ graph of panacea-core and avoids copying a response law. Core uses Aequitas
 0.5 and Asclepius 0.5 for Bliss. The direct provider requires Aequitas 0.6.
 At that seam both Aequitas versions use mol/m³ for concentration and one
 for dimensionless values. Reconstruct those quantities from the same
-Eunomia scalar without rescaling or changing precision. Move to one
+Eunomia scalar without rescaling or changing precision. The [typed bridge](../crates/panacea-response/src/direct/units.rs)
+checks both unit scales at compile time and tests micromoles per liter
+in both precisions. Move to one
 registry graph after compatible Asclepius, Aequitas and PK dependencies
 are available and their public types have been qualified together.
 

@@ -1,4 +1,23 @@
-# Checklist · 0.7.0-alpha.10
+# Checklist · 0.7.0-alpha.11
+
+Source baseline [0.7.0-alpha.10](https://github.com/ryancinsight/panacea/commit/6ab3b9f3c60913a8c7293102da0aacec1a645a2e).
+
+## Paired response change
+
+- [x] [minor] Bound [paired changes](docs/paired-change.md) within each
+  scenario and retain the first witnesses at crossings and ties.
+- [x] [minor] Bound a full product of matched concentration intervals
+  and propagate a conditional joint coverage floor when levels exist.
+- [x] [minor] Qualify observed panels for the fused response provider.
+- [x] [patch] Check the Aequitas bridge and verify native arithmetic
+  against independent integer counts in both precisions.
+
+### Next sprint
+
+- [ ] [minor] Bound the largest within-scenario decline over a declared
+  schedule window and retain the attaining sample pair and scenario.
+
+## 0.7.0-alpha.10
 
 Source baseline [0.7.0-alpha.9](https://github.com/ryancinsight/panacea/commit/c3e924d1f8ce32153f8f4dd8cf0b1b8c529c5e3c).
 
@@ -10,11 +29,6 @@ Source baseline [0.7.0-alpha.9](https://github.com/ryancinsight/panacea/commit/c
   and identify the scenarios attaining pointwise extrema.
 - [x] [minor] Verify [crossings and containment](docs/matched-scenarios.md)
   against independent rational references in both precisions.
-
-### Next sprint
-
-- [ ] [minor] Bound paired response changes between scheduled offsets
-  using only differences within the same scenario.
 
 ## 0.7.0-alpha.9 time-indexed response
 

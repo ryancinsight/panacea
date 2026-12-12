@@ -123,6 +123,14 @@ Use `trajectories()` for changes within the same scenario. Use
 can change when paths cross. Run
 `cargo test --locked -p panacea-response --test scenarios`.
 
+For [paired changes](docs/paired-change.md), call
+`set.paired_change(from, to)` with schedule indices. The result gives
+destination minus origin and identifies the scenarios attaining both
+native extremes. Use `IntervalChange::predict` only when all combinations
+of the two concentration boxes are admissible. For observed panels,
+`panacea_response::expected_kill(&panel)` uses the same fused provider
+as the course, preserving small effects the registry provider can lose.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

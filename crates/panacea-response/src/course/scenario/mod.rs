@@ -1,4 +1,6 @@
 //! One response path per named, complete joint exposure scenario.
+mod change;
+pub use change::{PairedChange, PairedChangeError};
 mod envelope;
 pub use envelope::{ScenarioEnvelope, ScenarioRange};
 

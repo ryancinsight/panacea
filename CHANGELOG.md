@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.0-alpha.11
+
+### Added
+
+- [minor] Bound signed changes between scheduled offsets on each named
+  trajectory and across matched trajectories with witness IDs.
+- [minor] Propagate explicit two-offset concentration boxes through
+  fixed fits and compute a conditional simultaneous coverage floor.
+- [minor] Validate observed panels independently of composition and
+  expose the fused Asclepius strategy through panacea-response.
+
+### Changed
+
+- [patch] Centralize typed Aequitas transfers with compile-time scale
+  checks. Use the provider catalytic activity concentration dimension
+  for molar concentration rate and update Eunomia to 0.12.2.
+
 ## 0.7.0-alpha.10
 
 ### Added

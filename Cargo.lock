@@ -58,20 +58,6 @@ name = "bytemuck"
 version = "1.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
-dependencies = [
- "bytemuck_derive",
-]
-
-[[package]]
-name = "bytemuck_derive"
-version = "1.12.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a1f896587b6f2c069c73d2f0913e2d590c3990285cd2f0b6aa02b786b4c679c"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
-]
 
 [[package]]
 name = "cfg-if"
@@ -117,24 +103,12 @@ dependencies = [
 
 [[package]]
 name = "eunomia"
-version = "0.12.1"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3555339ae7116eb610fafe44da23aedf0389b58d725d75a959fed659d010f0a7"
+checksum = "d09cfdfe8586366cc329f4726cd465bec1e00c82f781e9d0d9d97f5679654b76"
 dependencies = [
  "bytemuck",
- "eunomia-derive",
  "libm",
-]
-
-[[package]]
-name = "eunomia-derive"
-version = "0.12.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e01e52c26273b3cbd8f11b01c6220bb643c576943052fe48daf16ff4a69ca10"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -229,7 +203,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-compartment-verification"
-version = "0.7.0-alpha.10"
+version = "0.7.0-alpha.11"
 dependencies = [
  "aequitas 0.5.0",
  "eunomia",
@@ -242,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-core"
-version = "0.7.0-alpha.10"
+version = "0.7.0-alpha.11"
 dependencies = [
  "aequitas 0.5.0",
  "asclepius 0.5.0",
@@ -259,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-response"
-version = "0.7.0-alpha.10"
+version = "0.7.0-alpha.11"
 dependencies = [
  "aequitas 0.5.0",
  "aequitas 0.6.0",

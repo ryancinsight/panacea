@@ -1,5 +1,29 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.11 paired response change
+
+[Within-path subtraction](docs/paired-change.md) retains scenario identity
+and fails on either unresolved endpoint. The independent count oracle
+covers 256 sets per precision. Reusing the origin at both endpoints
+or taking the destination from the first path for every row each breaks
+the generated reference, crossing and late-failure tests. Continuous
+boxes require an explicit product domain and calibrated levels for the
+coverage guarantee. No PK parameter or fit uncertainty is inferred.
+Next [minor], qualify a window maximum decline against exhaustive pairs.
+
+[Provider parity](https://github.com/ryancinsight/panacea/issues/54)
+now has a fused observed-panel entry point. The registry method remains
+on Asclepius 0.5.0. The [0.6 release plan](https://github.com/ryancinsight/asclepius/actions/runs/48943575136)
+still selects the 0.5.0 cohort and the adapter requires unindexed Coeus
+0.16 crates. Keep the Git provider isolated until registry qualification.
+
+[Unit typing](https://github.com/ryancinsight/panacea/issues/55) now
+uses one scale-checked bridge with Eunomia 0.12.2 across both versions.
+The public schedule still accepts durations. Callers establish the
+shared origin. Aequitas supplies the catalytic activity concentration
+dimension but the turnover estimate still uses Frequency until a
+semantic rate type and migration are available.
+
 ## 0.7.0-alpha.10 matched exposure scenarios
 
 [Crossing trajectories](docs/matched-scenarios.md) distinguish attainable
@@ -8,8 +32,7 @@ paths from a sequence of pointwise maxima. Exact outcome counts check
 fails all four adapter tests. Silently skipping a failed row or replacing
 the first witness on a tie each fails the late-failure test.
 
-Only declared joint alternatives contribute. Paired change bounds remain
-a separate increment. The course uses the fused response adapter for
+Only declared joint alternatives contribute. The course uses the fused response adapter for
 small effects. [Core provider parity](https://github.com/ryancinsight/panacea/issues/54)
 and [clock and unit typing](https://github.com/ryancinsight/panacea/issues/55)
 remain open. Offsets must refer to a common origin established by the caller.

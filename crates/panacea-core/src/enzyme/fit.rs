@@ -1,15 +1,10 @@
-use aequitas::{
-    Quantity,
-    dimension::DivideDimension,
-    systems::si::{dimensions, quantities::Frequency},
-};
+use aequitas::systems::si::quantities::{CatalyticActivityConcentration, Frequency};
 use eunomia::RealField;
 
 use crate::{Affinity, AssayContext, EvidenceKind};
 
 /// Change in molar concentration per unit time, in mol/(m³·s).
-pub type MolarConcentrationRate<T> =
-    Quantity<T, <dimensions::MolarConcentration as DivideDimension<dimensions::Time>>::Output>;
+pub type MolarConcentrationRate<T> = CatalyticActivityConcentration<T>;
 
 /// Source-reported uncertainty of the turnover number on its stated enzyme basis.
 #[derive(Clone, Copy, Debug)]

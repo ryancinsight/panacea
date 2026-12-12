@@ -50,6 +50,14 @@ For [joint exposure intervals](joint-exposure.md), the separate workspace
 adapter uses the pinned Asclepius 0.6.0 source. Its pairwise independent
 response preserves small effects and supports a per-step error bound.
 
+For observations, use `panacea_response::expected_kill(&panel)` to
+select the same fused strategy as modeled trajectories. Both paths
+validate the same panel through panacea-core. With two least positive
+subnormal effects and one zero, the fused result is twice the least
+positive value. The 0.5 registry method returns
+`BlissError::UnresolvedPositiveResponse`. Even a nonzero result from
+that method can have large relative error near zero.
+
 ## Independent verification
 
 [Pomeroy et al., *Drug independence and the curability of cancer by
