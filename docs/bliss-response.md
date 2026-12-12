@@ -46,6 +46,10 @@ even when the exact product is smaller. The coupling reports an explicit
 diagnostic when positive marginal effects produce zero expected kill at
 the selected precision.
 
+For [joint exposure intervals](joint-exposure.md), the separate workspace
+adapter uses the pinned Asclepius 0.6.0 source. Its pairwise independent
+response preserves small effects and supports a per-step error bound.
+
 ## Independent verification
 
 [Pomeroy et al., *Drug independence and the curability of cancer by

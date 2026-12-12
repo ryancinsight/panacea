@@ -7,7 +7,8 @@ reported confidence level remain available by reference. The adapter returns
 the two native predictions and a separate outward enclosure in dimensionless
 kill fractions. The result is a conditional prediction. The only varying
 quantity is concentration. Parameter uncertainty, temporal dependence,
-statistical calibration and combination uncertainty are outside this model.
+and statistical calibration are outside this model. For multiple agents
+use the [joint exposure domain](joint-exposure.md).
 
 For a positive midpoint k, slope h and maximum m, p/(m−p) = (c/k)^h
 increases for c > 0. The inverse odds map also increases and p(0) = 0 by

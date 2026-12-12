@@ -2,7 +2,17 @@
 
 mod enclosure;
 
-use aequitas::systems::si::quantities::Dimensionless;
+pub(crate) use enclosure::quantum;
+
+/// Native predictions at both ordered corners and the outward hull.
+#[derive(Clone, Copy)]
+pub(crate) struct Effects<T> {
+    pub(crate) corners: [T; 2],
+    pub(crate) lower: T,
+    pub(crate) upper: T,
+}
+
+use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration};
 use asclepius::response::pharmacology::HillError;
 use eunomia::RealField;
 use panacea_core::pd::{CellKillAgent, CellKillExposure, CellKillFit, ExposureError};
@@ -56,22 +66,40 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
     where
         'fit: 'record,
     {
-        let [lo, hi] = exposure.bounds().map_err(IntervalError::Exposure)?;
-        let fit = self.fit();
-        if fit.agent != exposure.agent
-            || (matches!(fit.agent, CellKillAgent::Reported(_))
-                && exposure.source != fit.assay.source)
-        {
+        let bounds = exposure.bounds().map_err(IntervalError::Exposure)?;
+        if !self.matches_exposure(exposure) {
             return Err(IntervalError::AgentMismatch);
         }
+        let effects = self.evaluate_bounds(bounds)?;
+        Ok(ResponseInterval {
+            fit: self.fit(),
+            exposure,
+            endpoint_predictions: effects.corners.map(Dimensionless::from_base),
+            lower: Dimensionless::from_base(effects.lower),
+            upper: Dimensionless::from_base(effects.upper),
+        })
+    }
+
+    #[inline]
+    pub(crate) fn matches_exposure(&self, exposure: &CellKillExposure<'_, T>) -> bool {
+        let fit = self.fit();
+        fit.agent == exposure.agent
+            && (!matches!(fit.agent, CellKillAgent::Reported(_))
+                || exposure.source == fit.assay.source)
+    }
+
+    /// Caller has verified ordering, identity and feasibility.
+    #[inline]
+    pub(crate) fn evaluate_bounds(
+        &self,
+        [lo, hi]: [MolarConcentration<T>; 2],
+    ) -> Result<Effects<T>, IntervalError> {
+        let fit = self.fit();
         let midpoint = fit.ec50.reference_value();
         let maximum = fit.maximum.value.into_base();
         let evaluate = |c| {
-            let p = self.predict(c)?.fraction_killed;
-            Ok((
-                p,
-                enclosure::endpoint(p.into_base(), maximum, c == midpoint),
-            ))
+            let p = self.predict(c)?.fraction_killed.into_base();
+            Ok((p, enclosure::endpoint(p, maximum, c == midpoint)))
         };
         let (first, left) = evaluate(lo).map_err(IntervalError::Lower)?;
         let (last, right) = if lo == hi {
@@ -81,12 +109,10 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         };
         // Hull includes both native estimates even if rounding reverses
         // two almost indistinguishable predictions.
-        Ok(ResponseInterval {
-            fit,
-            exposure,
-            endpoint_predictions: [first, last],
-            lower: Dimensionless::from_base(left[0].min(right[0])),
-            upper: Dimensionless::from_base(left[1].max(right[1])),
+        Ok(Effects {
+            corners: [first, last],
+            lower: left[0].min(right[0]),
+            upper: left[1].max(right[1]),
         })
     }
 }

@@ -1,0 +1,141 @@
+//! Matched fixed-fit Bliss responses on an explicit feasible set.
+mod composition;
+
+use aequitas::systems::si::quantities::Dimensionless;
+use asclepius::ResponseError;
+use eunomia::RealField;
+use panacea_core::pd::{ExposureDomain, ExposureRegion, JointExposure, JointExposureError};
+
+use crate::{DirectCellKill, IntervalError, interval::Effects};
+
+/// Joint exposure or response failure. Agent and region indices start at zero.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CombinationError<T> {
+    Domain(JointExposureError),
+    /// All models must borrow the same assay record.
+    AssayMismatch {
+        agent: usize,
+    },
+    /// Columns must match the models, including the source of a reported label.
+    AgentMismatch {
+        agent: usize,
+    },
+    Endpoint {
+        region: usize,
+        agent: usize,
+        source: IntervalError,
+    },
+    Provider {
+        region: usize,
+        agent: usize,
+        source: ResponseError<T>,
+    },
+}
+
+/// Outward hull of the independent combination response. A gap between
+/// feasible regions can make intermediate fractions unattainable.
+#[derive(Clone, Copy, Debug)]
+pub struct BlissInterval<'record, 'source, T: RealField, const N: usize> {
+    pub models: &'record [DirectCellKill<'record, 'source, T>; N],
+    pub exposure: &'record JointExposure<'record, 'source, T, N>,
+    /// Minimum and maximum native predictions across feasible ordered corners.
+    pub corner_extrema: [Dimensionless<T>; 2],
+    pub lower: Dimensionless<T>,
+    pub upper: Dimensionless<T>,
+    /// First region furnishing the outward lower bound. Cartesian uses zero.
+    pub lower_region: usize,
+    /// First region furnishing the outward upper bound. Cartesian uses zero.
+    pub upper_region: usize,
+}
+
+impl<'record, 'source, T: RealField, const N: usize> BlissInterval<'record, 'source, T, N> {
+    /// Evaluate a joint exposure at fixed monotherapy parameters.
+    ///
+    /// Each partial derivative of independent kill is a product of the
+    /// other survival fractions, hence nonnegative. Together with the
+    /// monotone direct laws, this gives the extrema at the two ordered
+    /// corners of each box. Uses the same math assumptions as
+    /// [`DirectCellKill::predict_interval`]. No joint coverage is inferred.
+    ///
+    /// # Errors
+    /// Rejects invalid constraints, mismatched records, unresolved feasible
+    /// endpoints and provider failures without returning partial bounds.
+    pub fn predict(
+        models: &'record [DirectCellKill<'record, 'source, T>; N],
+        exposure: &'record JointExposure<'record, 'source, T, N>,
+    ) -> Result<Self, CombinationError<T>> {
+        exposure.validate().map_err(CombinationError::Domain)?;
+        for (agent, model) in models.iter().enumerate() {
+            if !core::ptr::eq(model.fit().assay, models[0].fit().assay) {
+                return Err(CombinationError::AssayMismatch { agent });
+            }
+            if !model.matches_exposure(&exposure.marginals[agent]) {
+                return Err(CombinationError::AgentMismatch { agent });
+            }
+        }
+
+        let evaluate = |region: usize, axes: Option<&ExposureRegion<T, N>>| {
+            let marginal = |agent: usize| {
+                let bounds = match axes {
+                    Some(row) => row.bounds[agent],
+                    None => exposure.marginals[agent].bounds().map_err(|source| {
+                        CombinationError::Domain(JointExposureError::Marginal { agent, source })
+                    })?,
+                };
+                models[agent]
+                    .evaluate_bounds(bounds)
+                    .map_err(|source| CombinationError::Endpoint {
+                        region,
+                        agent,
+                        source,
+                    })
+            };
+            let mut result = (1..N).try_fold(marginal(0)?, |combined: Effects<T>, agent| {
+                combined
+                    .combine(marginal(agent)?)
+                    .map_err(|source| CombinationError::Provider {
+                        region,
+                        agent,
+                        source,
+                    })
+            })?;
+            // Roundoff can reverse adjacent predictions. Keep the paired
+            // corners intact until every agent has contributed.
+            if result.corners[0] > result.corners[1] {
+                result.corners.swap(0, 1);
+            }
+            Ok::<_, CombinationError<T>>(result)
+        };
+        let mut regions = match exposure.domain {
+            ExposureDomain::Cartesian => [].iter(),
+            ExposureDomain::Regions(rows) => rows.iter(),
+        };
+        // Validation rejects an empty region list, so None denotes only
+        // the explicit Cartesian domain.
+        let mut hull = evaluate(0, regions.next())?;
+        let mut lower_region = 0;
+        let mut upper_region = 0;
+        for (region, row) in (1..).zip(regions) {
+            let result = evaluate(region, Some(row))?;
+            if result.lower < hull.lower {
+                hull.lower = result.lower;
+                lower_region = region;
+            }
+            if result.upper > hull.upper {
+                hull.upper = result.upper;
+                upper_region = region;
+            }
+            hull.corners[0] = hull.corners[0].min(result.corners[0]);
+            hull.corners[1] = hull.corners[1].max(result.corners[1]);
+        }
+        Ok(Self {
+            models,
+            exposure,
+            lower_region,
+            upper_region,
+            corner_extrema: hull.corners.map(Dimensionless::from_base),
+            lower: Dimensionless::from_base(hull.lower),
+            upper: Dimensionless::from_base(hull.upper),
+        })
+    }
+}

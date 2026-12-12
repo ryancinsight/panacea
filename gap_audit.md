@@ -1,5 +1,19 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.8 matched exposure intervals
+
+[Joint propagation](docs/joint-exposure.md) checks 256 seeded pairs of
+feasible regions per precision against disjoint outcome counts. Replacing
+the region list with the full marginal product fails three tests. Removing
+the composition allowance fails the tiny-effect and halfway tests.
+The adapter streams regions and preserves the shared assay and exposure
+records. Unresolved feasible endpoints fail the entire prediction.
+
+The domain is a finite union of closed boxes. Curved constraints require
+an explicit covering or discrete scenarios. No joint probability or
+temporal dependence follows from marginal confidence levels. The next
+increment needs time-indexed evidence and a reference trajectory.
+
 ## 0.7.0-alpha.7 bounded exposure uncertainty
 
 [Endpoint verification](docs/bounded-exposure.md) checks 256 seeded intervals
@@ -11,8 +25,8 @@ scalar quantities. Both endpoints use the same pinned Asclepius point API.
 
 The numerical allowance depends on the documented native math accuracy.
 No new registry dependency enters panacea-core. Direct evaluation remains
-in the workspace adapter. Subsequent combination propagation must specify
-which joint concentration values are feasible before using marginal limits.
+in the workspace adapter. The joint adapter above supplies
+the feasible concentration values for combination propagation.
 
 ## 0.7.0-alpha.6 direct response
 

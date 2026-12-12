@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0-alpha.8
+
+### Added
+
+- [minor] Describe matched marginal exposure evidence with an explicit
+  Cartesian domain or a union of feasible concentration boxes.
+- [minor] Propagate the joint domain through fixed direct fits and the
+  Asclepius independent combination response. Retain native corner
+  extrema, outward bounds, region indices and the original records.
+
 ## 0.7.0-alpha.7
 
 ### Added

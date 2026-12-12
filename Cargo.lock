@@ -229,7 +229,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-compartment-verification"
-version = "0.7.0-alpha.7"
+version = "0.7.0-alpha.8"
 dependencies = [
  "aequitas 0.5.0",
  "eunomia",
@@ -242,7 +242,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-core"
-version = "0.7.0-alpha.7"
+version = "0.7.0-alpha.8"
 dependencies = [
  "aequitas 0.5.0",
  "asclepius 0.5.0",
@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-response"
-version = "0.7.0-alpha.7"
+version = "0.7.0-alpha.8"
 dependencies = [
  "aequitas 0.5.0",
  "aequitas 0.6.0",
