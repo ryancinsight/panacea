@@ -8,7 +8,7 @@ mod fit;
 mod joint;
 
 pub use bliss::BlissError;
-pub use course::{CourseError, ExposureCourse, TracerExposure};
+pub use course::{CourseError, ExposureCourse, ExposureScenario, ScenarioSetError, TracerExposure};
 pub use evidence::{
     CellKillAgent, CellKillAssay, CellKillAssayError, CellKillObservation, CellKillPanel,
 };

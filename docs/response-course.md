@@ -39,6 +39,8 @@ even if a different agent saturates. An actual zero input is a valid
 control. A later representable sample remains usable after an overflow.
 The direct model takes represented concentrations as inputs. The course
 does not propagate PK rounding or parameter uncertainty into an interval.
+For a finite set of paired PK alternatives, use
+[matched exposure scenarios](matched-scenarios.md).
 
 ## Verification
 

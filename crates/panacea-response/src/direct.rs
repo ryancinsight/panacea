@@ -59,8 +59,7 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
 
     #[inline]
     pub(crate) fn matches_agent(&self, agent: CellKillAgent<'_>, source: &str) -> bool {
-        self.fit.agent == agent
-            && (!matches!(agent, CellKillAgent::Reported(_)) || source == self.fit.assay.source)
+        self.fit.agent.matches(self.fit.assay.source, agent, source)
     }
 
     /// Predict treatment-attributable kill on the fit's assay basis.

@@ -1,5 +1,19 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.10 matched exposure scenarios
+
+[Crossing trajectories](docs/matched-scenarios.md) distinguish attainable
+paths from a sequence of pointwise maxima. Exact outcome counts check
+256 seeded sets in each precision. Binding every ID to the first course
+fails all four adapter tests. Silently skipping a failed row or replacing
+the first witness on a tie each fails the late-failure test.
+
+Only declared joint alternatives contribute. Paired change bounds remain
+a separate increment. The course uses the fused response adapter for
+small effects. [Core provider parity](https://github.com/ryancinsight/panacea/issues/54)
+and [clock and unit typing](https://github.com/ryancinsight/panacea/issues/55)
+remain open. Offsets must refer to a common origin established by the caller.
+
 ## 0.7.0-alpha.9 time-indexed response
 
 The [fixed-fit course](docs/response-course.md) replays 21 MoBi times
@@ -10,8 +24,7 @@ one. Dropping subsequent agents from the combination fails three.
 
 The course uses simultaneous inputs and point PK parameters. It predicts
 separate assay responses without carrying biological state between times.
-The next increment needs scenario identity across the whole schedule so
-pointwise extrema cannot be mistaken for a single attainable trajectory.
+The scenario iterator above retains whole-course identity.
 
 ## 0.7.0-alpha.8 matched exposure intervals
 

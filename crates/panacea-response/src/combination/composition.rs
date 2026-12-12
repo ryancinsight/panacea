@@ -28,7 +28,7 @@ fn radius<T: RealField>(a: T, b: T, p: T) -> T {
 
 impl<T: RealField> Effects<T> {
     #[inline]
-    pub(super) fn combine(self, other: Self) -> Result<Self, ResponseError<T>> {
+    pub(crate) fn combine(self, other: Self) -> Result<Self, ResponseError<T>> {
         let lower = union(self.lower, other.lower)?;
         let upper = union(self.upper, other.upper)?;
         // Each exact union dominates both marginals. Saturation only

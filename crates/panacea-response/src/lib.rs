@@ -12,4 +12,8 @@ mod combination;
 pub use combination::{BlissInterval, CombinationError};
 
 mod course;
-pub use course::{ResponseCourse, ResponseCourseError, ResponseSample, SampleError, SampleFailure};
+pub use course::{
+    ResponseCourse, ResponseCourseError, ResponseSample, ResponseScenarios, SampleError,
+    SampleFailure, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
+    ScenarioSampleError, ScenarioTrajectory,
+};

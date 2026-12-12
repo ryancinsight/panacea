@@ -80,6 +80,14 @@ impl<'source, T: RealField> CellKillAssay<'source, T> {
 }
 
 impl CellKillAgent<'_> {
+    /// Registry identifiers can link sources. Reported labels are local
+    /// to their source. The caller validates the records before matching.
+    #[inline]
+    #[must_use]
+    pub fn matches(self, source: &str, other: CellKillAgent<'_>, other_source: &str) -> bool {
+        self == other && (!matches!(self, Self::Reported(_)) || source == other_source)
+    }
+
     pub(super) fn has_identity(self) -> bool {
         match self {
             Self::Reported(label) => has_text(label),

@@ -1,6 +1,11 @@
 //! Fixed assay predictions at a shared series of absolute elapsed times.
 mod sample;
+mod scenario;
 pub use sample::{ResponseSample, SampleError, SampleFailure};
+pub use scenario::{
+    ResponseScenarios, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
+    ScenarioSampleError, ScenarioTrajectory,
+};
 
 use eunomia::RealField;
 use panacea_core::pd::{CourseError, ExposureCourse};
@@ -39,14 +44,21 @@ impl<'record, 'source, T: RealField, const N: usize> ResponseCourse<'record, 'so
         exposure: &'record ExposureCourse<'record, 'source, T, N>,
     ) -> Result<Self, ResponseCourseError> {
         exposure.validate().map_err(ResponseCourseError::Exposure)?;
+        Self::match_fits(models, exposure)?;
+        Ok(Self { models, exposure })
+    }
+
+    fn match_fits(
+        models: &[DirectCellKill<'_, '_, T>; N],
+        exposure: &ExposureCourse<'_, '_, T, N>,
+    ) -> Result<(), ResponseCourseError> {
         match_panel(models, exposure.tracers, |record| {
             (record.agent, record.source)
         })
         .map_err(|error| match error {
             PanelMismatch::Assay(agent) => ResponseCourseError::AssayMismatch { agent },
             PanelMismatch::Agent(agent) => ResponseCourseError::AgentMismatch { agent },
-        })?;
-        Ok(Self { models, exposure })
+        })
     }
 
     /// Fixed fits and their original assay records.

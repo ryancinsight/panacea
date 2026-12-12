@@ -116,6 +116,13 @@ and the same-time independent response. Each time represents a separate
 assay on the fixed protocol. Run
 `cargo test --locked -p panacea-response --test course`.
 
+For [matched uncertainty over time](docs/matched-scenarios.md), bind
+a slice of named ExposureScenario records with `ResponseScenarios::new`.
+Use `trajectories()` for changes within the same scenario. Use
+`envelopes()` for ranges at each time. The scenario supplying an extreme
+can change when paths cross. Run
+`cargo test --locked -p panacea-response --test scenarios`.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:
