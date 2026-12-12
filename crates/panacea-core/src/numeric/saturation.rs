@@ -1,6 +1,6 @@
 use eunomia::RealField;
 
-use crate::numeric::Normalized;
+use super::Normalized;
 
 /// The scaled terms of `V C / (C + K)` for positive capacity and half-saturation.
 #[derive(Clone, Copy, Debug)]
@@ -25,5 +25,16 @@ impl<T: RealField> SaturatingFlux<T> {
         self.capacity
             .product(concentration)
             .quotient(concentration.sum(self.half_saturation))
+    }
+
+    /// Enforce the exact upper bound before converting or scaling the result.
+    #[inline]
+    pub(crate) fn bounded_at(self, concentration: Normalized<T>) -> Normalized<T> {
+        let rate = self.at(concentration);
+        if (rate.exponent, rate.significand) > (self.capacity.exponent, self.capacity.significand) {
+            self.capacity
+        } else {
+            rate
+        }
     }
 }

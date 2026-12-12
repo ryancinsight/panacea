@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0-alpha.4
+
+### Added
+
+- Evaluate single-substrate Michaelis–Menten initial rates from a
+  source-linked point K_m, enzyme-normalized k_cat and typed concentrations.
+- Qualify the dimensional rate against published human DPP4 turnover data.
+
+### Changed
+
+- Share scaled saturation across initial enzyme turnover, transporter uptake
+  and brain efflux.
+
 ## 0.7.0-alpha.3
 
 ### Added

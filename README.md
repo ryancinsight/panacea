@@ -81,6 +81,11 @@ The reference replays published human GLUT1 fit parameters. Run
 `cargo test --locked -p panacea-core --all-features --test transporter_kinetics`
 to verify the reference and the shared brain-efflux route.
 
+[Enzyme initial-rate kinetics](docs/enzyme-initial-rate.md) evaluates a
+single-substrate Michaelis–Menten rate using K_m, a turnover number and
+typed substrate and enzyme concentrations. The published reference
+replays human DPP4 turnover under the reported assay conditions.
+
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).
 Pass the destination after the four captured source objects:

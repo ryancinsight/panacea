@@ -1,8 +1,21 @@
-# Checklist · 0.7.0-alpha.3
+# Checklist · 0.7.0-alpha.4
+
+Source baseline [0.7.0-alpha.3](https://github.com/ryancinsight/panacea/commit/8dd7842d67854d060e8d4cc80d4f1f94e70b460b).
+
+## Enzyme initial-rate kinetics
+
+- [x] [minor] Qualify point K_m and enzyme-normalized k_cat parameters
+  from one enzyme-activity assay.
+- [x] [minor] Evaluate a typed concentration rate, preserving representable
+  concentrations and rates across premature overflow and underflow.
+- [x] [minor] Replay [published human DPP4 turnover](docs/enzyme-initial-rate.md),
+  verify integer ratios, and reject invalid inputs and final overflow.
+
+## 0.7.0-alpha.3 saturable transporter uptake
 
 Source baseline [0.7.0-alpha.2](https://github.com/ryancinsight/panacea/commit/45815b5f0cb39de3129bce9ed22242be4be9c5e5).
 
-## Saturable transporter uptake
+### Saturable transporter uptake
 
 - [x] [minor] Qualify one point K_m and a typed specimen-normalized
   capacity from the same uptake assay.

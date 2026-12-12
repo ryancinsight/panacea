@@ -1,5 +1,20 @@
 # Gap audit · Compartment PK development
 
+## 0.7.0-alpha.4 enzyme initial-rate kinetics
+
+The [initial-rate reference](docs/enzyme-initial-rate.md) defines the
+single-substrate rate law and enzyme normalization basis. The borrowed
+model uses the shared saturation kernel and scales by enzyme concentration
+before materializing the result. The DPP4 replay checks four concentration
+rates computed from the published fit, linear enzyme scaling, and the
+reported catalytic efficiency to its printed precision. Native range tests
+cover overflow cancellation, underflow recovery, subnormal rounding ties
+and explicit final overflow in binary32 and binary64. The underflow
+regression rejects premature materialization of the per-enzyme rate.
+The all-feature API comparison against 0.7.0-alpha.3 passes 196 applicable
+SemVer checks. The next increment qualifies coupling to a supported
+response law through Asclepius.
+
 ## 0.7.0-alpha.3 saturable transporter uptake
 
 The [uptake reference](docs/saturable-uptake.md) specifies zero-trans initial
