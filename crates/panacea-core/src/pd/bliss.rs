@@ -10,7 +10,7 @@ use crate::{
     validation::{finite_nonnegative, has_text},
 };
 
-use super::{CellKillAgent, CellKillPanel};
+use super::{CellKillAssayError, CellKillPanel};
 
 /// A failed assay, observation or numerical check for the Bliss reference.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,23 +59,13 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
         if N < 2 {
             return Err(BlissError::TooFewAgents);
         }
-        if !has_text(self.assay.source) {
-            return Err(BlissError::MissingSource);
-        }
-        if !has_text(self.assay.specimen) {
-            return Err(BlissError::MissingSpecimen);
-        }
-        if !has_text(self.assay.control_basis) {
-            return Err(BlissError::MissingControlBasis);
-        }
-        self.assay
-            .context
-            .validate()
-            .map_err(BlissError::InvalidAssay)?;
-        let method = self.assay.context.method;
-        if method != Some(AssayMethod::FunctionalResponse) {
-            return Err(BlissError::AssayMethod(method));
-        }
+        self.assay.validate().map_err(|error| match error {
+            CellKillAssayError::MissingSource => BlissError::MissingSource,
+            CellKillAssayError::MissingSpecimen => BlissError::MissingSpecimen,
+            CellKillAssayError::MissingControlBasis => BlissError::MissingControlBasis,
+            CellKillAssayError::InvalidAssay(e) => BlissError::InvalidAssay(e),
+            CellKillAssayError::AssayMethod(m) => BlissError::AssayMethod(m),
+        })?;
 
         let zero =
             Probability::new(T::ZERO).map_err(|source| BlissError::Provider(source.into()))?;
@@ -87,9 +77,7 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
             .enumerate()
             .zip(&mut probabilities)
         {
-            if let CellKillAgent::Reported(label) = record.agent
-                && !has_text(label)
-            {
+            if !record.agent.has_identity() {
                 return Err(BlissError::BlankAgent { index });
             }
             if let Some(first) = self.monotherapies[..index]

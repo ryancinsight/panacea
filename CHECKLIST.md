@@ -1,8 +1,26 @@
-# Checklist · 0.7.0-alpha.5
+# Checklist · 0.7.0-alpha.6
+
+Source baseline [0.7.0-alpha.5](https://github.com/ryancinsight/panacea/commit/41a5ca20b12ce3afdb3b52081a106ddf178e0779).
+
+## Direct concentration response
+
+- [x] [minor] Qualify functional EC50 fits with assay, uncertainty and
+  per-parameter evidence in panacea-core.
+- [x] [minor] Evaluate [direct response](docs/direct-response.md) through
+  the pinned Asclepius provider in panacea-response.
+- [x] [minor] Replay two curves and their Bliss prediction in binary32
+  and binary64, including invalid inputs and unresolved effects.
+
+### Next sprint
+
+- [ ] [minor] Propagate bounded exposure uncertainty
+  through qualified monotone direct responses.
+
+## 0.7.0-alpha.5 response coupling
 
 Source baseline [0.7.0-alpha.4](https://github.com/ryancinsight/panacea/commit/0454e0902bbdcc2893e802d9a3590455d9a024e5).
 
-## Pharmacodynamic response coupling
+### Pharmacodynamic response coupling
 
 - [x] [minor] Borrow matched monotherapy effects with typed exposures,
   shared functional assay provenance and explicit evidence status.

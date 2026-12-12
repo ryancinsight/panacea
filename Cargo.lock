@@ -13,12 +13,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "aequitas"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4aedc326da884bc86b113c379d5a3e723f376380d6ce16e38ada4b97dade6eb"
+dependencies = [
+ "eunomia",
+ "typenum",
+]
+
+[[package]]
 name = "asclepius"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b33b6484801027b9316a0ee5f8864ec934d9847e235c2f78e1b8dac0f620594f"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0",
+ "eunomia",
+]
+
+[[package]]
+name = "asclepius"
+version = "0.6.0"
+source = "git+https://github.com/ryancinsight/asclepius?rev=4418c1318b1f1d0c826c0404a140b9e02defe408#4418c1318b1f1d0c826c0404a140b9e02defe408"
+dependencies = [
+ "aequitas 0.6.0",
  "eunomia",
 ]
 
@@ -142,7 +161,7 @@ version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fbe6cf53dba3b6524581c792ef625e83960986af6a532cee2242da2764e8e32f"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0",
  "eunomia",
 ]
 
@@ -163,7 +182,7 @@ name = "leto"
 version = "0.52.2"
 source = "git+https://github.com/ryancinsight/leto#8bf7d38df7f5b9fdc974f2e5203a982a18a5538e"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0",
  "eunomia",
  "serde",
  "thiserror",
@@ -210,9 +229,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-compartment-verification"
-version = "0.7.0-alpha.5"
+version = "0.7.0-alpha.6"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0",
  "eunomia",
  "horae-time",
  "panacea-core",
@@ -223,10 +242,10 @@ dependencies = [
 
 [[package]]
 name = "panacea-core"
-version = "0.7.0-alpha.5"
+version = "0.7.0-alpha.6"
 dependencies = [
- "aequitas",
- "asclepius",
+ "aequitas 0.5.0",
+ "asclepius 0.5.0",
  "eunomia",
  "horae-time",
  "libm",
@@ -234,6 +253,19 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "panacea-response"
+version = "0.7.0-alpha.6"
+dependencies = [
+ "aequitas 0.5.0",
+ "aequitas 0.6.0",
+ "asclepius 0.6.0",
+ "eunomia",
+ "panacea-core",
  "tracing",
  "tracing-subscriber",
 ]
@@ -258,7 +290,7 @@ name = "prometheus-kinetics"
 version = "0.1.0"
 source = "git+https://github.com/ryancinsight/prometheus?rev=90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978#90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978"
 dependencies = [
- "aequitas",
+ "aequitas 0.5.0",
  "eunomia",
  "horae-time",
  "leto",

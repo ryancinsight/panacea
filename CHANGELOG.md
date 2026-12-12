@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0-alpha.6
+
+### Added
+
+- [minor] Qualify zero-baseline cell-kill fits under pharmacodynamics in
+  panacea-core. Share assay and agent validation with Bliss panels.
+- [minor] Add the workspace-only panacea-response adapter for borrowed
+  direct Hill predictions via Asclepius. Verify the resulting monotherapy
+  and combination predictions against synergy 1.0.0.
+
 ## 0.7.0-alpha.5
 
 ### Added

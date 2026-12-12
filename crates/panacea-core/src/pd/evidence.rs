@@ -1,7 +1,9 @@
 use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration};
 use eunomia::RealField;
 
-use crate::{AssayContext, CompoundId, EvidenceKind, TaxonId};
+use crate::{
+    AssayContext, AssayError, AssayMethod, CompoundId, EvidenceKind, TaxonId, validation::has_text,
+};
 
 /// Shared specimen, control basis, assay and source for a cell-kill panel.
 #[derive(Clone, Copy, Debug)]
@@ -42,4 +44,46 @@ pub struct CellKillObservation<'source, T: RealField> {
 pub struct CellKillPanel<'record, 'source, T: RealField, const N: usize> {
     pub assay: &'record CellKillAssay<'source, T>,
     pub monotherapies: &'record [CellKillObservation<'source, T>; N],
+}
+
+/// Invalid shared assay provenance for a response fit or matched panel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CellKillAssayError<'source> {
+    MissingSource,
+    MissingSpecimen,
+    MissingControlBasis,
+    InvalidAssay(AssayError),
+    AssayMethod(Option<AssayMethod<'source>>),
+}
+
+impl<'source, T: RealField> CellKillAssay<'source, T> {
+    pub(super) fn validate(&self) -> Result<(), CellKillAssayError<'source>> {
+        if !has_text(self.source) {
+            return Err(CellKillAssayError::MissingSource);
+        }
+        if !has_text(self.specimen) {
+            return Err(CellKillAssayError::MissingSpecimen);
+        }
+        if !has_text(self.control_basis) {
+            return Err(CellKillAssayError::MissingControlBasis);
+        }
+        self.context
+            .validate()
+            .map_err(CellKillAssayError::InvalidAssay)?;
+        let method = self.context.method;
+        if method != Some(AssayMethod::FunctionalResponse) {
+            return Err(CellKillAssayError::AssayMethod(method));
+        }
+
+        Ok(())
+    }
+}
+
+impl CellKillAgent<'_> {
+    pub(super) fn has_identity(self) -> bool {
+        match self {
+            Self::Reported(label) => has_text(label),
+            Self::Compound(_) => true,
+        }
+    }
 }

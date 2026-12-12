@@ -1,4 +1,22 @@
-# Gap audit · Compartment PK development
+# Gap audit · Panacea development
+
+## 0.7.0-alpha.6 direct response
+
+The [direct reference](docs/direct-response.md) verifies two single-agent
+curves and their combination at nine concentrations in both precisions.
+Forcing the slope to one fails at 0.0625 µmol/L for the first agent.
+The core rejects censored EC50, binding assays, invalid shape parameters
+and malformed uncertainty. The adapter keeps one borrowed fit and three
+provider scalars. It reports an unresolved positive effect when the
+response at a positive concentration falls below native resolution.
+
+[Asclepius #150](https://github.com/ryancinsight/asclepius/pull/150)
+landed at 4418c1318b1f1d0c826c0404a140b9e02defe408. Its pending 0.6.0
+release remains separate from this source qualification. The published
+0.5.0 dependency of panacea-core remains unchanged. The workspace adapter
+isolates both Aequitas package identities at the SI boundary. The next
+step is a bounded exposure interval, with fixed parameters and explicit
+handling of unresolved endpoint predictions.
 
 ## 0.7.0-alpha.5 pharmacodynamic response coupling
 
@@ -11,8 +29,7 @@ generated two-agent predictions and exact three-agent event counts in
 binary32 and binary64. The three-agent regression rejects dropping an
 agent before calling the provider. The adapter reports complete loss
 of a positive effect to native rounding. The published provider supplies the cell-kill
-independence law. A separate provider-owned direct concentration–response
-law remains the next increment.
+independence law. The subsequent increment adds a separate direct response law.
 
 ## 0.7.0-alpha.4 enzyme initial-rate kinetics
 

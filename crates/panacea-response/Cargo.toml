@@ -1,0 +1,23 @@
+[package]
+name = "panacea-response"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Assay-qualified pharmacodynamics with the Asclepius direct response provider"
+publish = false
+
+[dependencies]
+panacea-core = { path = "../panacea-core", features = ["pharmacodynamics"] }
+aequitas.workspace = true
+provider-units = { package = "aequitas", version = "=0.6.0", default-features = false }
+asclepius = { git = "https://github.com/ryancinsight/asclepius", rev = "4418c1318b1f1d0c826c0404a140b9e02defe408", version = "=0.6.0", default-features = false }
+eunomia.workspace = true
+
+[dev-dependencies]
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+
+[lints]
+workspace = true

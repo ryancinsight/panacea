@@ -1,9 +1,9 @@
 [workspace]
-members = ["crates/panacea-core", "verification/compartment-pk"]
+members = ["crates/panacea-core", "crates/panacea-response", "verification/compartment-pk"]
 resolver = "3"
 
 [workspace.package]
-version = "0.7.0-alpha.5"
+version = "0.7.0-alpha.6"
 rust-version = "1.95"
 edition = "2024"
 license = "MIT OR Apache-2.0"
