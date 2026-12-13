@@ -139,7 +139,11 @@ Call the same method on one trajectory to restrict the comparison.
 For cooperative evaluation, await
 `set.cooperative(budget).maximum_decline(first, last)` with a
 `NonZeroUsize` sample budget. Both paths use the [Moirai fold](docs/adr/0009-incremental-response-reduction.md).
-The source-only response crate needs no executor dependency.
+The default response graph needs no executor. The optional `stages` feature
+on the source-only response crate adds [ordered Moirai policies](docs/window-decline.md#ordered-scenario-stages)
+for inline, scoped parallel, local async and scheduled parallel async work.
+Use the portable query for short windows. The [measurements](docs/response-audit.md)
+show when worker costs dominate.
 
 The optional `chembl` feature imports qualified ChEMBL literature binding
 observations and writes [versioned evidence snapshots](docs/adr/0007-chembl-evidence-snapshots.md).

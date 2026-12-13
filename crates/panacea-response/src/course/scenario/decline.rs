@@ -6,6 +6,9 @@ use core::num::NonZeroUsize;
 use eunomia::RealField;
 use moirai_stream::Fold;
 
+#[cfg(feature = "stages")]
+pub mod stages;
+
 /// Maximum nonnegative drop in the predicted fraction killed.
 /// The witness attains the native result. Other pairs or scenarios
 /// can supply the outward bounds on the maximum.
@@ -81,6 +84,20 @@ struct Prefix<T: RealField, const N: usize> {
 
 impl<T: RealField, const N: usize> Prefix<T, N> {
     #[inline]
+    fn observe(
+        state: &mut Option<Self>,
+        i: usize,
+        values: [MolarConcentration<T>; N],
+        current: Effects<T>,
+    ) {
+        if let Some(prefix) = state {
+            prefix.advance(i, values, current);
+        } else {
+            *state = Some(Self::new(i, values, current));
+        }
+    }
+
+    #[inline]
     fn new(first: usize, vector: [MolarConcentration<T>; N], start: Effects<T>) -> Self {
         Self {
             // Zero is neutral when no distinct vector exists. Subtracting
@@ -120,6 +137,47 @@ impl<T: RealField, const N: usize> Prefix<T, N> {
     }
 }
 
+/// A worker returns only a winning pair and the two independent extrema.
+/// Resolve evidence and time bits on the caller using the originating row.
+struct Summary<T> {
+    indices: [usize; 2],
+    decline: T,
+    lower: T,
+    upper: T,
+}
+
+impl<T: RealField, const N: usize> Prefix<T, N> {
+    #[inline]
+    fn summary(self) -> Summary<T> {
+        Summary {
+            indices: self.indices,
+            decline: self.decline,
+            lower: self.lower,
+            upper: self.upper,
+        }
+    }
+}
+
+impl<T: RealField> Summary<T> {
+    #[inline]
+    fn bind<'s>(
+        self,
+        window: [usize; 2],
+        scenario_id: &'s str,
+        times: &[Time<T>],
+    ) -> MaximumDecline<'s, T> {
+        MaximumDecline {
+            window,
+            scenario_id,
+            indices: self.indices,
+            offsets: self.indices.map(|k| times[k]),
+            decline: Dimensionless::from_base(self.decline),
+            lower: Dimensionless::from_base(self.lower),
+            upper: Dimensionless::from_base(self.upper),
+        }
+    }
+}
+
 struct Scan<'s, T: RealField, const N: usize> {
     window: [usize; 2],
     prefix: Option<Prefix<T, N>>,
@@ -137,11 +195,16 @@ impl<'s, T: RealField, const N: usize> Scan<'s, T, N> {
         if first >= last {
             return Err(DeclineError::InvalidWindow { first, last });
         }
-        Ok(Self {
-            window: [first, last],
+        Ok(Self::empty([first, last]))
+    }
+
+    #[inline]
+    fn empty(window: [usize; 2]) -> Self {
+        Self {
+            window,
             prefix: None,
             best: None,
-        })
+        }
     }
 
     #[inline]
@@ -151,43 +214,36 @@ impl<'s, T: RealField, const N: usize> Scan<'s, T, N> {
     ) -> Result<(), DeclineError<'s, T>> {
         let times = path.scenario.course.times;
         let (values, current) = path.bounded(i, times[i]).map_err(DeclineError::Sample)?;
-        let Some(prefix) = &mut self.prefix else {
-            self.prefix = Some(Prefix::new(i, values, current));
-            return Ok(());
-        };
-        prefix.advance(i, values, current);
+        Prefix::observe(&mut self.prefix, i, values, current);
         if i == self.window[1] {
-            let mut row = MaximumDecline {
-                window: self.window,
-                scenario_id: path.scenario.id,
-                indices: prefix.indices,
-                offsets: prefix.indices.map(|k| times[k]),
-                decline: Dimensionless::from_base(prefix.decline),
-                lower: Dimensionless::from_base(prefix.lower),
-                upper: Dimensionless::from_base(prefix.upper),
-            };
-            if let Some(best) = self.best {
-                // The winning path and the two extremal bounds may differ.
-                let lower = if row.lower > best.lower {
-                    row.lower
-                } else {
-                    best.lower
-                };
-                let upper = if row.upper > best.upper {
-                    row.upper
-                } else {
-                    best.upper
-                };
-                if row.decline <= best.decline {
-                    row = best;
-                }
-                row.lower = lower;
-                row.upper = upper;
-            }
-            self.best = Some(row);
-            self.prefix = None;
+            let prefix = self.prefix.take().expect("observed path");
+            self.include(prefix.summary().bind(self.window, path.scenario.id, times));
         }
         Ok(())
+    }
+
+    #[inline]
+    fn include(&mut self, mut row: MaximumDecline<'s, T>) {
+        if let Some(best) = self.best {
+            // The winning path and the two extremal bounds may differ.
+            let lower = if row.lower > best.lower {
+                row.lower
+            } else {
+                best.lower
+            };
+            let upper = if row.upper > best.upper {
+                row.upper
+            } else {
+                best.upper
+            };
+            if row.decline <= best.decline {
+                row = best;
+            }
+            row.lower = lower;
+            row.upper = upper;
+        }
+        self.best = Some(row);
+        self.prefix = None;
     }
 
     #[inline]
@@ -213,6 +269,12 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
         let state = Scan::new(self.scenario.course.times.len(), first, last)?;
+        self.reduce(state)
+    }
+
+    #[inline]
+    fn reduce(self, state: Scan<'s, T, N>) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
+        let [first, last] = state.window;
         let items = (first..=last).map(|i| (self, i));
         Ok(Fold::new(state, Scan::push).run(items)?.finish())
     }

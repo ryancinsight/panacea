@@ -18,3 +18,4 @@
 | [0007](0007-chembl-evidence-snapshots.md) | ChEMBL evidence snapshots | Accepted |
 | [0008](0008-compartment-balances.md) | Typed compartment balances | Accepted |
 | [0009](0009-incremental-response-reduction.md) | Incremental response reduction | Accepted |
+| [0010](0010-ordered-scenario-stages.md) | Ordered scenario stages | Accepted |

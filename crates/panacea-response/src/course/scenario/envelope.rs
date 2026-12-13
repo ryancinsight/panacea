@@ -12,6 +12,36 @@ pub struct ScenarioRange<'s, Q> {
     pub max_id: &'s str,
 }
 
+/// Both borrowed courses and worker-owned parameter snapshots use the
+/// same native projection and left-to-right agent combination.
+#[inline]
+pub(super) fn bounded_sample<T: RealField, const N: usize>(
+    index: usize,
+    elapsed: Time<T>,
+    kinetics: impl Fn(usize) -> panacea_core::pk::OneCompartment<T>,
+    model: impl Fn(usize) -> crate::direct::Curve<T>,
+) -> Result<BoundedSample<T, N>, crate::SampleError<T>> {
+    super::super::sample::fold_sample(
+        index,
+        elapsed,
+        kinetics,
+        |agent, c| {
+            let curve = model(agent);
+            let p = curve.fraction(c)?;
+            let [lower, upper] = curve.enclose(c, p);
+            Ok((
+                c,
+                Effects {
+                    corners: [p, p],
+                    lower,
+                    upper,
+                },
+            ))
+        },
+        Effects::combine,
+    )
+}
+
 impl<'s, Q: Copy + PartialOrd> ScenarioRange<'s, Q> {
     #[inline]
     pub(super) fn new(id: &'s str, value: Q) -> Self {
@@ -50,7 +80,7 @@ pub struct ScenarioEnvelope<'s, T: RealField, const N: usize> {
     pub upper: Dimensionless<T>,
 }
 
-type BoundedSample<T, const N: usize> = ([MolarConcentration<T>; N], Effects<T>);
+pub(super) type BoundedSample<T, const N: usize> = ([MolarConcentration<T>; N], Effects<T>);
 
 impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
     #[inline]
@@ -59,28 +89,16 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
         index: usize,
         elapsed: Time<T>,
     ) -> Result<BoundedSample<T, N>, ScenarioSampleError<'s, T>> {
-        self.course
-            .fold_sample(
-                index,
-                elapsed,
-                |agent, c, obs| {
-                    let p = obs.fraction_killed.into_base();
-                    let [lower, upper] = self.course.models[agent].enclose(c, p);
-                    (
-                        c,
-                        Effects {
-                            corners: [p, p],
-                            lower,
-                            upper,
-                        },
-                    )
-                },
-                Effects::combine,
-            )
-            .map_err(|source| ScenarioSampleError {
-                id: self.scenario.id,
-                source,
-            })
+        bounded_sample(
+            index,
+            elapsed,
+            |agent| *self.course.exposure.tracers[agent].model,
+            |agent| self.course.models[agent].curve(),
+        )
+        .map_err(|source| ScenarioSampleError {
+            id: self.scenario.id,
+            source,
+        })
     }
 }
 

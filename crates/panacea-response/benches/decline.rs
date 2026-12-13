@@ -67,6 +67,58 @@ fn window<T: RealField, const BATCHES: u32>(width: usize) {
     common::measure::<BATCHES>(&format!("{label} cooperative"), samples, || {
         black_box(cooperative());
     });
+    #[cfg(feature = "stages")]
+    {
+        use futures_executor::block_on;
+        use panacea_response::stages::{Inline, Local, Scheduled, Scoped, SyncTask};
+        let k = NonZeroUsize::new(paths.len()).unwrap();
+        let inline = || {
+            black_box(set)
+                .staged(Inline, k)
+                .maximum_decline(0, last)
+                .unwrap()
+        };
+        let scoped = || {
+            black_box(set)
+                .staged(Scoped(SyncTask), k)
+                .maximum_decline(0, last)
+                .unwrap()
+        };
+        let local = || {
+            block_on(
+                black_box(set)
+                    .staged(Local, k)
+                    .maximum_decline(0, last, budget),
+            )
+            .unwrap()
+        };
+        let scheduled = || {
+            block_on(
+                black_box(set)
+                    .staged(Scheduled, k)
+                    .maximum_decline(0, last, budget),
+            )
+            .unwrap()
+        };
+        timed::<_, BATCHES>(&label, "inline", samples, inline, direct());
+        timed::<_, BATCHES>(&label, "scoped", samples, scoped, direct());
+        timed::<_, BATCHES>(&label, "local", samples, local, direct());
+        timed::<_, BATCHES>(&label, "scheduled", samples, scheduled, direct());
+    }
+}
+
+#[cfg(feature = "stages")]
+fn timed<R: PartialEq + core::fmt::Debug, const BATCHES: u32>(
+    label: &str,
+    name: &str,
+    samples: usize,
+    query: impl Fn() -> R,
+    expected: R,
+) {
+    assert_eq!(query(), expected);
+    common::measure::<BATCHES>(&format!("{label} {name}"), samples, || {
+        black_box(query());
+    });
 }
 
 fn measure<T: RealField>() {

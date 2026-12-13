@@ -297,3 +297,7 @@ fn one_agent_reversed_offsets_and_adjacent_levels() {
         single_agent::<f64>();
     });
 }
+
+#[cfg(feature = "stages")]
+#[path = "paired_change/stages.rs"]
+mod stages;

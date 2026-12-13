@@ -27,6 +27,24 @@ pub struct DirectCellKill<'fit, 'source, T: RealField> {
     law: Hill<T>,
 }
 
+/// Validated numerical parameters, separated from borrowed assay records
+/// for use by owned futures. Asclepius still evaluates every prediction.
+#[derive(Clone, Copy)]
+pub(crate) struct Curve<T: RealField> {
+    law: Hill<T>,
+    pub(crate) midpoint: MolarConcentration<T>,
+    pub(crate) ceiling: T,
+}
+
+impl<T: RealField> Curve<T> {
+    #[inline]
+    pub(crate) fn fraction(&self, exposure: MolarConcentration<T>) -> Result<T, HillError> {
+        self.law
+            .evaluate(concentration(exposure))
+            .map(Probability::get)
+    }
+}
+
 impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
     /// Qualify an EC50 fit once for repeated predictions.
     ///
@@ -53,6 +71,15 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         self.fit.agent.matches(self.fit.assay.source, agent, source)
     }
 
+    #[inline]
+    pub(crate) fn curve(&self) -> Curve<T> {
+        Curve {
+            law: self.law,
+            midpoint: self.fit.ec50.reference_value(),
+            ceiling: self.fit.maximum.value.into_base(),
+        }
+    }
+
     /// Predict treatment-attributable kill on the fit's assay basis.
     /// Parameter uncertainties remain on the fit. The point prediction
     /// carries no estimate of predictive uncertainty.
@@ -64,11 +91,11 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         &self,
         exposure: MolarConcentration<T>,
     ) -> Result<CellKillObservation<'source, T>, HillError> {
-        let fraction = self.law.evaluate(concentration(exposure))?;
+        let fraction = self.curve().fraction(exposure)?;
         Ok(CellKillObservation {
             agent: self.fit.agent,
             concentration: Some(exposure),
-            fraction_killed: Dimensionless::from_base(fraction.get()),
+            fraction_killed: Dimensionless::from_base(fraction),
             uncertainty: None,
             evidence: EvidenceKind::Predicted,
         })

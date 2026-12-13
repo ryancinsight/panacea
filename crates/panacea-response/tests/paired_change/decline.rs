@@ -46,6 +46,8 @@ fn exhaustive<T: RealField>(choices: [[(i64, i64); 2]; 3], scale: i32, first: us
         let result =
             info_span!("act", first, last).in_scope(|| set.maximum_decline(first, last).unwrap());
         info_span!("assert").in_scope(|| {
+            #[cfg(feature = "stages")]
+            super::stages::compare(set, first, last, 2);
             // Five steps cross a trajectory boundary for every window.
             let budget = NonZeroUsize::new(5).unwrap();
             let cooperative = set.cooperative(budget).maximum_decline(first, last);
@@ -344,6 +346,8 @@ fn saturated<T: RealField>() {
         for sample in tail.samples().take(2) {
             assert_eq!(sample.unwrap().sample.fraction_killed.into_base(), one);
         }
+        #[cfg(feature = "stages")]
+        super::stages::compare(set, 0, 1, 2);
         let bound = tail.paired_change(1, 0).unwrap().upper;
         assert_eq!(result.scenario_id, "flat");
         assert_eq!(result.decline.into_base(), T::ZERO);
@@ -376,6 +380,8 @@ fn controls<T: RealField>(positive_zero: impl Fn(T) -> bool) {
             ]
         });
         info_span!("assert").in_scope(|| {
+            #[cfg(feature = "stages")]
+            super::stages::compare(set, 0, 3, 2);
             for row in results {
                 assert!(
                     [row.decline, row.lower, row.upper]
@@ -393,5 +399,47 @@ fn repeated_zero_controls_keep_positive_zero_endpoints() {
     trace::traced(|| {
         controls::<f32>(|x| x.to_bits() == 0);
         controls::<f64>(|x| x.to_bits() == 0);
+    });
+}
+
+#[cfg(feature = "stages")]
+#[test]
+fn local_path_budget_wakes_and_restart_is_independent() {
+    use panacea_response::stages::Local;
+    trace::traced(|| {
+        super::with_paths::<f64>([[(1, 1), (2, 0)]; 3], 0, |set, _| {
+            let (expected, capacity) = info_span!("arrange").in_scope(|| {
+                (
+                    set.maximum_decline(0, 3).unwrap(),
+                    NonZeroUsize::new(2).unwrap(),
+                )
+            });
+            let query = || {
+                set.staged(Local, capacity)
+                    .maximum_decline(0, 3, NonZeroUsize::MIN)
+            };
+            let wakes = Arc::new(Wakes::default());
+            info_span!("act").in_scope(|| {
+                let waker = Waker::from(Arc::clone(&wakes));
+                let mut cx = Context::from_waker(&waker);
+                // The same source completes in one poll without a budget boundary.
+                let mut full = pin!(set.staged(Local, capacity).maximum_decline(
+                    0,
+                    3,
+                    NonZeroUsize::MAX
+                ));
+                let Poll::Ready(complete) = full.as_mut().poll(&mut cx) else {
+                    panic!("unexpected yield before budget");
+                };
+                assert_eq!(complete.unwrap(), expected);
+                wakes.0.store(0, Ordering::Relaxed);
+                let mut partial = pin!(query());
+                assert!(partial.as_mut().poll(&mut cx).is_pending());
+            });
+            info_span!("assert").in_scope(|| {
+                assert!(wakes.0.load(Ordering::Relaxed) > 0);
+                assert_eq!(futures_executor::block_on(query()).unwrap(), expected);
+            });
+        });
     });
 }

@@ -2,6 +2,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "stages")]
+extern crate alloc;
+
 mod direct;
 pub use direct::{DirectCellKill, DirectError};
 
@@ -22,3 +25,6 @@ pub use course::{
 #[cfg(test)]
 #[path = "../../panacea-core/tests/common/trace.rs"]
 mod trace;
+
+#[cfg(feature = "stages")]
+pub use course::stages;
