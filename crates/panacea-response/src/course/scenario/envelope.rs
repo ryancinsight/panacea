@@ -114,7 +114,7 @@ impl<'s, T: RealField, const N: usize> ResponseScenarios<'_, 's, T, N> {
     > + ExactSizeIterator {
         self.rows[0]
             .course
-            .times
+            .offsets
             .iter()
             .copied()
             .enumerate()

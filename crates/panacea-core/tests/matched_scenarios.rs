@@ -31,8 +31,9 @@ fn qualify_the_whole_set_before_using_a_scenario() {
         }];
         let times = [0., 1.0_f64].map(Time::from_base);
         let course = ExposureCourse {
+            origin: horae::time::Instant::new(Time::from_base(0.)).unwrap(),
             tracers: &tracers,
-            times: &times,
+            offsets: &times,
         };
         let first = ExposureScenario {
             id: "one",
@@ -49,6 +50,20 @@ fn qualify_the_whole_set_before_using_a_scenario() {
                 Err(Error::Empty)
             );
             assert_eq!(check(second), Ok(()));
+            // The same offset pointer cannot certify the input instant.
+            for (start, expected) in [
+                (-0.0, Ok(())),
+                (0.0_f64.next_up(), Err(Error::ClockMismatch { scenario: 1 })),
+            ] {
+                let origin = horae::time::Instant::new(Time::from_base(start)).unwrap();
+                assert_eq!(
+                    check(ExposureScenario {
+                        course: ExposureCourse { origin, ..course },
+                        ..second
+                    }),
+                    expected
+                );
+            }
             assert_eq!(
                 check(first),
                 Err(Error::DuplicateId {
@@ -85,6 +100,7 @@ fn qualify_the_whole_set_before_using_a_scenario() {
                 },
                 ExposureScenario {
                     course: ExposureCourse {
+                        origin: horae::time::Instant::new(Time::from_base(0.)).unwrap(),
                         tracers: &[TracerExposure {
                             source: "independent record",
                             ..registered
@@ -103,7 +119,10 @@ fn qualify_the_whole_set_before_using_a_scenario() {
                 (&times[1..], Err(Error::ClockMismatch { scenario: 1 })),
             ] {
                 let candidate = ExposureScenario {
-                    course: ExposureCourse { times, ..course },
+                    course: ExposureCourse {
+                        offsets: times,
+                        ..course
+                    },
                     ..second
                 };
                 assert_eq!(
@@ -112,7 +131,7 @@ fn qualify_the_whole_set_before_using_a_scenario() {
                 );
             }
             let invalid = ExposureCourse {
-                times: &[times[0], times[0]],
+                offsets: &[times[0], times[0]],
                 ..course
             };
             assert_eq!(

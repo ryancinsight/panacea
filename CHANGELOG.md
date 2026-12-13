@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0-alpha.16
+
+### Breaking
+
+- [minor] On the unreleased 0.7 line, replace `ExposureCourse::times`
+  with `offsets` and supply the model input `origin` as a Horae instant.
+  Alternatively use `SamplingClock::course`. Matched scenarios now reject
+  unequal input instants even when all elapsed offsets coincide.
+- [minor] Construct the turnover estimate and each uncertainty with
+  `enzyme::TurnoverRate::from_base(events_per_second)` on the reported
+  enzyme basis. Sampling frequencies no longer type-check here.
+
 ## 0.7.0-alpha.15
 
 ### Added

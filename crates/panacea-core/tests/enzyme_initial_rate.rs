@@ -1,7 +1,4 @@
-use aequitas::systems::si::{
-    quantities::{Frequency, MolarConcentration},
-    units::{Hertz, MicromolePerLiter},
-};
+use aequitas::systems::si::{quantities::MolarConcentration, units::MicromolePerLiter};
 use core::num::{NonZeroU32, NonZeroU64};
 use eunomia::{RealField, UnitScalar};
 use panacea_core::{
@@ -10,7 +7,7 @@ use panacea_core::{
     ProteinTarget, TargetId, TaxonId,
     enzyme::{
         EnzymeKineticsError, MichaelisMenten, MolarConcentrationRate, TurnoverFit, TurnoverNumber,
-        TurnoverUncertainty,
+        TurnoverRate, TurnoverUncertainty,
     },
 };
 use proptest::prelude::*;
@@ -55,9 +52,9 @@ fn micromolar<T: RealField + UnitScalar>(concentration: T) -> MolarConcentration
     MolarConcentration::from_unit::<MicromolePerLiter>(concentration)
 }
 
-fn turnover<T: RealField>(frequency: Frequency<T>) -> TurnoverNumber<'static, T> {
+fn turnover<T: RealField>(estimate: TurnoverRate<T>) -> TurnoverNumber<'static, T> {
     TurnoverNumber {
-        estimate: frequency,
+        estimate,
         uncertainty: None,
         enzyme_basis: "enzyme molarity as reported in the colorimetric assay",
         evidence: EvidenceKind::Derived,
@@ -83,7 +80,7 @@ fn published_reference<T: RealField + UnitScalar>() {
         (
             TurnoverFit {
                 michaelis_constant: &shared,
-                turnover: turnover(Frequency::from_unit::<Hertz>(T::from_integer(24))),
+                turnover: turnover(TurnoverRate::from_base(T::from_integer(24))),
             },
             micromolar(T::from_f64(0.001)),
         )
@@ -155,7 +152,7 @@ fn invalid_fit_and_inputs_produce_specific_errors() {
             concentration: None,
         }];
         let km = info_span!("arrange").in_scope(|| observation::<f64>(&[]));
-        let turnover = turnover(Frequency::from_base(0.0));
+        let turnover = turnover(TurnoverRate::from_base(0.0));
         let errors = info_span!("act").in_scope(|| {
             let mut altered = km;
             altered.source = "";
@@ -224,11 +221,11 @@ fn invalid_fit_and_inputs_produce_specific_errors() {
                 let span = info_span!("act");
                 let _guard = span.enter();
                 let mut bad_fit = fit;
-                bad_fit.turnover.estimate = Frequency::from_base(invalid);
+                bad_fit.turnover.estimate = TurnoverRate::from_base(invalid);
                 let turnover_error = MichaelisMenten::from_fit(&bad_fit).unwrap_err();
                 bad_fit = fit;
                 bad_fit.turnover.uncertainty = Some(TurnoverUncertainty::StandardError(
-                    Frequency::from_base(invalid),
+                    TurnoverRate::from_base(invalid),
                 ));
                 let uncertainty_error = MichaelisMenten::from_fit(&bad_fit).unwrap_err();
                 let quantity = MolarConcentration::from_base(invalid);
@@ -261,7 +258,7 @@ fn rate<T: RealField + UnitScalar>(
     };
     let fit = TurnoverFit {
         michaelis_constant: &record,
-        turnover: turnover(Frequency::from_base(kcat)),
+        turnover: turnover(TurnoverRate::from_base(kcat)),
     };
     let model = MichaelisMenten::from_fit(&fit).unwrap();
     Ok(model

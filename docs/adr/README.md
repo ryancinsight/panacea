@@ -19,3 +19,4 @@
 | [0008](0008-compartment-balances.md) | Typed compartment balances | Accepted |
 | [0009](0009-incremental-response-reduction.md) | Incremental response reduction | Accepted |
 | [0010](0010-ordered-scenario-stages.md) | Ordered scenario stages | Accepted |
+| [0011](0011-course-and-turnover-identity.md) | Preserve the input instant and catalytic turnover identity | Accepted |

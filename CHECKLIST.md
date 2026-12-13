@@ -1,6 +1,6 @@
-# Checklist · 0.7.0-alpha.15
+# Checklist · 0.7.0-alpha.16
 
-Source baseline [0.7.0-alpha.14](https://github.com/ryancinsight/panacea/commit/1301624ad6b40bbb9ce98d7c7b1e4e599a58bf4a).
+Source baseline [0.7.0-alpha.15](https://github.com/ryancinsight/panacea/commit/8472581eccfab6b7350eadb5bb7031f7b509d4ae).
 
 ## Precision and sampling
 
@@ -11,8 +11,10 @@ Source baseline [0.7.0-alpha.14](https://github.com/ryancinsight/panacea/commit/
   Moirai folds against alpha.13 and alpha.14.
 - [ ] [minor] Complete [provider parity](https://github.com/ryancinsight/panacea/issues/54)
   after Asclepius publishes its fused law.
-- [ ] [minor] Track [turnover typing and origin retention](https://github.com/ryancinsight/panacea/issues/55)
-  across the legacy public boundaries.
+- [x] [minor] Check [input and turnover identity](https://github.com/ryancinsight/panacea/issues/55)
+  across scenarios, estimates and uncertainties. Keep one typed SI bridge.
+- [ ] [minor] Adopt the upstream turnover tag when the registry cohort
+  supports typed multiplication by the assay concentration.
 
 ### Next sprint
 

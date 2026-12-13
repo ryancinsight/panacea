@@ -112,7 +112,9 @@ Run `cargo test --locked -p panacea-response --test joint`.
 For [time-indexed response](docs/response-course.md), pass ordered direct
 models and an ExposureCourse to `ResponseCourse::new`. To sample on a
 Horae clock, call `SamplingClock::new(origin, &points, &mut offsets)` once
-and pass `clock.course(&tracers)` to each response view. Iterate over
+and pass `clock.course(&tracers)` to each response view. Matched courses
+compare the input instant and elapsed offsets. Enzyme estimates and
+uncertainties use `enzyme::TurnoverRate` on the stated enzyme basis. Iterate over
 `course.samples()` for each tracer concentration, its direct prediction
 and the same-time independent response. Each time represents a separate
 assay on the fixed protocol. Run

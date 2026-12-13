@@ -1,5 +1,16 @@
 # Response qualification · 0.7 series
 
+## 0.7.0-alpha.16 · input and assay identity
+
+On alpha.15, `ResponseScenarios::new` accepted two schedules separated
+by one minute with equal offsets. It now returns `ClockMismatch` at
+scenario 1 in both precisions. The shared-slice test accepts signed
+zero origins and rejects an origin one representable step above zero.
+The two frequency assignment examples compiled on alpha.15. Both now
+fail type checking. The independent kinetic rate and typed concentration
+product still run on the same data. The one checked SI conversion module
+remains the only bridge to the response provider.
+
 [Return to the gap audit](../gap_audit.md)
 
 ## 0.7.0-alpha.15 precision and sampling

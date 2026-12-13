@@ -40,6 +40,11 @@ uses the assay conditions and enzyme basis from its provenance. The
 scope is initial rates for that assay. It excludes depletion, product
 feedback, reaction integration and time-dependent inhibition.
 
+Use `TurnoverRate::from_base` with turnovers per second on that basis
+for the estimate and uncertainty. Its Aequitas dimension carries the
+assay marker independently of cycle frequency. Multiplying by enzyme
+molarity adds exponents to give mol/(m³·s). Do not pass a sampling rate.
+
 ## Published turnover reference
 
 [Aertgeerts et al. (2004), Table 1B and the enzyme kinetics

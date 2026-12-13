@@ -42,12 +42,12 @@ pub enum ScenarioSetError {
 
 impl<T: RealField, const N: usize> ExposureScenario<'_, '_, T, N> {
     /// Check the complete finite domain before any response is evaluated.
-    /// Offsets must coincide after unit conversion. The caller ensures a
-    /// common input origin and resolves aliases between compound registries.
+    /// Origins and offsets must coincide after unit conversion. Callers
+    /// supply a common coordinate system and resolve registry aliases.
     ///
     /// # Errors
     /// Rejects an empty set, missing or padded IDs, duplicate IDs, blank
-    /// sources, invalid courses and unmatched offsets or agent columns.
+    /// sources, invalid courses and unmatched clocks or agent columns.
     pub fn validate_set(rows: &[Self]) -> Result<(), ScenarioSetError> {
         use ScenarioSetError as Error;
         let reference = &rows.first().ok_or(Error::Empty)?.course;
@@ -70,8 +70,12 @@ impl<T: RealField, const N: usize> ExposureScenario<'_, '_, T, N> {
                 reference.validate().map_err(invalid)?;
                 continue;
             }
-            // Equal offsets inherit the reference clock's validation.
-            if !core::ptr::eq(reference.times, course.times) && reference.times != course.times {
+            // Shared storage proves equal offsets only. Compare origins
+            // even on the fast path before inheriting schedule validation.
+            if reference.origin != course.origin
+                || (!core::ptr::eq(reference.offsets, course.offsets)
+                    && reference.offsets != course.offsets)
+            {
                 return Err(Error::ClockMismatch { scenario });
             }
             course.validate_tracers().map_err(invalid)?;

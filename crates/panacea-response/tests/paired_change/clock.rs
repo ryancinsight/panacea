@@ -3,8 +3,11 @@ use super::{fixture, pk, trace, tracer};
 use aequitas::systems::si::{quantities::Time, units::Minute};
 use eunomia::{RealField, UnitScalar};
 use horae::time::Instant;
-use panacea_core::pd::SamplingClock;
-use panacea_response::{DirectCellKill, ResponseCourse};
+use panacea_core::{
+    EvidenceKind,
+    pd::{ExposureScenario, SamplingClock, ScenarioSetError},
+};
+use panacea_response::{DirectCellKill, ResponseCourse, ResponseScenarios, ScenarioResponseError};
 use tracing::info_span;
 
 fn check<T: RealField + UnitScalar>() {
@@ -29,9 +32,37 @@ fn check<T: RealField + UnitScalar>() {
     let clock = info_span!("act")
         .in_scope(|| SamplingClock::new(points[0], &points, &mut offsets).unwrap());
     let course = clock.course(&tracers);
+    let row = ExposureScenario {
+        id: "original",
+        source: "shifted schedule",
+        evidence: EvidenceKind::Assumed,
+        course,
+    };
+    // Translate every point and the input by one minute. The elapsed PK
+    // predictions agree but these are distinct absolute sampling clocks.
+    let shifted =
+        points.map(|p| Instant::new(p.into_time() + Time::from_unit::<Minute>(one)).unwrap());
+    let mut buffer = [Time::from_base(-one); 3];
+    let later = SamplingClock::new(shifted[0], &shifted, &mut buffer).unwrap();
+    let rows = [
+        row,
+        ExposureScenario {
+            id: "later",
+            course: later.course(&tracers),
+            ..row
+        },
+    ];
+    let outcome = info_span!("act").in_scope(|| ResponseScenarios::new(&models, &rows));
+    info_span!("assert").in_scope(|| {
+        assert_eq!(clock.offsets(), later.offsets());
+        assert_eq!(
+            outcome.unwrap_err(),
+            ScenarioResponseError::Set(ScenarioSetError::ClockMismatch { scenario: 1 })
+        );
+    });
     let response = ResponseCourse::new(&models, &course).unwrap();
     info_span!("assert").in_scope(|| {
-        assert_eq!(course.times.as_ptr(), address);
+        assert_eq!(course.offsets.as_ptr(), address);
         assert_eq!(response.samples().len(), 3);
         for (sample, (seconds, denominator)) in response.samples().zip([(0, 2), (60, 3), (180, 9)])
         {
