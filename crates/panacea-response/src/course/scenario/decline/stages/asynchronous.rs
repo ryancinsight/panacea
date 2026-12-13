@@ -66,7 +66,7 @@ impl<'s, T: RealField, const N: usize, P> Staged<'_, 's, T, N, P> {
     #[inline]
     async fn combine(
         &self,
-        mut scan: Scan<'s, T, N>,
+        mut scan: Scan<'s, T>,
         results: impl Stream<Item = PathResult<T>>,
     ) -> DeclineResult<'s, T> {
         // Only input-order delivery permits this indexed join to the

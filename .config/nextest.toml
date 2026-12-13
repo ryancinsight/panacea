@@ -1,2 +1,5 @@
+# Fix for sibling test capture pipes inherited on macOS (nextest #3553).
+nextest-version = { recommended = "0.9.145" }
+
 [profile.default]
 slow-timeout = { period = "30s", terminate-after = 2 }

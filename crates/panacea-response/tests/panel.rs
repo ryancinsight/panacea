@@ -30,6 +30,42 @@ fn panel<T: RealField>(least: T) {
             uncertainty: None,
         })
     };
+    // If only one event is nonempty, its union with the others is
+    // exactly that event. Test all positions, including a negative zero.
+    for value in [
+        least,
+        T::EPSILON.scale_binary(-2),
+        T::EPSILON.scale_binary(-2) * (T::ONE + T::EPSILON),
+        T::ONE / T::from_integer(10),
+    ] {
+        for index in 0..3 {
+            let records = info_span!("arrange", index).in_scope(|| {
+                let mut input = [T::ZERO, -T::ZERO, T::ZERO];
+                input[index] = value;
+                observations(input)
+            });
+            let reference = CellKillPanel {
+                assay: &assay,
+                monotherapies: &records,
+            };
+            let (core, adapter) = info_span!("act")
+                .in_scope(|| (reference.expected_kill(), expected_kill(&reference)));
+            info_span!("assert").in_scope(|| {
+                assert_eq!(adapter.unwrap().into_base(), value);
+                assert_eq!(core.unwrap().into_base(), value);
+            });
+        }
+    }
+    let mut invalid = observations([least, T::ZERO, T::ZERO]);
+    invalid[2].uncertainty = Some(" ");
+    let invalid_panel = CellKillPanel {
+        assay: &assay,
+        monotherapies: &invalid,
+    };
+    assert_eq!(
+        invalid_panel.expected_kill(),
+        Err(BlissError::BlankUncertainty { index: 2 })
+    );
     let tiny = observations([least, least, T::ZERO]);
     let reference = CellKillPanel {
         assay: &assay,

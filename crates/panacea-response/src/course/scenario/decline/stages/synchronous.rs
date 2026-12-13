@@ -4,11 +4,11 @@ use eunomia::RealField;
 use moirai_stream::Fold;
 
 #[inline]
-fn combine<'s, T: RealField, const N: usize>(
-    scan: Scan<'s, T, N>,
+fn combine<'s, T: RealField>(
+    scan: Scan<'s, T>,
     rows: impl Iterator<Item = DeclineResult<'s, T>>,
 ) -> DeclineResult<'s, T> {
-    let reduce = |scan: &mut Scan<'s, T, N>, row: DeclineResult<'s, T>| {
+    let reduce = |scan: &mut Scan<'s, T>, row: DeclineResult<'s, T>| {
         scan.include(row?);
         Ok(())
     };
@@ -27,9 +27,7 @@ impl<'s, T: RealField, const N: usize> Staged<'_, 's, T, N, Inline> {
         let rows = self
             .stage()
             .with(self.policy)
-            .try_map(self.set.trajectories(), |path| {
-                path.reduce(Scan::empty(window))
-            });
+            .try_map(self.set.trajectories(), |path| path.reduce(window));
         combine(scan, rows)
     }
 }
@@ -46,9 +44,7 @@ impl<'s, T: RealField, const N: usize> Staged<'_, 's, T, N, Scoped<SyncTask>> {
         let rows = self
             .stage()
             .with(self.policy)
-            .try_map(self.set.trajectories(), |path| {
-                path.reduce(Scan::empty(window))
-            });
+            .try_map(self.set.trajectories(), |path| path.reduce(window));
         combine(scan, rows)
     }
 }

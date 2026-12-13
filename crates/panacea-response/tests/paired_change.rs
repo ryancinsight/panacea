@@ -16,6 +16,8 @@ mod inputs;
 mod trace;
 use inputs::{pk, scenario, tracer};
 
+#[path = "paired_change/clock.rs"]
+mod clock;
 #[path = "paired_change/decline.rs"]
 mod decline;
 

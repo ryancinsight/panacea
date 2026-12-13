@@ -1,5 +1,7 @@
 //! A common sampling clock for one-compartment exposure models.
+mod clock;
 mod scenario;
+pub use clock::{ClockError, SamplingClock};
 pub use scenario::{ExposureScenario, ScenarioSetError};
 
 use aequitas::systems::si::quantities::Time;

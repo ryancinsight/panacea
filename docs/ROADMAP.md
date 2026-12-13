@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.14**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.15**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -29,6 +29,9 @@ The thirteenth increment shares one [Moirai reduction](adr/0009-incremental-resp
 across direct and cooperative evaluations with a per-poll sample budget.
 The fourteenth increment qualifies [ordered Moirai stages](adr/0010-ordered-scenario-stages.md)
 for independent scenarios, including parallel futures.
+The fifteenth increment adds [typed sampling clocks](response-course.md),
+preserves single positive panel effects and reduces the synchronous
+[decline scan cost](response-audit.md).
 Next [minor], bound the longest run of scheduled readouts meeting a
 declared threshold within each scenario, without interpolation.
 The [gap audit](../gap_audit.md) records verification and provider readiness.

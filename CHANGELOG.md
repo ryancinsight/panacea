@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0-alpha.15
+
+### Added
+
+- [minor] Add `SamplingClock` and `ClockError` for checked Horae sampling
+  points with caller-owned offsets under `pharmacodynamics`.
+
+### Fixed
+
+- [patch] Preserve the exact effect in fully validated panels with one
+  positive observation, including subnormals. Multiple positive effects
+  still depend on the registry provider's survival product.
+
+### Changed
+
+- [patch] Fold complete synchronous decline paths over validated slices.
+  Use a fused predecessor for inexact outward differences. Preserve
+  original indices and the cooperative sample budget.
+
 ## 0.7.0-alpha.14
 
 ### Added

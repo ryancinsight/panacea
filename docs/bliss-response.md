@@ -27,7 +27,12 @@ $$
 p_{\mathrm{kill}} = 1 - \prod_i(1-p_i).
 $$
 
-Asclepius 0.5.0 computes that law with the statically dispatched
+Validate every record first. With no positive effects the union is empty.
+With exactly one positive effect the union equals that effect, including
+a positive subnormal. Returning this identity avoids cancellation from
+rounding a complement twice. A malformed later record still fails.
+
+With multiple positive effects Asclepius 0.5.0 uses the statically dispatched
 IndependentInsults strategy over a fixed-size stack array of validated
 probabilities. Aequitas owns the exposure and dimensionless outcome
 quantities. Eunomia owns the native precision. Panacea validates and

@@ -2,6 +2,54 @@
 
 [Return to the gap audit](../gap_audit.md)
 
+## 0.7.0-alpha.15 precision and sampling
+
+[Issue 54](https://github.com/ryancinsight/panacea/issues/54) reproduces
+on alpha.14 with one positive least subnormal among controls. The core
+reported unresolved response. Both public methods now return that input
+exactly in all three positions. With two positive subnormals, only the
+fused adapter resolves the pair. The [provider release](https://github.com/ryancinsight/asclepius/pull/157)
+remains on hold. No alternate response law was added.
+
+[Issue 55](https://github.com/ryancinsight/panacea/issues/55) now has a
+[typed clock](response-course.md#projecting-a-sampling-clock). Reuse its
+projected buffer. Course identity across independently projected clocks
+and semantic turnover units remain open.
+
+### Portable timing
+
+Apple M4 Max, Rust 1.97 release. Link [alpha.13](https://github.com/ryancinsight/panacea/commit/8f06d32a8ce913584c7e4601f640dc301b03344f),
+[alpha.14](https://github.com/ryancinsight/panacea/commit/1301624ad6b40bbb9ce98d7c7b1e4e599a58bf4a)
+and the candidate in one consumer. Use the same benchmark fixture and
+batch size as below. Rotate all six queries and reverse successive pairs.
+After two warmup batches take the median of 24 costs in ns per sample.
+Check bits for native decline, bounds and offsets plus scenario and indices.
+All median allocation counts and requested bytes are zero. D and C are
+the direct and globally budgeted cooperative queries, respectively.
+
+| Precision | W | 13 D | 13 C | 14 D | 14 C | 15 D | 15 C |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| binary32 | 8 | 86.51 | 90.08 | 87.38 | 91.91 | 82.90 | 87.86 |
+| binary32 | 32 | 84.92 | 89.13 | 86.12 | 90.08 | 81.92 | 86.75 |
+| binary32 | 128 | 84.32 | 88.38 | 85.46 | 89.43 | 81.97 | 86.25 |
+| binary32 | 4097 | 83.67 | 86.03 | 85.21 | 86.00 | 82.02 | 83.96 |
+| binary64 | 8 | 106.41 | 107.86 | 105.09 | 108.80 | 101.25 | 106.39 |
+| binary64 | 32 | 104.77 | 105.59 | 103.32 | 106.88 | 100.55 | 105.59 |
+| binary64 | 128 | 104.73 | 106.06 | 102.57 | 105.73 | 100.45 | 104.75 |
+| binary64 | 4097 | 104.71 | 104.33 | 102.52 | 104.73 | 100.51 | 103.00 |
+
+The direct binary32 path recovers the measured alpha.14 loss at all
+four widths. Retaining one prefix per active path removes the synchronous
+per-sample terminal check. Caching larger curve records and forcing
+prediction inlining did not consistently help, so neither change ships.
+Small timing differences may reflect code placement or machine load.
+
+The intermittent output-handle warning also occurred on the baseline
+under nextest 0.9.143. The [0.9.145 fix](https://github.com/nextest-rs/nextest/releases/tag/cargo-nextest-0.9.145)
+prevents concurrent macOS test processes inheriting sibling capture pipes.
+Nextest 0.9.152 passed 32 parallel stress rounds without a leak report.
+The repository recommends the fixed version and keeps the timeout intact.
+
 ## 0.7.0-alpha.14 ordered scenario stages
 
 For each of 256 seeded sets in each precision, compare all six windows
