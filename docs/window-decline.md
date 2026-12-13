@@ -86,10 +86,12 @@ cargo test --locked -p panacea-response --test paired_change --test scenarios
 ## Moirai integration
 
 Panacea owns the prefix invariant, evidence and response arithmetic.
-Moirai owns ordered traversal and suspension. Feed (trajectory, index)
-in declaration order to one typed fold. At each last offset, reduce the
-completed path into the global witness and clear the local peak. The next
-sample initializes a fresh path. This prevents a drop across scenarios.
+Moirai owns ordered traversal and suspension. The synchronous fold
+enumerates a validated slice per path, adding its first index back to
+each position. Only the cooperative fold needs a per-sample boundary
+check because its budget can span paths. Both use the same observation
+transition. Reduce one completed prefix into the global witness before
+starting the next one. This prevents a drop across scenarios.
 The cooperative view yields after a positive budget of successful samples
 across paths, including an exact final multiple. Errors stop immediately.
 Dropping the future releases its state. No jobs, queues or histories persist.

@@ -9,7 +9,10 @@ mod joint;
 mod pair;
 
 pub use bliss::BlissError;
-pub use course::{CourseError, ExposureCourse, ExposureScenario, ScenarioSetError, TracerExposure};
+pub use course::{
+    ClockError, CourseError, ExposureCourse, ExposureScenario, SamplingClock, ScenarioSetError,
+    TracerExposure,
+};
 pub use evidence::{
     CellKillAgent, CellKillAssay, CellKillAssayError, CellKillObservation, CellKillPanel,
 };

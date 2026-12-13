@@ -3,12 +3,36 @@
 ## Contract
 
 Each entry in `ExposureCourse::times` is a duration from one common
-input, never a step size or wall-clock timestamp. For Horae instants
-subtract the same input instant before supplying offsets. Storing an
-instant and explicit origin could enforce point versus duration typing
-but would change existing callers and still require a shared origin.
-The closed-form evaluator consumes elapsed durations directly. New
-[paired inputs](paired-change.md) name these values `offsets`.
+input, never a step size or wall-clock timestamp.
+
+## Projecting a sampling clock
+
+With the pharmacodynamics feature, pass a Horae `Instant` origin, a slice
+of sampling instants and an equally sized caller-owned `Time` buffer to
+`panacea_core::pd::SamplingClock::new`. Reuse `clock.course(&tracers)`
+across alternatives. This stores one projected slice for all paths.
+Keep the clock to retain its origin. Existing courses hold only elapsed
+offsets, so equal offsets alone cannot prove a common absolute origin.
+
+Sampling exactly at input is legal. Horae's positive step constructor
+excludes this case. Subtract the typed time quantities directly in the
+input precision. Strictly increasing points preserve weak order under
+translation and nearest rounding. Check strict order before and after
+translation. With origin −1 and points 0 and ε/2, the second difference
+is halfway between 1 and 1 + ε and rounds to 1. Return a collision error
+instead of merging samples. Reject overflow, pre-input points, empty or
+mis-sized schedules and unordered points before writing. A second pass
+writes the offsets in O(W) time with O(1) auxiliary storage.
+
+The public test projects minutes −2, −1 and 1 relative to −2, checks the
+same buffer and obtains offsets 0, 60 and 180 seconds. A one-minute
+half-life gives concentration ratios 1, 1/2 and 1/8. With unit fit
+parameters these imply responses 1/2, 1/3 and 1/9. The rate conversion
+adds at most one unit roundoff over three half-lives. The log argument
+error stays below 3.5ε, within the integer-count analysis below.
+
+## Course semantics
+
 One fixed-volume tracer and one fixed direct fit describe each agent.
 For elapsed t the concentration is A₀ exp(−kt)/V. Evaluate the direct
 response at that concentration on the original assay basis. For multiple

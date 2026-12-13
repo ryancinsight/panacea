@@ -1,5 +1,15 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.15 precision and sampling
+
+[The response audit](docs/response-audit.md) records the portable timing
+comparison and the concurrent test runner correction. Single positive
+effects survive panel validation. Multiple positive effects still require
+the fused adapter for reliable relative accuracy near zero. The new
+clock rejects offset collisions before writing. A projected course stores
+only offsets. Keep the clock to retain the origin. Turnover still uses
+Frequency. Next [minor], qualify consecutive threshold runs per scenario.
+
 ## 0.7.0-alpha.14 ordered scenario stages
 
 The [response audit](docs/response-audit.md) records independent numerical

@@ -53,16 +53,15 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
     /// Returns the first failing panel, assay or observation check.
     #[inline]
     pub fn validate(&self) -> Result<(), BlissError<'source, T>> {
-        self.validate_into(None).map(drop)
+        self.validate_into(None)
     }
 
     /// Optionally collect validated probabilities for the registry provider.
-    /// Returns whether at least one observed effect is positive.
     #[inline]
     fn validate_into(
         &self,
         mut output: Option<&mut [Probability<T>; N]>,
-    ) -> Result<bool, BlissError<'source, T>> {
+    ) -> Result<(), BlissError<'source, T>> {
         if N < 2 {
             return Err(BlissError::TooFewAgents);
         }
@@ -74,7 +73,6 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
             CellKillAssayError::AssayMethod(m) => BlissError::AssayMethod(m),
         })?;
 
-        let mut positive_effect = false;
         for (index, record) in self.monotherapies.iter().enumerate() {
             if !record.agent.has_identity() {
                 return Err(BlissError::BlankAgent { index });
@@ -104,10 +102,9 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
             if let Some(ref mut values) = output {
                 values[index] = probability;
             }
-            positive_effect |= fraction > T::ZERO;
         }
 
-        Ok(positive_effect)
+        Ok(())
     }
 
     /// Evaluate the expected cell-kill fraction under statistically independent effects.
@@ -115,8 +112,10 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
     /// All observations belong to the same specimen, assay and control basis.
     /// The expectation refers to the combination of the recorded monotherapy exposures.
     ///
-    /// Registry Asclepius 0.5 rounds the survival product. Small effects
-    /// can lose relative accuracy or disappear. For the same fused strategy
+    /// A single positive effect among controls is returned exactly.
+    /// For two or more positive effects, registry Asclepius 0.5 rounds
+    /// the survival product. Small effects can lose relative accuracy
+    /// or disappear. For the same fused strategy
     /// as modeled courses, use `panacea_response::expected_kill` on this panel.
     ///
     /// # Errors
@@ -126,12 +125,23 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
         let zero =
             Probability::new(T::ZERO).map_err(|source| BlissError::Provider(source.into()))?;
         let mut probabilities = [zero; N];
-        let positive_effect = self.validate_into(Some(&mut probabilities))?;
+        self.validate_into(Some(&mut probabilities))?;
+        // Empty events are neutral. With one nonempty event the union
+        // is that event, so even a subnormal probability is exact. Check
+        // this only after validating every observation, including controls.
+        let mut active = probabilities
+            .iter()
+            .map(|p| p.get())
+            .filter(|&p| p > T::ZERO);
+        let first = active.next().unwrap_or(T::ZERO);
+        if active.next().is_none() {
+            return Ok(Dimensionless::from_base(first));
+        }
         let result = IndependentInsults::<N>
             .evaluate(&probabilities)
             .map_err(BlissError::Provider)?
             .get();
-        if positive_effect && result == T::ZERO {
+        if result == T::ZERO {
             return Err(BlissError::UnresolvedPositiveResponse);
         }
         Ok(Dimensionless::from_base(result))

@@ -1,4 +1,25 @@
-# Checklist · 0.7.0-alpha.14
+# Checklist · 0.7.0-alpha.15
+
+Source baseline [0.7.0-alpha.14](https://github.com/ryancinsight/panacea/commit/1301624ad6b40bbb9ce98d7c7b1e4e599a58bf4a).
+
+## Precision and sampling
+
+- [x] [minor] Project typed Horae instants once into caller-owned offsets.
+  Check collisions, overflow, atomic failure and shifted-clock predictions.
+- [x] [patch] Retain a single positive effect exactly after full validation.
+- [x] [patch] Verify directed rounding and compare the allocation-free
+  Moirai folds against alpha.13 and alpha.14.
+- [ ] [minor] Complete [provider parity](https://github.com/ryancinsight/panacea/issues/54)
+  after Asclepius publishes its fused law.
+- [ ] [minor] Track [turnover typing and origin retention](https://github.com/ryancinsight/panacea/issues/55)
+  across the legacy public boundaries.
+
+### Next sprint
+
+- [ ] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+
+## 0.7.0-alpha.14
 
 Source baseline [0.7.0-alpha.13](https://github.com/ryancinsight/panacea/commit/8f06d32a8ce913584c7e4601f640dc301b03344f).
 
@@ -10,11 +31,6 @@ Source baseline [0.7.0-alpha.13](https://github.com/ryancinsight/panacea/commit/
   and clock signs. Exercise suspension, drop, restart and worker transfer.
 - [x] [patch] Compare throughput and allocations with alpha.13 in both
   precisions and retain the portable default.
-
-### Next sprint
-
-- [ ] [minor] Bound the longest run of consecutive scheduled readouts
-  at or above a declared response threshold within each scenario.
 
 ## 0.7.0-alpha.13
 

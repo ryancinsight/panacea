@@ -178,13 +178,12 @@ impl<T: RealField> Summary<T> {
     }
 }
 
-struct Scan<'s, T: RealField, const N: usize> {
+struct Scan<'s, T: RealField> {
     window: [usize; 2],
-    prefix: Option<Prefix<T, N>>,
     best: Option<MaximumDecline<'s, T>>,
 }
 
-impl<'s, T: RealField, const N: usize> Scan<'s, T, N> {
+impl<'s, T: RealField> Scan<'s, T> {
     #[inline]
     fn new(len: usize, first: usize, last: usize) -> Result<Self, DeclineError<'s, T>> {
         for index in [first, last] {
@@ -195,31 +194,10 @@ impl<'s, T: RealField, const N: usize> Scan<'s, T, N> {
         if first >= last {
             return Err(DeclineError::InvalidWindow { first, last });
         }
-        Ok(Self::empty([first, last]))
-    }
-
-    #[inline]
-    fn empty(window: [usize; 2]) -> Self {
-        Self {
-            window,
-            prefix: None,
+        Ok(Self {
+            window: [first, last],
             best: None,
-        }
-    }
-
-    #[inline]
-    fn push(
-        &mut self,
-        (path, i): (ScenarioTrajectory<'_, 's, T, N>, usize),
-    ) -> Result<(), DeclineError<'s, T>> {
-        let times = path.scenario.course.times;
-        let (values, current) = path.bounded(i, times[i]).map_err(DeclineError::Sample)?;
-        Prefix::observe(&mut self.prefix, i, values, current);
-        if i == self.window[1] {
-            let prefix = self.prefix.take().expect("observed path");
-            self.include(prefix.summary().bind(self.window, path.scenario.id, times));
-        }
-        Ok(())
+        })
     }
 
     #[inline]
@@ -243,7 +221,6 @@ impl<'s, T: RealField, const N: usize> Scan<'s, T, N> {
             row.upper = upper;
         }
         self.best = Some(row);
-        self.prefix = None;
     }
 
     #[inline]
@@ -269,14 +246,36 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
         let state = Scan::new(self.scenario.course.times.len(), first, last)?;
-        self.reduce(state)
+        self.reduce(state.window)
     }
 
     #[inline]
-    fn reduce(self, state: Scan<'s, T, N>) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let [first, last] = state.window;
-        let items = (first..=last).map(|i| (self, i));
-        Ok(Fold::new(state, Scan::push).run(items)?.finish())
+    fn observe(
+        self,
+        prefix: &mut Option<Prefix<T, N>>,
+        index: usize,
+        elapsed: Time<T>,
+    ) -> Result<(), DeclineError<'s, T>> {
+        let (values, effect) = self.bounded(index, elapsed).map_err(DeclineError::Sample)?;
+        Prefix::observe(prefix, index, values, effect);
+        Ok(())
+    }
+
+    // Complete synchronous paths can reduce a borrowed slice directly.
+    // Only the global cooperative budget needs a per-sample path boundary.
+    #[inline]
+    fn reduce(self, window: [usize; 2]) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
+        let [first, last] = window;
+        let times = self.scenario.course.times;
+        let samples = times[first..=last].iter().copied().enumerate();
+        let push = |prefix: &mut Option<Prefix<T, N>>, (relative, elapsed)| {
+            let i = first + relative;
+            self.observe(prefix, i, elapsed)
+        };
+        let prefix = Fold::new(None, push)
+            .run(samples)?
+            .expect("validated window");
+        Ok(prefix.summary().bind(window, self.scenario.id, times))
     }
 }
 
@@ -318,10 +317,11 @@ impl<'r, 's, T: RealField, const N: usize> ResponseScenarios<'r, 's, T, N> {
         first: usize,
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let state = Scan::new(self.rows[0].course.times.len(), first, last)?;
-        Ok(Fold::new(state, Scan::push)
-            .run(self.window(first, last))?
-            .finish())
+        let mut scan = Scan::new(self.rows[0].course.times.len(), first, last)?;
+        for path in self.trajectories() {
+            scan.include(path.reduce(scan.window)?);
+        }
+        Ok(scan.finish())
     }
 }
 
@@ -340,7 +340,22 @@ impl<'s, T: RealField, const N: usize> CooperativeScenarios<'_, 's, T, N> {
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
         let state = Scan::new(self.set.rows[0].course.times.len(), first, last)?;
         let stream = futures_util::stream::iter(self.set.window(first, last));
-        Ok(Fold::new(state, Scan::push)
+        let mut prefix = None;
+        let push = |scan: &mut Scan<'s, T>,
+                    (path, i): (ScenarioTrajectory<'_, 's, T, N>, usize)| {
+            let times = path.scenario.course.times;
+            path.observe(&mut prefix, i, times[i])?;
+            if i == last {
+                let completed = prefix.take().expect("observed path");
+                scan.include(
+                    completed
+                        .summary()
+                        .bind(scan.window, path.scenario.id, times),
+                );
+            }
+            Ok::<_, DeclineError<'s, T>>(())
+        };
+        Ok(Fold::new(state, push)
             .consume(stream, self.budget)
             .await?
             .finish())

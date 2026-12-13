@@ -40,9 +40,15 @@ x and y, FastTwoSum with the larger magnitude first gives the exact
 residual (x − d) − y if x ≥ y and x − (d + y) otherwise. There is no
 overflow for probability operands. Under gradual underflow a subnormal
 difference is exact on the native lattice. If the residual is negative,
-move d down one spacing. At positive powers of two the spacing below
-is half the upward spacing. Reverse operands and negate for an upper
+move d down one spacing. Reverse operands and negate for an upper
 bound. This keeps exact differences unchanged.
+
+For normal d write |d| = m 2^e with 1 ≤ m ≤ 2 − ε. The exact decrement
+|d| ε(1 + ε)/2 lies strictly between half and three halves of a spacing
+ε 2^e. At a positive power of two with a smaller gap below, it is
+1 + ε times that smaller gap. One fused multiply-add therefore rounds
+to the immediate predecessor, even at the normal/subnormal boundary.
+Compute the factor first and preserve the single final rounding.
 
 ## Simultaneous coverage
 
