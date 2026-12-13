@@ -90,3 +90,6 @@ impl<'record, 'source, T: RealField, const N: usize> ResponseCourse<'record, 'so
             .map(move |(index, elapsed)| self.evaluate(index, elapsed))
     }
 }
+
+#[cfg(feature = "stages")]
+pub use scenario::stages;

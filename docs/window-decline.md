@@ -112,4 +112,46 @@ Run `cargo bench --locked -p panacea-response --bench decline` for direct
 and cooperative cost per (scenario, offset) on the same validated inputs.
 The benchmark polls the always-ready source with a budget of 64. This
 excludes external executor scheduling and setup. See the
-[gap audit](../gap_audit.md) for the paired baseline comparison.
+[response audit](response-audit.md) for the paired baseline comparison.
+
+## Ordered scenario stages
+
+Enable `panacea-response/stages` to choose an ordered Moirai policy.
+For a validated set, inclusive indices `first < last`, nonzero path limit
+`k` and nonzero sample count `budget`, use these calls.
+
+| Policy from `panacea_response::stages` | Query | Execution |
+| --- | --- | --- |
+| `Inline` | `set.staged(Inline, k).maximum_decline(first, last)` | Lazy caller iterator |
+| `Scoped(SyncTask)` | `set.staged(Scoped(SyncTask), k).maximum_decline(first, last)` | Borrowed, joined worker jobs |
+| `Local` | `set.staged(Local, k).maximum_decline(first, last, budget).await` | Caller polls concurrent paths |
+| `Scheduled` | `set.staged(Scheduled, k).maximum_decline(first, last, budget).await` | Workers poll owned futures |
+
+Each policy validates the window before dispatch. Each path uses the same
+ordered prefix and agent combination. Let D, L, U be its native maximum
+and its two outward endpoints. Combining two consecutive groups takes
+the componentwise maxima of D, L and U and retains the left witness on
+a tie in D. This is associative because the result is the first attaining
+witness in the concatenation. The ordered stage also makes the first
+delivered domain error the first failing scenario in input order.
+`StageError::Item` preserves the original domain error. Worker admission
+errors remain separate under `StageError::Executor`.
+
+The two async policies project only validated numerical parameters per
+admitted path. Every complete budget yields **within that path**. Several
+paths can advance in one caller poll. Use `cooperative` for a global poll
+limit. Dropping the local query releases its state. Dropping a scheduled
+query requests cancellation and an active poll can still finish.
+
+For S scenarios, W requested offsets and N agents, the work is O(S W N).
+The inline fold retains O(N) state. Other stages admit at most min(k, S)
+paths including completed results waiting for delivery. Their retained
+path state is O(min(k, S) N). The scheduled policy also copies W − 1
+offsets into one shared allocation. Equal, nonnegative strictly increasing
+clocks can differ in zero sign only at the initial instant. Keep the first
+selected time from each path, share the rest, and resolve the witness
+against the original row. No policy stores response histories.
+
+Run `cargo bench --locked -p panacea-response --all-features --bench decline`
+for all six queries. Each timed policy first checks the portable answer.
+See the [paired comparison](response-audit.md) for measured trade-offs.

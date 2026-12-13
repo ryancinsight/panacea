@@ -8,8 +8,12 @@ repository.workspace = true
 description = "Assay-qualified pharmacodynamics with the Asclepius direct response provider"
 publish = false
 
+[features]
+stages = ["dep:moirai-iter"]
+
 [dependencies]
-moirai-stream = { git = "https://github.com/ryancinsight/Moirai", rev = "22c593e21b3ba0ea4537104dc18876bd7432c18b", version = "=0.12.0", default-features = false }
+moirai-iter = { git = "https://github.com/ryancinsight/Moirai", rev = "c910832b124547ab21d396ab7e37227abca6439a", version = "=0.12.0", default-features = false, optional = true }
+moirai-stream = { git = "https://github.com/ryancinsight/Moirai", rev = "c910832b124547ab21d396ab7e37227abca6439a", version = "=0.12.0", default-features = false }
 futures-util = { version = "0.3", default-features = false }
 panacea-core = { path = "../panacea-core", features = ["pharmacodynamics"] }
 aequitas.workspace = true
@@ -18,6 +22,7 @@ asclepius = { git = "https://github.com/ryancinsight/asclepius", rev = "4418c131
 eunomia.workspace = true
 
 [dev-dependencies]
+futures-executor = "0.3"
 proptest = { version = "1", default-features = false, features = ["std"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }

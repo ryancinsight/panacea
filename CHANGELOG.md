@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0-alpha.14
+
+### Added
+
+- [minor] Opt into `panacea-response/stages` for ordered Moirai inline,
+  scoped parallel, local async and scheduled parallel async decline
+  queries with explicit capacity. Async stages budget each path separately.
+
+### Changed
+
+- [patch] Share the numerical projection and decline prefix across policies.
+  Preserve allocation-free direct and cooperative queries and the registry
+  dependency boundary of panacea-core.
+
 ## 0.7.0-alpha.13
 
 ### Added

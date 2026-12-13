@@ -1,4 +1,22 @@
-# Checklist · 0.7.0-alpha.13
+# Checklist · 0.7.0-alpha.14
+
+Source baseline [0.7.0-alpha.13](https://github.com/ryancinsight/panacea/commit/8f06d32a8ce913584c7e4601f640dc301b03344f).
+
+## Ordered scenario stages
+
+- [x] [minor] Apply Moirai inline, scoped, local and scheduled policies to
+  maximum decline with a bounded count of independent scenarios.
+- [x] [patch] Preserve original witnesses, endpoint bounds, failure order
+  and clock signs. Exercise suspension, drop, restart and worker transfer.
+- [x] [patch] Compare throughput and allocations with alpha.13 in both
+  precisions and retain the portable default.
+
+### Next sprint
+
+- [ ] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+
+## 0.7.0-alpha.13
 
 Source baseline [0.7.0-alpha.12](https://github.com/ryancinsight/panacea/commit/4f59141f380690375c2b7b64efadc6da55d0e667).
 
@@ -10,11 +28,6 @@ Source baseline [0.7.0-alpha.12](https://github.com/ryancinsight/panacea/commit/
   zero and the native subnormal spacing in both precisions.
 - [x] [patch] Compare public results, allocations and release timing with
   alpha.12. Include a repeatable benchmark for both drivers.
-
-### Next sprint
-
-- [ ] [minor] Bound the longest run of consecutive scheduled readouts
-  at or above a declared response threshold within each scenario.
 
 ## 0.7.0-alpha.12
 

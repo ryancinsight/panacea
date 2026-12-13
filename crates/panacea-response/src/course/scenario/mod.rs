@@ -104,3 +104,6 @@ impl<'r, 's, T: RealField, const N: usize> ScenarioTrajectory<'r, 's, T, N> {
         })
     }
 }
+
+#[cfg(feature = "stages")]
+pub use decline::stages;
