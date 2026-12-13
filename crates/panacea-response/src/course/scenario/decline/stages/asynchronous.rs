@@ -1,8 +1,8 @@
 //! A submitted future owns its validated numerical parameters. Only the
 //! caller resolves borrowed identifiers and evidence from ordered results.
 use super::super::super::{ScenarioSampleError, envelope::bounded_sample};
-use super::super::{DeclineError, Prefix, Summary};
-use super::{DeclineResult, Local, Scan, Scheduled, StageError, Staged};
+use super::super::{DeclineError, Prefix, Scan, Summary};
+use super::{DeclineResult, Local, Scheduled, StageError, Staged};
 use crate::{SampleError, direct::Curve};
 use aequitas::systems::si::quantities::Time;
 use alloc::sync::Arc;
