@@ -245,7 +245,7 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
         first: usize,
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let state = Scan::new(self.scenario.course.times.len(), first, last)?;
+        let state = Scan::new(self.scenario.course.offsets.len(), first, last)?;
         self.reduce(state.window)
     }
 
@@ -266,7 +266,7 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
     #[inline]
     fn reduce(self, window: [usize; 2]) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
         let [first, last] = window;
-        let times = self.scenario.course.times;
+        let times = self.scenario.course.offsets;
         let samples = times[first..=last].iter().copied().enumerate();
         let push = |prefix: &mut Option<Prefix<T, N>>, (relative, elapsed)| {
             let i = first + relative;
@@ -317,7 +317,7 @@ impl<'r, 's, T: RealField, const N: usize> ResponseScenarios<'r, 's, T, N> {
         first: usize,
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let mut scan = Scan::new(self.rows[0].course.times.len(), first, last)?;
+        let mut scan = Scan::new(self.rows[0].course.offsets.len(), first, last)?;
         for path in self.trajectories() {
             scan.include(path.reduce(scan.window)?);
         }
@@ -338,12 +338,12 @@ impl<'s, T: RealField, const N: usize> CooperativeScenarios<'_, 's, T, N> {
         first: usize,
         last: usize,
     ) -> Result<MaximumDecline<'s, T>, DeclineError<'s, T>> {
-        let state = Scan::new(self.set.rows[0].course.times.len(), first, last)?;
+        let state = Scan::new(self.set.rows[0].course.offsets.len(), first, last)?;
         let stream = futures_util::stream::iter(self.set.window(first, last));
         let mut prefix = None;
         let push = |scan: &mut Scan<'s, T>,
                     (path, i): (ScenarioTrajectory<'_, 's, T, N>, usize)| {
-            let times = path.scenario.course.times;
+            let times = path.scenario.course.offsets;
             path.observe(&mut prefix, i, times[i])?;
             if i == last {
                 let completed = prefix.take().expect("observed path");

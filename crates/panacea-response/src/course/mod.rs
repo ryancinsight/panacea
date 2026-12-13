@@ -83,7 +83,7 @@ impl<'record, 'source, T: RealField, const N: usize> ResponseCourse<'record, 'so
         Item = Result<ResponseSample<'record, 'source, T, N>, SampleError<T>>,
     > + ExactSizeIterator {
         self.exposure
-            .times
+            .offsets
             .iter()
             .copied()
             .enumerate()

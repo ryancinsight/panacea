@@ -58,6 +58,6 @@ impl<'s, T: RealField, const N: usize, P> Staged<'_, 's, T, N, P> {
         first: usize,
         last: usize,
     ) -> Result<Scan<'s, T>, StageError<DeclineError<'s, T>>> {
-        Scan::new(self.set.rows[0].course.times.len(), first, last).map_err(StageError::Item)
+        Scan::new(self.set.rows[0].course.offsets.len(), first, last).map_err(StageError::Item)
     }
 }

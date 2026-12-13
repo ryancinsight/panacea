@@ -2,7 +2,7 @@
 
 ## Contract
 
-Each entry in `ExposureCourse::times` is a duration from one common
+Each entry in `ExposureCourse::offsets` is a duration from one common
 input, never a step size or wall-clock timestamp.
 
 ## Projecting a sampling clock
@@ -11,8 +11,11 @@ With the pharmacodynamics feature, pass a Horae `Instant` origin, a slice
 of sampling instants and an equally sized caller-owned `Time` buffer to
 `panacea_core::pd::SamplingClock::new`. Reuse `clock.course(&tracers)`
 across alternatives. This stores one projected slice for all paths.
-Keep the clock to retain its origin. Existing courses hold only elapsed
-offsets, so equal offsets alone cannot prove a common absolute origin.
+Each course retains the input `origin`. Matched courses must agree on
+both this instant and the represented offsets. Give all instants the
+same coordinate system. For preprojected data supply `origin` and
+`offsets` directly. The comparison concerns the represented PK inputs,
+since subtraction can round distinct original instants to the same value.
 
 Sampling exactly at input is legal. Horae's positive step constructor
 excludes this case. Subtract the typed time quantities directly in the

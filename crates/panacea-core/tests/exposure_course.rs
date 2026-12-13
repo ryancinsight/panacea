@@ -29,8 +29,9 @@ fn validate_entire_clock_and_all_tracers_before_sampling() {
         let validate = |tracers: [TracerExposure<'_, '_, f64>; 2], times: &[Time<f64>]| {
             info_span!("act").in_scope(|| {
                 ExposureCourse {
+                    origin: horae::time::Instant::new(Time::from_base(0.)).unwrap(),
                     tracers: &tracers,
-                    times,
+                    offsets: times,
                 }
                 .validate()
             })
@@ -70,8 +71,9 @@ fn validate_entire_clock_and_all_tracers_before_sampling() {
             );
             assert_eq!(
                 ExposureCourse {
+                    origin: horae::time::Instant::new(Time::from_base(0.)).unwrap(),
                     tracers: &[],
-                    times: &good
+                    offsets: &good
                 }
                 .validate(),
                 Err(Error::NoTracers)

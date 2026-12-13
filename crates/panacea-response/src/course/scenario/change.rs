@@ -35,7 +35,7 @@ impl<'s, T: RealField, const N: usize> ScenarioTrajectory<'_, 's, T, N> {
         from: usize,
         to: usize,
     ) -> Result<PairedChange<'s, T>, PairedChangeError<'s, T>> {
-        let times = self.scenario.course.times;
+        let times = self.scenario.course.offsets;
         let offset = |index: usize| {
             times.get(index).copied().ok_or(PairedChangeError::Index {
                 index,

@@ -34,6 +34,10 @@ pub(super) fn scenario<'a, T: RealField, const N: usize>(
         id,
         source: "joint model choices",
         evidence: EvidenceKind::Assumed,
-        course: ExposureCourse { tracers, times },
+        course: ExposureCourse {
+            origin: horae::time::Instant::new(Time::from_base(T::ZERO)).unwrap(),
+            tracers,
+            offsets: times,
+        },
     }
 }

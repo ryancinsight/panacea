@@ -3,5 +3,8 @@
 mod fit;
 mod michaelis_menten;
 
-pub use fit::{MolarConcentrationRate, TurnoverFit, TurnoverNumber, TurnoverUncertainty};
+pub use fit::{
+    CatalyticTurnover, MolarConcentrationRate, TurnoverFit, TurnoverNumber, TurnoverRate,
+    TurnoverUncertainty,
+};
 pub use michaelis_menten::{EnzymeKineticsError, MichaelisMenten};

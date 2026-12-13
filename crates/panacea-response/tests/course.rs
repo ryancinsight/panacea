@@ -66,11 +66,12 @@ fn replay<T: RealField + UnitScalar>() {
     });
     let times = rows.map(|row| Time::from_unit::<Minute>(T::from_f64(row[1])));
     let input = ExposureCourse {
+        origin: horae::time::Instant::new(Time::from_base(T::ZERO)).unwrap(),
         tracers: &[TracerExposure {
             source: assay.source,
             ..tracer("A", &pk)
         }],
-        times: &times,
+        offsets: &times,
     };
     let models = [DirectCellKill::new(&f).unwrap()];
     let course = info_span!("act").in_scope(|| ResponseCourse::new(&models, &input).unwrap());
@@ -140,8 +141,9 @@ fn paired<T: RealField>(indices: &[u8], scale: i32) {
     });
     let models = fits.each_ref().map(|f| DirectCellKill::new(f).unwrap());
     let input = ExposureCourse {
+        origin: horae::time::Instant::new(Time::from_base(T::ZERO)).unwrap(),
         tracers: &[tracer("A", &pk[0]), tracer("B", &pk[1])],
-        times: &times,
+        offsets: &times,
     };
     let course = info_span!("act").in_scope(|| ResponseCourse::new(&models, &input).unwrap());
     info_span!("assert").in_scope(|| {
@@ -223,11 +225,12 @@ fn reject_incompatible_series_before_the_first_prediction() {
         });
         let models = [&a, &b].map(|f| DirectCellKill::new(f).unwrap());
         let input = ExposureCourse {
+            origin: horae::time::Instant::new(Time::from_base(0.)).unwrap(),
             tracers: &[tracer("A", &pk), tracer("B", &pk)],
-            times: &[Time::from_base(1.), Time::from_base(3.)],
+            offsets: &[Time::from_base(1.), Time::from_base(3.)],
         };
         let bad = ExposureCourse {
-            times: &[
+            offsets: &[
                 Time::from_base(1.),
                 Time::from_base(3.),
                 Time::from_base(3.),
@@ -301,8 +304,9 @@ fn extremes<T: RealField>(least: T) {
         ),
     ] {
         let input = ExposureCourse {
+            origin: horae::time::Instant::new(Time::from_base(T::ZERO)).unwrap(),
             tracers: &[tracer("A", &pk[0]), tracer("B", &pk[j])],
-            times: &times,
+            offsets: &times,
         };
         let course =
             info_span!("act", j).in_scope(|| ResponseCourse::new(&models, &input).unwrap());
@@ -359,12 +363,13 @@ fn three_tracers_agree_with_matched_point_domains_at_adjacent_times() {
         });
         let models = fits.each_ref().map(|f| DirectCellKill::new(f).unwrap());
         let input = ExposureCourse {
+            origin: horae::time::Instant::new(Time::from_base(0.)).unwrap(),
             tracers: &[
                 tracer("A", &pk[0]),
                 tracer("B", &pk[1]),
                 tracer("C", &pk[2]),
             ],
-            times: &times,
+            offsets: &times,
         };
         let points = info_span!("act").in_scope(|| {
             ResponseCourse::new(&models, &input)

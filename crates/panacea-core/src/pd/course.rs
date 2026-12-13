@@ -28,8 +28,10 @@ pub struct TracerExposure<'record, 'source, T: RealField> {
 #[derive(Clone, Copy, Debug)]
 pub struct ExposureCourse<'record, 'source, T: RealField, const N: usize> {
     pub tracers: &'record [TracerExposure<'record, 'source, T>; N],
+    /// Instant of the common model input in the shared time coordinate.
+    pub origin: horae::time::Instant<T>,
     /// Each offset is measured from that input, never a step or wall time.
-    pub times: &'record [Time<T>],
+    pub offsets: &'record [Time<T>],
 }
 
 /// Invalid exposure course. Indices are zero-based.
@@ -56,14 +58,14 @@ impl<T: RealField, const N: usize> ExposureCourse<'_, '_, T, N> {
         if N == 0 {
             return Err(Error::NoTracers);
         }
-        if self.times.is_empty() {
+        if self.offsets.is_empty() {
             return Err(Error::EmptySchedule);
         }
-        for (index, time) in self.times.iter().enumerate() {
+        for (index, time) in self.offsets.iter().enumerate() {
             if !finite_nonnegative(time.into_base()) {
                 return Err(Error::InvalidTime { index });
             }
-            if index > 0 && *time <= self.times[index - 1] {
+            if index > 0 && *time <= self.offsets[index - 1] {
                 return Err(Error::UnorderedTime { index });
             }
         }

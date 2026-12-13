@@ -56,7 +56,7 @@ impl<'s, T: RealField, const N: usize, P> Staged<'_, 's, T, N, P> {
                 models,
                 path.course.tracers.each_ref().map(|t| *t.model),
                 first,
-                path.course.times[first],
+                path.course.offsets[first],
                 tail.clone(),
                 budget,
             )
@@ -74,7 +74,7 @@ impl<'s, T: RealField, const N: usize, P> Staged<'_, 's, T, N, P> {
         let mut ordered = core::pin::pin!(results.enumerate());
         while let Some((index, item)) = ordered.next().await {
             let path = &self.set.rows[index];
-            let times = path.course.times;
+            let times = path.course.offsets;
             let summary = item.map_err(|error| match error {
                 StageError::Item(source) => {
                     StageError::Item(DeclineError::Sample(ScenarioSampleError {
@@ -104,7 +104,7 @@ impl<'s, T: RealField, const N: usize> Staged<'_, 's, T, N, Local> {
         budget: NonZeroUsize,
     ) -> DeclineResult<'s, T> {
         let scan = self.validate(first, last)?;
-        let tail = &self.set.rows[0].course.times[first + 1..=last];
+        let tail = &self.set.rows[0].course.offsets[first + 1..=last];
         let tasks = self.tasks(first, tail, budget);
         let results = self
             .stage()
@@ -132,7 +132,7 @@ impl<'s, T: RealField, const N: usize> Staged<'_, 's, T, N, Scheduled> {
         let scan = self.validate(first, last)?;
         // Strictly increasing nonnegative clocks can only disagree in
         // zero's sign at index 0. Keep the first selected offset per row.
-        let tail: Arc<[Time<T>]> = Arc::from(&self.set.rows[0].course.times[first + 1..=last]);
+        let tail: Arc<[Time<T>]> = Arc::from(&self.set.rows[0].course.offsets[first + 1..=last]);
         let tasks = self.tasks(first, tail, budget);
         let results = self
             .stage()

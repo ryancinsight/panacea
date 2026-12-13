@@ -5,8 +5,8 @@
 Uncertainty is a nonempty finite set of named scenarios. Each scenario
 specifies the entire [tracer course](response-course.md), a source and
 evidence status for the joint choice of PK models. The schedule contains
-Aequitas durations measured from the same input event. Callers establish
-this common origin. All scenarios use the same ordered agents, elapsed
+Aequitas durations measured from the same input event. The validator compares
+the Horae input instant before comparing offsets. All scenarios use the same ordered agents, elapsed
 offsets and fixed assay fits. Registry identifiers can link sources.
 Reported labels belong to their assay source. IDs are case-sensitive,
 unique within the set, nonempty and free of surrounding whitespace.

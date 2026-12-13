@@ -1,5 +1,14 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.16 · input and assay identity
+
+[Issue 55](https://github.com/ryancinsight/panacea/issues/55) now checks
+the input instant and distinguishes turnover at compile time. See the
+[decision](docs/adr/0011-course-and-turnover-identity.md) and
+[verification](docs/response-audit.md). Next [minor], qualify the
+registry provider for [issue 54](https://github.com/ryancinsight/panacea/issues/54).
+The Asclepius cohort still needs Coeus 0.16.
+
 ## 0.7.0-alpha.15 precision and sampling
 
 [The response audit](docs/response-audit.md) records the portable timing

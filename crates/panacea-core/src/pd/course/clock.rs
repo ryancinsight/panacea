@@ -1,6 +1,6 @@
 //! Project a clock once and borrow its offsets across independent paths.
 //! Keeping the origin alongside the projection distinguishes sampling
-//! instants from PK durations without changing the existing course layout.
+//! instants from PK durations throughout scenario matching.
 
 use super::{ExposureCourse, TracerExposure};
 use aequitas::systems::si::quantities::Time;
@@ -99,9 +99,8 @@ impl<'a, T: RealField> SamplingClock<'a, T> {
         self.offsets
     }
 
-    /// Bind tracers to the shared offsets. Keep the clock to retain the
-    /// origin, which is absent from the returned course. The response view
-    /// validates tracer identities and provenance during construction.
+    /// Bind tracers to the input instant and borrowed elapsed offsets.
+    /// The response view validates tracer identities and provenance.
     #[inline]
     pub fn course<'r, 's, const N: usize>(
         &self,
@@ -112,7 +111,8 @@ impl<'a, T: RealField> SamplingClock<'a, T> {
     {
         ExposureCourse {
             tracers,
-            times: self.offsets,
+            origin: self.origin,
+            offsets: self.offsets,
         }
     }
 }

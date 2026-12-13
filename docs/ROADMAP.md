@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.15**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.16**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -32,7 +32,8 @@ for independent scenarios, including parallel futures.
 The fifteenth increment adds [typed sampling clocks](response-course.md),
 preserves single positive panel effects and reduces the synchronous
 [decline scan cost](response-audit.md).
-Next [minor], bound the longest run of scheduled readouts meeting a
+The sixteenth increment verifies [input and turnover identity](adr/0011-course-and-turnover-identity.md).
+Next [minor], qualify fused panel parity on the registry provider, then bound the longest run of scheduled readouts meeting a
 declared threshold within each scenario, without interpolation.
 The [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
