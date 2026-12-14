@@ -1,5 +1,17 @@
 # Response qualification · 0.7 series
 
+## 0.7.0-alpha.17 · provider cohort
+
+Core and the response adapter now resolve one Asclepius 0.6 on
+Aequitas 0.11, Eunomia 0.13 and Horae 0.6. With two least positive
+subnormal effects and one zero, the registry panel method returned
+`UnresolvedPositiveResponse` on Asclepius 0.5. It now returns twice
+the least positive value, matching the fused adapter in both precisions.
+Eunomia 0.13 rounds unit conversions once against the exact coefficient,
+so single-precision 18 100 nM stores the correctly rounded 0.0181 mol/m³,
+one ulp above the previous double rounding. The direct adapter passes the
+fit's quantities unchanged; no unit bridge remains.
+
 ## 0.7.0-alpha.16 · input and assay identity
 
 On alpha.15, `ResponseScenarios::new` accepted two schedules separated

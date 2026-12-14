@@ -12,7 +12,7 @@ pub enum PanelError<'s, T> {
 
 /// Expected independent kill for the observed monotherapies using the
 /// same fused Asclepius fold as modeled courses. Preserves subnormal
-/// inputs that can disappear in the registry 0.5 survival product.
+/// inputs, as `CellKillPanel::expected_kill` now does on Asclepius 0.6.
 ///
 /// # Errors
 /// Returns the first evidence error before composition or a provider error.

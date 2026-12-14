@@ -74,7 +74,10 @@ fn panel<T: RealField>(least: T) {
     let (registry, fused) =
         info_span!("act").in_scope(|| (reference.expected_kill(), expected_kill(&reference)));
     info_span!("assert").in_scope(|| {
-        assert_eq!(registry, Err(BlissError::UnresolvedPositiveResponse));
+        // Both paths now compose through Asclepius 0.6, which keeps the
+        // exact union of two least positive effects. The registry method
+        // reported `UnresolvedPositiveResponse` on Asclepius 0.5.
+        assert_eq!(registry.unwrap().into_base(), least + least);
         assert_eq!(fused.unwrap().into_base(), least + least);
         let mut regular = observations([
             T::ONE.scale_binary(-1),

@@ -17,8 +17,7 @@ moirai-stream = { git = "https://github.com/ryancinsight/Moirai", rev = "c910832
 futures-util = { version = "0.3", default-features = false }
 panacea-core = { path = "../panacea-core", features = ["pharmacodynamics"] }
 aequitas.workspace = true
-provider-units = { package = "aequitas", version = "=0.6.0", default-features = false }
-asclepius = { git = "https://github.com/ryancinsight/asclepius", rev = "4418c1318b1f1d0c826c0404a140b9e02defe408", version = "=0.6.0", default-features = false }
+asclepius.workspace = true
 eunomia.workspace = true
 
 [dev-dependencies]

@@ -28,17 +28,12 @@ uncertainty, clinical efficacy and synergy remain outside this model.
 The [response course](response-course.md) evaluates the same fixed fit
 at a series of modeled concentrations.
 
-Asclepius 0.6.0 is pending publication. The adapter is a non-publishable
-workspace member pinned to Git. Keeping the pin here preserves the registry
-graph of panacea-core and avoids copying a response law. Core uses Aequitas
-0.5 and Asclepius 0.5 for Bliss. The direct provider requires Aequitas 0.6.
-At that seam both Aequitas versions use mol/m³ for concentration and one
-for dimensionless values. Reconstruct those quantities from the same
-Eunomia scalar without rescaling or changing precision. The [typed bridge](../crates/panacea-response/src/direct/units.rs)
-checks both unit scales at compile time and tests micromoles per liter
-in both precisions. Move to one
-registry graph after compatible Asclepius, Aequitas and PK dependencies
-are available and their public types have been qualified together.
+Core and the adapter share one registry graph: Asclepius 0.6, Aequitas
+0.11, Eunomia 0.13 and Horae 0.6. The adapter passes the fit's own
+Aequitas concentration and dimensionless Hill slope to the provider, so
+no unit bridge or rescaling sits between them. The adapter remains a
+non-publishable workspace member because its Moirai stages are pinned
+to Git.
 
 ## Independent software reference
 

@@ -105,7 +105,10 @@ fn real_sources_round_trip_without_losing_roles_or_fields() {
                     .reference_value()
                     .into_base()
                     .to_bits(),
-                (18_100.0_f32 * 1e-6_f32).to_bits()
+                // Eunomia 0.13 applies the exact nM coefficient and rounds once,
+                // giving the correctly rounded 0.0181 mol/m³. The f32 product
+                // below 0.13 rounded 1e-6 first and landed one ulp low.
+                0.018_1_f32.to_bits()
             );
         });
     });

@@ -113,10 +113,10 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
     /// The expectation refers to the combination of the recorded monotherapy exposures.
     ///
     /// A single positive effect among controls is returned exactly.
-    /// For two or more positive effects, registry Asclepius 0.5 rounds
-    /// the survival product. Small effects can lose relative accuracy
-    /// or disappear. For the same fused strategy
-    /// as modeled courses, use `panacea_response::expected_kill` on this panel.
+    /// For two or more positive effects, Asclepius 0.6 accumulates the
+    /// union with one fused rounding per step, so positive effects never
+    /// vanish. For the same fused strategy as modeled courses, use
+    /// `panacea_response::expected_kill` on this panel.
     ///
     /// # Errors
     /// Returns the first failing assay or observation check, or a numerical diagnostic

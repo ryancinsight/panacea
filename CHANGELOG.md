@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0-alpha.17
+
+### Breaking
+
+- [minor] Require Eunomia 0.13, Aequitas 0.11, Horae 0.6 and Asclepius
+  0.6. Their scalar bounds and quantity, instant and response types appear
+  in the public API, so callers must resolve the same versions. Bliss
+  panels in panacea-core now use the Asclepius 0.6 composition that
+  panacea-response already used.
+
+### Changed
+
+- [patch] Pass the fit's own concentration and Hill slope to the direct
+  Asclepius law. The Aequitas 0.5/0.6 unit bridge and its second Aequitas
+  dependency are removed.
+- [patch] Registry Bliss panels keep the union of two least positive
+  subnormal effects instead of reporting `UnresolvedPositiveResponse`.
+  Single-precision ChEMBL nanomolar values are correctly rounded once:
+  18 100 nM gives `0.0181_f32` mol/m³, one ulp above the 0.12 result.
+
 ## 0.7.0-alpha.16
 
 ### Breaking

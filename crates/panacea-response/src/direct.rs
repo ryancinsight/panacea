@@ -8,8 +8,6 @@ use panacea_core::{
     EvidenceKind,
     pd::{CellKillAgent, CellKillFit, CellKillObservation, FitError},
 };
-mod units;
-use units::{concentration, slope};
 
 /// Failure preparing a direct response model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,9 +37,7 @@ pub(crate) struct Curve<T: RealField> {
 impl<T: RealField> Curve<T> {
     #[inline]
     pub(crate) fn fraction(&self, exposure: MolarConcentration<T>) -> Result<T, HillError> {
-        self.law
-            .evaluate(concentration(exposure))
-            .map(Probability::get)
+        self.law.evaluate(exposure).map(Probability::get)
     }
 }
 
@@ -55,8 +51,7 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
         let midpoint = fit.point_ec50().map_err(DirectError::Fit)?;
         let ceiling = Probability::new(fit.maximum.value.into_base())
             .map_err(|_| DirectError::Fit(FitError::Maximum))?;
-        let law = Hill::new(concentration(midpoint), slope(fit.hill.value), ceiling)
-            .map_err(DirectError::Law)?;
+        let law = Hill::new(midpoint, fit.hill.value, ceiling).map_err(DirectError::Law)?;
         Ok(Self { fit, law })
     }
 
