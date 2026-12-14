@@ -16,21 +16,38 @@ pub mod stages;
 pub struct MaximumDecline<'s, T: RealField> {
     /// Inclusive schedule indices requested.
     pub window: [usize; 2],
+    /// First scenario attaining the native maximum.
     pub scenario_id: &'s str,
     /// Earlier and later sample indices in the original schedule.
     pub indices: [usize; 2],
     /// Corresponding elapsed durations from the common input.
     pub offsets: [Time<T>; 2],
+    /// Native maximum drop, earlier minus later, clamped at zero.
     pub decline: Dimensionless<T>,
+    /// Outward lower bound on the maximum at represented inputs.
     pub lower: Dimensionless<T>,
+    /// Outward upper bound on the maximum at represented inputs.
     pub upper: Dimensionless<T>,
 }
 
 /// First bad index, invalid ordering or failed in-window sample.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum DeclineError<'s, T: RealField> {
-    Index { index: usize, len: usize },
-    InvalidWindow { first: usize, last: usize },
+    /// A window endpoint lies outside the shared schedule.
+    Index {
+        /// First window endpoint out of range.
+        index: usize,
+        /// Number of scheduled times.
+        len: usize,
+    },
+    /// The window does not contain two strictly ordered indices.
+    InvalidWindow {
+        /// Requested first index.
+        first: usize,
+        /// Requested last index.
+        last: usize,
+    },
+    /// A sample inside the window failed on some scenario.
     Sample(ScenarioSampleError<'s, T>),
 }
 

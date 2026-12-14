@@ -6,9 +6,13 @@ use eunomia::RealField;
 /// Native extrema with the first scenario attaining each value.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScenarioRange<'s, Q> {
+    /// Smallest native value.
     pub min: Q,
+    /// First scenario attaining the smallest value.
     pub min_id: &'s str,
+    /// Largest native value.
     pub max: Q,
+    /// First scenario attaining the largest value.
     pub max_id: &'s str,
 }
 
@@ -70,13 +74,18 @@ impl<'s, Q: Copy + PartialOrd> ScenarioRange<'s, Q> {
 /// different scenarios and must not be joined into a synthetic path.
 #[derive(Clone, Copy, Debug)]
 pub struct ScenarioEnvelope<'s, T: RealField, const N: usize> {
+    /// Zero-based position in the shared schedule.
     pub index: usize,
+    /// Scheduled duration from the common input event.
     pub elapsed: Time<T>,
+    /// Range of each agent's modeled concentration across scenarios.
     pub concentrations: [ScenarioRange<'s, MolarConcentration<T>>; N],
+    /// Range of the native combination prediction across scenarios.
     pub fraction_killed: ScenarioRange<'s, Dimensionless<T>>,
-    /// Outward response bounds at represented concentrations under the
-    /// arithmetic assumptions of the direct and joint interval APIs.
+    /// Outward lower response bound at represented concentrations under
+    /// the arithmetic assumptions of the direct and joint interval APIs.
     pub lower: Dimensionless<T>,
+    /// Outward upper response bound under the same assumptions.
     pub upper: Dimensionless<T>,
 }
 
