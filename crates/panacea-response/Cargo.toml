@@ -12,8 +12,8 @@ publish = false
 stages = ["dep:moirai-iter"]
 
 [dependencies]
-moirai-iter = { git = "https://github.com/ryancinsight/Moirai", rev = "60493ecb71dbff2ff3c9c53632881da4ab0156f5", version = "=0.12.0", default-features = false, optional = true }
-moirai-stream = { git = "https://github.com/ryancinsight/Moirai", rev = "60493ecb71dbff2ff3c9c53632881da4ab0156f5", version = "=0.12.0", default-features = false }
+moirai-iter = { git = "https://github.com/ryancinsight/Moirai", rev = "efbcafd6c7c693481336e97da57f815d97a79179", version = "0.12.0", default-features = false, optional = true }
+moirai-stream = { git = "https://github.com/ryancinsight/Moirai", rev = "efbcafd6c7c693481336e97da57f815d97a79179", version = "0.12.0", default-features = false }
 futures-util = { version = "0.3", default-features = false }
 panacea-core = { path = "../panacea-core", features = ["pharmacodynamics"] }
 aequitas.workspace = true
