@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.7.0-alpha.17
+
+### Breaking
+
+- [minor] Require Eunomia 0.13, Aequitas 0.11, Horae 0.6 and Asclepius
+  0.6. Their scalar bounds and quantity, instant and response types appear
+  in the public API, so callers must resolve the same versions. Bliss
+  panels in panacea-core now use the Asclepius 0.6 composition that
+  panacea-response already used.
+- [minor] Use the published Asclepius 0.6 Hill law over molar
+  concentration with a validated `HillSlope`. Its separate `HillError` is
+  gone, so Panacea reports one Asclepius error family:
+  `DirectError<'source, T>::Law` carries `InvalidValue<T>`;
+  `DirectCellKill::predict`, `IntervalError<T>::{Lower, Upper}` and
+  `SampleFailure::Response` carry `ResponseError<T>`. A rejected
+  concentration is `InvalidValue` of kind `HillObservation` with the
+  rejected scalar, and a lost positive effect is
+  `UnresolvedPositive { kind: Probability }`. `DirectError` and
+  `IntervalError` are now generic over the scalar and implement
+  `PartialEq` but no longer `Eq`.
+
+### Changed
+
+- [patch] Require Eunomia 0.13.1 as the floor. From 0.12.2 through 0.13.0
+  Eunomia evaluated complex float products up to 19 times slower; 0.13.1
+  restores them.
+- [patch] Resolve Asclepius 0.6.0 and Horae 0.6.0 from crates.io and
+  regenerate the lockfile; the Asclepius Git revision is gone.
+- [patch] Pass the fit's own concentration and Hill slope to the direct
+  Asclepius law. The Aequitas 0.5/0.6 unit bridge and its second Aequitas
+  dependency are removed.
+- [patch] Registry Bliss panels keep the union of two least positive
+  subnormal effects instead of reporting `UnresolvedPositiveResponse`.
+  Single-precision ChEMBL nanomolar values are correctly rounded once:
+  18 100 nM gives `0.0181_f32` mol/m³, one ulp above the 0.12 result.
+- [patch] Track prometheus-kinetics at its eunomia 0.13 merge commit with a
+  caret requirement; the `=0.1.0` pin on the old revision is gone, so the
+  workspace resolves one Eunomia.
+
 ## 0.7.0-alpha.16
 
 ### Breaking

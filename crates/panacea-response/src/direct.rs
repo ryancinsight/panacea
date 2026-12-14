@@ -1,47 +1,50 @@
-use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration};
+use aequitas::systems::si::{
+    dimensions,
+    quantities::{Dimensionless, MolarConcentration},
+};
 use asclepius::{
-    BiologicalResponse, Probability,
-    response::pharmacology::{Hill, HillError},
+    BiologicalResponse, HillSlope, InvalidValue, Probability, ResponseError,
+    response::pharmacology::Hill,
 };
 use eunomia::RealField;
 use panacea_core::{
     EvidenceKind,
     pd::{CellKillAgent, CellKillFit, CellKillObservation, FitError},
 };
-mod units;
-use units::{concentration, slope};
 
 /// Failure preparing a direct response model.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DirectError<'source> {
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum DirectError<'source, T> {
     /// The assay evidence failed qualification.
     Fit(FitError<'source>),
-    /// The provider rejected the shape parameters.
-    Law(HillError),
+    /// The provider rejected a shape parameter, reported with its value
+    /// kind, rejected scalar and violated constraint.
+    Law(InvalidValue<T>),
 }
+
+/// The one Asclepius Hill law instantiated over molar concentration.
+type ConcentrationHill<T> = Hill<T, dimensions::MolarConcentration>;
 
 /// A validated, reusable Hill curve borrowing the complete assay fit.
 #[derive(Clone, Copy, Debug)]
 pub struct DirectCellKill<'fit, 'source, T: RealField> {
     fit: &'fit CellKillFit<'fit, 'source, T>,
-    law: Hill<T>,
+    law: ConcentrationHill<T>,
 }
 
 /// Validated numerical parameters, separated from borrowed assay records
 /// for use by owned futures. Asclepius still evaluates every prediction.
 #[derive(Clone, Copy)]
 pub(crate) struct Curve<T: RealField> {
-    law: Hill<T>,
+    law: ConcentrationHill<T>,
     pub(crate) midpoint: MolarConcentration<T>,
     pub(crate) ceiling: T,
 }
 
 impl<T: RealField> Curve<T> {
     #[inline]
-    pub(crate) fn fraction(&self, exposure: MolarConcentration<T>) -> Result<T, HillError> {
-        self.law
-            .evaluate(concentration(exposure))
-            .map(Probability::get)
+    pub(crate) fn fraction(&self, exposure: MolarConcentration<T>) -> Result<T, ResponseError<T>> {
+        self.law.evaluate(exposure).map(Probability::get)
     }
 }
 
@@ -51,12 +54,12 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
     /// # Errors
     /// Returns the evidence or provider rejection for an invalid fit.
     #[inline]
-    pub fn new(fit: &'fit CellKillFit<'fit, 'source, T>) -> Result<Self, DirectError<'source>> {
+    pub fn new(fit: &'fit CellKillFit<'fit, 'source, T>) -> Result<Self, DirectError<'source, T>> {
         let midpoint = fit.point_ec50().map_err(DirectError::Fit)?;
         let ceiling = Probability::new(fit.maximum.value.into_base())
             .map_err(|_| DirectError::Fit(FitError::Maximum))?;
-        let law = Hill::new(concentration(midpoint), slope(fit.hill.value), ceiling)
-            .map_err(DirectError::Law)?;
+        let slope = HillSlope::from_dimensionless(fit.hill.value).map_err(DirectError::Law)?;
+        let law = Hill::new(midpoint, slope, ceiling).map_err(DirectError::Law)?;
         Ok(Self { fit, law })
     }
 
@@ -90,7 +93,7 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
     pub fn predict(
         &self,
         exposure: MolarConcentration<T>,
-    ) -> Result<CellKillObservation<'source, T>, HillError> {
+    ) -> Result<CellKillObservation<'source, T>, ResponseError<T>> {
         let fraction = self.curve().fraction(exposure)?;
         Ok(CellKillObservation {
             agent: self.fit.agent,

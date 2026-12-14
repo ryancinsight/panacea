@@ -32,7 +32,7 @@ With exactly one positive effect the union equals that effect, including
 a positive subnormal. Returning this identity avoids cancellation from
 rounding a complement twice. A malformed later record still fails.
 
-With multiple positive effects Asclepius 0.5.0 uses the statically dispatched
+With multiple positive effects Asclepius 0.6.0 uses the statically dispatched
 IndependentInsults strategy over a fixed-size stack array of validated
 probabilities. Aequitas owns the exposure and dimensionless outcome
 quantities. Eunomia owns the native precision. Panacea validates and
@@ -41,27 +41,27 @@ enzyme turnover and half-effect concentration describe distinct
 endpoints. The calculation gives an independence reference at the
 recorded exposures.
 
-For IEEE round-to-nearest arithmetic, each subtraction or multiplication
-in the provider has absolute error at most half of machine epsilon on
-the unit interval. Multiplication on that interval propagates at most
-the sum of its operands' absolute errors. The forward error relative
-to the exact effect of the represented inputs is therefore bounded by
-$(2N+1)\epsilon/2$. Near zero, the rounded survival product can equal one
-even when the exact product is smaller. The coupling reports an explicit
-diagnostic when positive marginal effects produce zero expected kill at
-the selected precision.
+The provider accumulates the union as $h + (1-h)\ell$ with
+$h = \max(c, p)$ and $\ell = \min(c, p)$, starting from zero, instead
+of subtracting a rounded survival product from one. For IEEE
+round-to-nearest arithmetic on the unit interval, the rounded
+complement and the fused result each add at most half of machine
+epsilon in absolute error, and each step propagates an earlier error
+with a factor of at most one. The forward error relative to the exact
+effect of the represented inputs is therefore at most $(N-1)\epsilon$,
+within the earlier $(2N+1)\epsilon/2$ bound. Every step is at least
+its larger input, so positive effects cannot produce zero expected
+kill. The `UnresolvedPositiveResponse` diagnostic remains as a guard.
 
-For [joint exposure intervals](joint-exposure.md), the separate workspace
-adapter uses the pinned Asclepius 0.6.0 source. Its pairwise independent
-response preserves small effects and supports a per-step error bound.
+[Joint exposure intervals](joint-exposure.md) use the same pairwise
+independent response and its per-step error bound.
 
 For observations, use `panacea_response::expected_kill(&panel)` to
 select the same fused strategy as modeled trajectories. Both paths
 validate the same panel through panacea-core. With two least positive
-subnormal effects and one zero, the fused result is twice the least
-positive value. The 0.5 registry method returns
-`BlissError::UnresolvedPositiveResponse`. Even a nonzero result from
-that method can have large relative error near zero.
+subnormal effects and one zero, both paths return twice the least
+positive value. On Asclepius 0.5 the registry method returned
+`BlissError::UnresolvedPositiveResponse` there.
 
 ## Independent verification
 

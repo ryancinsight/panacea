@@ -52,19 +52,9 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aequitas"
-version = "0.5.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa1c7df9ce6ddf18b2f205cc24a2d9ce665434362dd015453b63f02283c3f619"
-dependencies = [
- "eunomia",
- "typenum",
-]
-
-[[package]]
-name = "aequitas"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b4aedc326da884bc86b113c379d5a3e723f376380d6ce16e38ada4b97dade6eb"
+checksum = "f6e3faed630fb2e7b938e5aea5164ac71cfb2a562ee6935e810d930ac2e18c7a"
 dependencies = [
  "eunomia",
  "typenum",
@@ -81,20 +71,11 @@ dependencies = [
 
 [[package]]
 name = "asclepius"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b33b6484801027b9316a0ee5f8864ec934d9847e235c2f78e1b8dac0f620594f"
-dependencies = [
- "aequitas 0.5.0",
- "eunomia",
-]
-
-[[package]]
-name = "asclepius"
 version = "0.6.0"
-source = "git+https://github.com/ryancinsight/asclepius?rev=4418c1318b1f1d0c826c0404a140b9e02defe408#4418c1318b1f1d0c826c0404a140b9e02defe408"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b0a37098f7df061893b8706e42387883755676b0a6aecc39675c0dc2e972060e"
 dependencies = [
- "aequitas 0.6.0",
+ "aequitas",
  "eunomia",
 ]
 
@@ -181,9 +162,9 @@ dependencies = [
 
 [[package]]
 name = "eunomia"
-version = "0.12.2"
+version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d09cfdfe8586366cc329f4726cd465bec1e00c82f781e9d0d9d97f5679654b76"
+checksum = "894fe6d85758f5dbb15253b8b319e4ae52dfc1ae0c349d09749cbc87f3997f4a"
 dependencies = [
  "bytemuck",
  "libm",
@@ -283,11 +264,11 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "horae-time"
-version = "0.4.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fbe6cf53dba3b6524581c792ef625e83960986af6a532cee2242da2764e8e32f"
+checksum = "aa7f11277debf3fc0ed281f163fd1d3401c5db8bb01e77949ce5dcc73fd8bbb1"
 dependencies = [
- "aequitas 0.5.0",
+ "aequitas",
  "eunomia",
 ]
 
@@ -316,10 +297,11 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "leto"
-version = "0.52.2"
-source = "git+https://github.com/ryancinsight/leto#8bf7d38df7f5b9fdc974f2e5203a982a18a5538e"
+version = "0.53.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "241e56733b7e11d1db6d7aeecd1e9bb7ace2907e64ac605b128714ae237a0a57"
 dependencies = [
- "aequitas 0.5.0",
+ "aequitas",
  "eunomia",
  "serde",
  "thiserror",
@@ -602,9 +584,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-compartment-verification"
-version = "0.7.0-alpha.16"
+version = "0.7.0-alpha.17"
 dependencies = [
- "aequitas 0.5.0",
+ "aequitas",
  "eunomia",
  "horae-time",
  "panacea-core",
@@ -615,10 +597,10 @@ dependencies = [
 
 [[package]]
 name = "panacea-core"
-version = "0.7.0-alpha.16"
+version = "0.7.0-alpha.17"
 dependencies = [
- "aequitas 0.5.0",
- "asclepius 0.5.0",
+ "aequitas",
+ "asclepius",
  "eunomia",
  "horae-time",
  "libm",
@@ -633,11 +615,10 @@ dependencies = [
 
 [[package]]
 name = "panacea-response"
-version = "0.7.0-alpha.16"
+version = "0.7.0-alpha.17"
 dependencies = [
- "aequitas 0.5.0",
- "aequitas 0.6.0",
- "asclepius 0.6.0",
+ "aequitas",
+ "asclepius",
  "eunomia",
  "futures-executor",
  "futures-util",
@@ -668,9 +649,9 @@ dependencies = [
 [[package]]
 name = "prometheus-kinetics"
 version = "0.1.0"
-source = "git+https://github.com/ryancinsight/prometheus?rev=90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978#90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978"
+source = "git+https://github.com/ryancinsight/prometheus?rev=a7e6b3019764e7ac9e6457575383eaf48f52125b#a7e6b3019764e7ac9e6457575383eaf48f52125b"
 dependencies = [
- "aequitas 0.5.0",
+ "aequitas",
  "eunomia",
  "horae-time",
  "leto",

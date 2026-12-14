@@ -34,7 +34,7 @@ pub enum CombinationError<T> {
         /// Agent whose endpoint failed.
         agent: usize,
         /// Failure from the direct exposure interval.
-        source: IntervalError,
+        source: IntervalError<T>,
     },
     /// The combination provider rejected a partial independent fold.
     Provider {

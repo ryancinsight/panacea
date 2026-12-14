@@ -245,10 +245,11 @@ fn edges<T: RealField + UnitScalar>(least: T) {
             ([zero; 3], Ok(zero)),
             ([half, zero, zero], Ok(half)),
             ([half, one, least], Ok(one)),
-            (
-                [least, least, zero],
-                Err(BlissError::UnresolvedPositiveResponse),
-            ),
+            // Asclepius 0.6 accumulates the union `h + (1 - h) * l` instead of
+            // subtracting the rounded survival product from one, so two least
+            // positive effects keep their exact union. Asclepius 0.5 lost them
+            // and this case reported `UnresolvedPositiveResponse`.
+            ([least, least, zero], Ok(least + least)),
             ([T::EPSILON, zero, zero], Ok(T::EPSILON)),
             ([one, one, one], Ok(one)),
         ]

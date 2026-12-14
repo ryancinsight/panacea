@@ -1,4 +1,23 @@
-# Checklist · 0.7.0-alpha.16
+# Checklist · 0.7.0-alpha.17
+
+Source baseline [0.7.0-alpha.16](https://github.com/ryancinsight/panacea/commit/16ae437c045ddc80929ffc63c532b217b6a8a9c2).
+
+## Provider cohort
+
+- [x] [minor] Require Eunomia 0.13, Aequitas 0.11, Horae 0.6 and one
+  Asclepius 0.6 in core and the response adapter. Remove the unit bridge.
+- [x] [patch] Re-pin registry Bliss subnormal unions and single-precision
+  ChEMBL unit conversions to the corrected provider results.
+- [x] [minor] Port the direct adapter to the published Asclepius 0.6
+  `Hill<T, MolarConcentration>` and `HillSlope`, and report one
+  `InvalidValue<T>`/`ResponseError<T>` family in direct, interval and
+  course errors.
+- [x] [patch] Regenerate the lockfile from crates.io on Asclepius 0.6.0,
+  Horae 0.6.0 and the Eunomia 0.13.1 floor.
+- [x] [patch] Move the compartment verification consumer to a Prometheus
+  revision on the same cohort.
+
+## 0.7.0-alpha.16
 
 Source baseline [0.7.0-alpha.15](https://github.com/ryancinsight/panacea/commit/8472581eccfab6b7350eadb5bb7031f7b509d4ae).
 

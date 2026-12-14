@@ -129,10 +129,25 @@ fn replay<T: RealField + UnitScalar>() {
         (rejected, exposures, lost)
     });
     info_span!("assert").in_scope(|| {
-        use asclepius::response::pharmacology::HillError;
+        use asclepius::{ResponseError, ValueConstraint, ValueKind};
         assert_eq!(rejected, DirectError::Fit(FitError::Hill));
-        assert_eq!(exposures, [HillError::Exposure; 3]);
-        assert_eq!(lost, HillError::UnresolvedPositive);
+        // Each rejected concentration is reported in mol/m³ with its role
+        // and violated domain. The rejected scalar is returned unchanged.
+        for (error, invalid) in exposures.into_iter().zip([-T::ONE, T::NAN, T::INFINITY]) {
+            let ResponseError::InvalidValue(source) = error else {
+                panic!("{error:?} is not an invalid observation");
+            };
+            assert_eq!(source.kind(), ValueKind::HillObservation);
+            assert_eq!(source.constraint(), ValueConstraint::FiniteNonNegative);
+            let value = *source.value();
+            assert!(value == invalid || (value.is_nan() && invalid.is_nan()));
+        }
+        assert_eq!(
+            lost,
+            ResponseError::UnresolvedPositive {
+                kind: ValueKind::Probability
+            }
+        );
         // One borrow plus the three validated parameter scalars, allowing
         // the target ABI to supply any required padding.
         assert_eq!(

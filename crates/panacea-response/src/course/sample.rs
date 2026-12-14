@@ -1,5 +1,5 @@
 use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration, Time};
-use asclepius::{ResponseError, response::pharmacology::HillError};
+use asclepius::ResponseError;
 use eunomia::RealField;
 use panacea_core::{
     pd::CellKillObservation,
@@ -44,8 +44,8 @@ pub enum SampleFailure<T> {
     Pharmacokinetics(PkError),
     /// A positive concentration would have been mistaken for a control.
     UnresolvedConcentration,
-    /// The direct Hill fit could not resolve this concentration.
-    Response(HillError),
+    /// The direct law rejected the concentration or lost a positive effect.
+    Response(ResponseError<T>),
     /// The independent combination provider failed folding in this agent.
     Combination(ResponseError<T>),
 }
@@ -85,7 +85,7 @@ pub(super) fn fold_sample<T: RealField, V: Copy, F, const N: usize>(
     index: usize,
     elapsed: Time<T>,
     kinetics: impl Fn(usize) -> OneCompartment<T>,
-    project: impl Fn(usize, MolarConcentration<T>) -> Result<(V, F), HillError>,
+    project: impl Fn(usize, MolarConcentration<T>) -> Result<(V, F), ResponseError<T>>,
     combine: impl Fn(F, F) -> Result<F, ResponseError<T>>,
 ) -> Result<([V; N], F), SampleError<T>> {
     let error = |agent, source| SampleError {
