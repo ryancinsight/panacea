@@ -23,8 +23,9 @@
 
 ### Changed
 
-- [patch] Require Eunomia 0.13.1 as the floor. Eunomia 0.13.0 evaluated
-  complex float products about 19 times slower; 0.13.1 restores them.
+- [patch] Require Eunomia 0.13.1 as the floor. From 0.12.2 through 0.13.0
+  Eunomia evaluated complex float products up to 19 times slower; 0.13.1
+  restores them.
 - [patch] Resolve Asclepius 0.6.0 and Horae 0.6.0 from crates.io and
   regenerate the lockfile; the Asclepius Git revision is gone.
 - [patch] Pass the fit's own concentration and Hill slope to the direct
