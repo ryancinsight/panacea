@@ -6,7 +6,9 @@ use panacea_core::pd::{BlissError, CellKillPanel};
 /// Evidence failure or an error from the fused response provider.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PanelError<'s, T> {
+    /// The observed monotherapy panel failed validation.
     Evidence(BlissError<'s, T>),
+    /// The fused Asclepius provider rejected a partial composition.
     Provider(ResponseError<T>),
 }
 

@@ -1,6 +1,7 @@
 //! Direct response models over qualified Panacea assay fits.
 #![no_std]
 #![forbid(unsafe_code)]
+#![deny(missing_docs)]
 
 #[cfg(feature = "stages")]
 extern crate alloc;

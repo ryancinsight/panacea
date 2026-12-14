@@ -15,15 +15,24 @@ use panacea_core::{
 /// Failure validating the product or evaluating one of its two blocks.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum IntervalChangeError<T> {
+    /// The exposure pair or one of its marginals failed validation.
     Domain(PairError),
+    /// Origin columns must match the fits, including the source of a
+    /// reported label.
     AgentMismatch {
+        /// First agent whose origin exposure does not match its fit.
         agent: usize,
     },
+    /// All fits must borrow the same assay record.
     AssayMismatch {
+        /// First agent whose fit borrows a different assay record.
         agent: usize,
     },
+    /// The joint response failed on one of the two blocks.
     Endpoint {
+        /// Zero for the origin block, one for the destination block.
         offset: usize,
+        /// Failure from the joint Bliss evaluation of that block.
         source: CombinationError<T>,
     },
 }
@@ -31,9 +40,13 @@ pub enum IntervalChangeError<T> {
 /// Signed response change over all admitted combinations of concentrations.
 #[derive(Clone, Copy, Debug)]
 pub struct IntervalChange<'r, 's, T: RealField, const N: usize> {
+    /// Original origin and destination exposures with their evidence.
     pub pair: &'r ExposurePair<'r, 's, T, N>,
+    /// Fixed monotherapy fits in agent order.
     pub models: &'r [DirectCellKill<'r, 's, T>; N],
+    /// Inclusive lower bound on destination minus origin.
     pub lower: Dimensionless<T>,
+    /// Inclusive upper bound on destination minus origin.
     pub upper: Dimensionless<T>,
     /// Union-bound guarantee conditional on calibrated marginal levels
     /// for this experiment. Absent if any level is missing.
