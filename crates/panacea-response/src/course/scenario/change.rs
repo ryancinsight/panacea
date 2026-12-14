@@ -6,20 +6,31 @@ use eunomia::RealField;
 /// Signed change in predicted kill, destination minus origin.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PairedChange<'s, T: RealField> {
+    /// Origin and destination schedule indices in subtraction order.
     pub indices: [usize; 2],
     /// Durations from the same input event in subtraction order.
     pub offsets: [Time<T>; 2],
     /// Native differences and the first scenario attaining each extreme.
     pub change: ScenarioRange<'s, Dimensionless<T>>,
-    /// Outward response bounds conditional on represented concentrations.
+    /// Outward lower bound on the change, conditional on represented
+    /// concentrations.
     pub lower: Dimensionless<T>,
+    /// Outward upper bound on the change, conditional on represented
+    /// concentrations.
     pub upper: Dimensionless<T>,
 }
 
 /// Invalid schedule index or a failed path at a requested offset.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PairedChangeError<'s, T: RealField> {
-    Index { index: usize, len: usize },
+    /// A requested index lies outside the shared schedule.
+    Index {
+        /// First requested index out of range.
+        index: usize,
+        /// Number of scheduled times.
+        len: usize,
+    },
+    /// A requested sample failed on some scenario.
     Sample(ScenarioSampleError<'s, T>),
 }
 

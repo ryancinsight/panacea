@@ -12,9 +12,13 @@ use crate::combination::union;
 /// Instantaneous predictions with the complete fixed-fit and PK context.
 #[derive(Clone, Copy, Debug)]
 pub struct ResponseSample<'record, 'source, T: RealField, const N: usize> {
+    /// Fits and schedule this sample was evaluated from.
     pub course: ResponseCourse<'record, 'source, T, N>,
+    /// Zero-based position in the schedule.
     pub index: usize,
+    /// Scheduled duration from the common time origin.
     pub elapsed: Time<T>,
+    /// Direct prediction for each agent at its modeled concentration.
     pub monotherapies: [CellKillObservation<'source, T>; N],
     /// Direct kill for one tracer, independent combination kill otherwise.
     pub fraction_killed: Dimensionless<T>,
@@ -23,19 +27,26 @@ pub struct ResponseSample<'record, 'source, T: RealField, const N: usize> {
 /// A failed sample, including the zero-based clock and agent indices.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SampleError<T: RealField> {
+    /// Zero-based position in the schedule.
     pub index: usize,
+    /// Scheduled duration from the common time origin.
     pub elapsed: Time<T>,
+    /// Agent whose tracer, fit or combination step failed.
     pub agent: usize,
+    /// Stage that failed.
     pub source: SampleFailure<T>,
 }
 
 /// The first unresolved stage for this tracer and time.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum SampleFailure<T> {
+    /// The tracer model could not be evaluated at this time.
     Pharmacokinetics(PkError),
     /// A positive concentration would have been mistaken for a control.
     UnresolvedConcentration,
+    /// The direct Hill fit could not resolve this concentration.
     Response(HillError),
+    /// The independent combination provider failed folding in this agent.
     Combination(ResponseError<T>),
 }
 

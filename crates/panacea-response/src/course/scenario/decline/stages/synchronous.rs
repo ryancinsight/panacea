@@ -1,5 +1,6 @@
 //! The two iterator policies differ only in admission and placement.
-use super::{DeclineResult, Inline, Scan, Scoped, Staged, SyncTask};
+use super::super::Scan;
+use super::{DeclineResult, Inline, Scoped, Staged, SyncTask};
 use eunomia::RealField;
 use moirai_stream::Fold;
 
