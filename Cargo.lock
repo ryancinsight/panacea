@@ -385,7 +385,7 @@ dependencies = [
 [[package]]
 name = "melinoe"
 version = "0.10.2"
-source = "git+https://github.com/ryancinsight/melinoe.git#5d4f089eca2ebeedf76eadc337bcdaef64ab3fe4"
+source = "git+https://github.com/ryancinsight/melinoe.git#02ffe88aec81ebdf9fd5cbff26730bf080e0643d"
 
 [[package]]
 name = "memchr"
@@ -404,8 +404,8 @@ dependencies = [
 
 [[package]]
 name = "mnemosyne-arena"
-version = "0.7.2"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+version = "0.8.0"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 dependencies = [
  "libc",
  "mnemosyne-backend",
@@ -416,7 +416,7 @@ dependencies = [
 [[package]]
 name = "mnemosyne-backend"
 version = "0.6.0"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 dependencies = [
  "mnemosyne-memory-core",
 ]
@@ -424,12 +424,12 @@ dependencies = [
 [[package]]
 name = "mnemosyne-build-util"
 version = "0.2.1"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 
 [[package]]
 name = "mnemosyne-decay"
-version = "0.3.3"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+version = "0.4.0"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 dependencies = [
  "mnemosyne-arena",
  "mnemosyne-backend",
@@ -438,8 +438,8 @@ dependencies = [
 
 [[package]]
 name = "mnemosyne-local"
-version = "0.7.0"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+version = "0.8.0"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 dependencies = [
  "melinoe",
  "mnemosyne-arena",
@@ -453,8 +453,8 @@ dependencies = [
 
 [[package]]
 name = "mnemosyne-memory"
-version = "0.10.2"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+version = "0.11.0"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 dependencies = [
  "mnemosyne-arena",
  "mnemosyne-backend",
@@ -466,13 +466,13 @@ dependencies = [
 
 [[package]]
 name = "mnemosyne-memory-core"
-version = "0.3.0"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+version = "0.3.1"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 
 [[package]]
 name = "mnemosyne-prof"
 version = "0.2.1"
-source = "git+https://github.com/ryancinsight/Mnemosyne.git#2cfaa3007460d71156927c10adddc7f1ab70d6b7"
+source = "git+https://github.com/ryancinsight/Mnemosyne.git#b0732fbf430403fd19a960077161a0556b07a4f1"
 dependencies = [
  "backtrace",
  "mnemosyne-build-util",
@@ -481,8 +481,8 @@ dependencies = [
 
 [[package]]
 name = "moirai-core"
-version = "0.12.0"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+version = "0.12.1"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 dependencies = [
  "bytemuck",
  "libc",
@@ -493,8 +493,8 @@ dependencies = [
 
 [[package]]
 name = "moirai-executor"
-version = "0.12.0"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+version = "0.12.1"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 dependencies = [
  "melinoe",
  "mnemosyne-memory",
@@ -508,7 +508,7 @@ dependencies = [
 [[package]]
 name = "moirai-iter"
 version = "0.12.0"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 dependencies = [
  "futures-core",
  "futures-util",
@@ -525,8 +525,8 @@ dependencies = [
 
 [[package]]
 name = "moirai-pal"
-version = "0.12.1"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+version = "0.12.2"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -545,8 +545,8 @@ dependencies = [
 
 [[package]]
 name = "moirai-scheduler"
-version = "0.12.0"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+version = "0.12.1"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 dependencies = [
  "loom",
  "mnemosyne-memory",
@@ -558,7 +558,7 @@ dependencies = [
 [[package]]
 name = "moirai-stream"
 version = "0.12.0"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 dependencies = [
  "futures-core",
 ]
@@ -566,7 +566,7 @@ dependencies = [
 [[package]]
 name = "moirai-utils"
 version = "0.12.0"
-source = "git+https://github.com/ryancinsight/Moirai?rev=c910832b124547ab21d396ab7e37227abca6439a#c910832b124547ab21d396ab7e37227abca6439a"
+source = "git+https://github.com/ryancinsight/Moirai?rev=efbcafd6c7c693481336e97da57f815d97a79179#efbcafd6c7c693481336e97da57f815d97a79179"
 
 [[package]]
 name = "nu-ansi-term"
