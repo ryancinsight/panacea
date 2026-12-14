@@ -34,6 +34,9 @@
   subnormal effects instead of reporting `UnresolvedPositiveResponse`.
   Single-precision ChEMBL nanomolar values are correctly rounded once:
   18 100 nM gives `0.0181_f32` mol/m³, one ulp above the 0.12 result.
+- [patch] Track prometheus-kinetics at its eunomia 0.13 merge commit with a
+  caret requirement; the `=0.1.0` pin on the old revision is gone, so the
+  workspace resolves one Eunomia.
 
 ## 0.7.0-alpha.16
 
