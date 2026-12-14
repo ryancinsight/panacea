@@ -32,7 +32,7 @@ pub enum CombinationError<T> {
     Endpoint {
         region: usize,
         agent: usize,
-        source: IntervalError,
+        source: IntervalError<T>,
     },
     Provider {
         region: usize,

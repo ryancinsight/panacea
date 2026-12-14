@@ -6,7 +6,7 @@ use aequitas::{
     },
     unit::{Prefixed, Quotient, prefixes::Micro},
 };
-use asclepius::response::pharmacology::HillError;
+use asclepius::{ResponseError, ValueKind};
 use eunomia::{RealField, UnitScalar};
 use panacea_core::{
     EvidenceKind,
@@ -296,7 +296,13 @@ fn extremes<T: RealField>(least: T) {
     let times = [zero, one, T::from_integer(4096)].map(Time::from_base);
     for (j, index, source) in [
         (1, 2, SampleFailure::UnresolvedConcentration),
-        (2, 0, SampleFailure::Response(HillError::UnresolvedPositive)),
+        (
+            2,
+            0,
+            SampleFailure::Response(ResponseError::UnresolvedPositive {
+                kind: ValueKind::Probability,
+            }),
+        ),
         (
             3,
             0,

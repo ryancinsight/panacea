@@ -29,9 +29,15 @@ The [response course](response-course.md) evaluates the same fixed fit
 at a series of modeled concentrations.
 
 Core and the adapter share one registry graph: Asclepius 0.6, Aequitas
-0.11, Eunomia 0.13 and Horae 0.6. The adapter passes the fit's own
-Aequitas concentration and dimensionless Hill slope to the provider, so
-no unit bridge or rescaling sits between them. The adapter remains a
+0.11, Eunomia 0.13.1 and Horae 0.6. The adapter instantiates the one
+Asclepius `Hill<T, D>` law over molar concentration and passes the fit's
+own Aequitas concentration and a validated `HillSlope` to it, so no unit
+bridge or rescaling sits between them. Provider failures use the
+Asclepius error family: `DirectError::Law` carries the rejected
+`InvalidValue<T>`, and `predict` returns `ResponseError<T>`, so an
+invalid concentration reports its `HillObservation` value and violated
+domain, and a lost positive effect reports `UnresolvedPositive` for a
+probability. Interval and course failures carry the same type. The adapter remains a
 non-publishable workspace member because its Moirai stages are pinned
 to Git.
 

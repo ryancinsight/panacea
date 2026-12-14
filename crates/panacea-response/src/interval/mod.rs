@@ -17,7 +17,7 @@ pub(crate) struct Effects<T> {
 }
 
 use aequitas::systems::si::quantities::{Dimensionless, MolarConcentration};
-use asclepius::response::pharmacology::HillError;
+use asclepius::ResponseError;
 use eunomia::RealField;
 use panacea_core::pd::{CellKillExposure, CellKillFit, ExposureError};
 
@@ -40,15 +40,15 @@ pub struct ResponseInterval<'record, 'source, T: RealField> {
 }
 
 /// Failure qualifying or propagating a bounded exposure.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum IntervalError {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum IntervalError<T> {
     Exposure(ExposureError),
     /// Registry identity or source-scoped treatment label differs.
     AgentMismatch,
     /// Lower endpoint failed, including an unresolved singleton.
-    Lower(HillError),
+    Lower(ResponseError<T>),
     /// Upper endpoint failed after a successful lower evaluation.
-    Upper(HillError),
+    Upper(ResponseError<T>),
 }
 
 impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
@@ -66,7 +66,7 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
     pub fn predict_interval<'record>(
         &self,
         exposure: &'record CellKillExposure<'source, T>,
-    ) -> Result<ResponseInterval<'record, 'source, T>, IntervalError>
+    ) -> Result<ResponseInterval<'record, 'source, T>, IntervalError<T>>
     where
         'fit: 'record,
     {
@@ -89,7 +89,7 @@ impl<'fit, 'source, T: RealField> DirectCellKill<'fit, 'source, T> {
     pub(crate) fn evaluate_bounds(
         &self,
         [lo, hi]: [MolarConcentration<T>; 2],
-    ) -> Result<Effects<T>, IntervalError> {
+    ) -> Result<Effects<T>, IntervalError<T>> {
         let evaluate = |c| {
             let p = self.predict(c)?.fraction_killed.into_base();
             Ok((p, self.curve().enclose(c, p)))

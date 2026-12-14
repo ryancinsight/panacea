@@ -8,8 +8,12 @@ Source baseline [0.7.0-alpha.16](https://github.com/ryancinsight/panacea/commit/
   Asclepius 0.6 in core and the response adapter. Remove the unit bridge.
 - [x] [patch] Re-pin registry Bliss subnormal unions and single-precision
   ChEMBL unit conversions to the corrected provider results.
-- [ ] [patch] Regenerate the lockfile from crates.io once Asclepius 0.6.0
-  and Horae 0.6.0 publish.
+- [x] [minor] Port the direct adapter to the published Asclepius 0.6
+  `Hill<T, MolarConcentration>` and `HillSlope`, and report one
+  `InvalidValue<T>`/`ResponseError<T>` family in direct, interval and
+  course errors.
+- [x] [patch] Regenerate the lockfile from crates.io on Asclepius 0.6.0,
+  Horae 0.6.0 and the Eunomia 0.13.1 floor.
 - [ ] [patch] Move the compartment verification consumer to a Prometheus
   revision on the same cohort.
 

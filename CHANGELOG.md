@@ -9,9 +9,24 @@
   in the public API, so callers must resolve the same versions. Bliss
   panels in panacea-core now use the Asclepius 0.6 composition that
   panacea-response already used.
+- [minor] Use the published Asclepius 0.6 Hill law over molar
+  concentration with a validated `HillSlope`. Its separate `HillError` is
+  gone, so Panacea reports one Asclepius error family:
+  `DirectError<'source, T>::Law` carries `InvalidValue<T>`;
+  `DirectCellKill::predict`, `IntervalError<T>::{Lower, Upper}` and
+  `SampleFailure::Response` carry `ResponseError<T>`. A rejected
+  concentration is `InvalidValue` of kind `HillObservation` with the
+  rejected scalar, and a lost positive effect is
+  `UnresolvedPositive { kind: Probability }`. `DirectError` and
+  `IntervalError` are now generic over the scalar and implement
+  `PartialEq` but no longer `Eq`.
 
 ### Changed
 
+- [patch] Require Eunomia 0.13.1 as the floor. Eunomia 0.13.0 evaluated
+  complex float products about 19 times slower; 0.13.1 restores them.
+- [patch] Resolve Asclepius 0.6.0 and Horae 0.6.0 from crates.io and
+  regenerate the lockfile; the Asclepius Git revision is gone.
 - [patch] Pass the fit's own concentration and Hill slope to the direct
   Asclepius law. The Aequitas 0.5/0.6 unit bridge and its second Aequitas
   dependency are removed.

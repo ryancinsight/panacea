@@ -3,7 +3,7 @@ use aequitas::systems::si::{
     quantities::MolarConcentration,
     units::{MicromolePerLiter, MolePerLiter},
 };
-use asclepius::response::pharmacology::HillError;
+use asclepius::{ResponseError, ValueKind};
 use eunomia::{RealField, UnitScalar};
 use panacea_core::{
     CompoundId, ConcentrationUncertainty, EstimateError,
@@ -250,11 +250,15 @@ fn diagnostics<T: RealField>(least: T) {
     info_span!("assert").in_scope(|| {
         assert_eq!(
             error(exposure(least, T::ONE)),
-            IntervalError::Lower(HillError::UnresolvedPositive)
+            IntervalError::Lower(ResponseError::UnresolvedPositive {
+                kind: ValueKind::Probability,
+            })
         );
         assert_eq!(
             error(exposure(T::ZERO, least)),
-            IntervalError::Upper(HillError::UnresolvedPositive)
+            IntervalError::Upper(ResponseError::UnresolvedPositive {
+                kind: ValueKind::Probability,
+            })
         );
         assert_eq!(
             error(exposure(least, T::ZERO)),

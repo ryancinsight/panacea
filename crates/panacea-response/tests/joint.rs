@@ -1,6 +1,6 @@
 //! Disjoint outcome counts and constrained Bliss response through the public API.
 use aequitas::systems::si::quantities::MolarConcentration;
-use asclepius::response::pharmacology::HillError;
+use asclepius::{ResponseError, ValueKind};
 use eunomia::RealField;
 use panacea_core::{
     EvidenceKind,
@@ -261,7 +261,9 @@ fn failures<T: RealField>(least: T) {
             CombinationError::Endpoint {
                 region: 0,
                 agent: 0,
-                source: IntervalError::Lower(HillError::UnresolvedPositive)
+                source: IntervalError::Lower(ResponseError::UnresolvedPositive {
+                    kind: ValueKind::Probability,
+                })
             }
         );
         assert_eq!(
@@ -316,7 +318,9 @@ fn failures<T: RealField>(least: T) {
             CombinationError::Endpoint {
                 region: 1,
                 agent: 1,
-                source: IntervalError::Lower(HillError::UnresolvedPositive)
+                source: IntervalError::Lower(ResponseError::UnresolvedPositive {
+                    kind: ValueKind::Probability,
+                })
             }
         );
     });
