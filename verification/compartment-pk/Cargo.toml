@@ -11,7 +11,7 @@ aequitas.workspace = true
 eunomia.workspace = true
 horae-time.workspace = true
 panacea-core = { path = "../../crates/panacea-core", features = ["compartment-pk"] }
-prometheus-kinetics = { version = "0.1.0", git = "https://github.com/ryancinsight/prometheus", rev = "a7e6b3019764e7ac9e6457575383eaf48f52125b", default-features = false, features = ["std"] }
+prometheus-kinetics = { version = "0.1.0", default-features = false, features = ["std"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
 
