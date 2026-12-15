@@ -107,25 +107,27 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
     /// # Errors
     /// Returns the first failing assay or observation check, or a numerical diagnostic
     /// for an unresolved or invalid expectation.
+    #[inline]
     pub fn expected_kill(&self) -> Result<Dimensionless<T>, BlissError<'source, T>> {
         self.validate()?;
-        // Validation guarantees N >= 2. Reborrow the fractions after all
-        // evidence checks so only the current pair needs stack storage.
-        let first = Probability::from_dimensionless(self.monotherapies[0].fraction_killed)
-            .map_err(|source| BlissError::Provider(source.into()))?;
-        let result = self.monotherapies[1..]
+        // A zero effect leaves the running total unchanged. Filter only
+        // after validating every record, preserving the order of all others.
+        let mut active = self
+            .monotherapies
             .iter()
+            .filter(|r| r.fraction_killed.into_base() > T::ZERO);
+        let Some(first) = active.next() else {
+            return Ok(Dimensionless::from_base(T::ZERO));
+        };
+        let first = Probability::from_dimensionless(first.fraction_killed)
+            .map_err(|source| BlissError::Provider(source.into()))?;
+        let result = active
             .try_fold(first, |total, record| {
                 let next = Probability::from_dimensionless(record.fraction_killed)?;
                 IndependentInsults::<2>.evaluate(&[total, next])
             })
             .map_err(BlissError::Provider)?;
-        if result.get() == T::ZERO
-            && self
-                .monotherapies
-                .iter()
-                .any(|r| r.fraction_killed.into_base() > T::ZERO)
-        {
+        if result.get() == T::ZERO {
             return Err(BlissError::UnresolvedPositiveResponse);
         }
         Ok(result.as_dimensionless())

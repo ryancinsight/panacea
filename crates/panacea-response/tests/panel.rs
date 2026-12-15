@@ -71,22 +71,24 @@ fn panel<T: RealField>(least: T, cases: &[([T; 3], T)]) {
             assert_eq!(core.unwrap().into_base(), expected);
         });
     }
-    let mut invalid = observations([least, T::ZERO, T::ZERO]);
-    invalid[2].uncertainty = Some(" ");
-    let invalid_panel = CellKillPanel {
-        assay: &assay,
-        monotherapies: &invalid,
-    };
-    assert_eq!(
-        invalid_panel.expected_kill(),
-        Err(BlissError::BlankUncertainty { index: 2 })
-    );
-    assert_eq!(
-        expected_kill(&invalid_panel),
-        Err(PanelError::Evidence(BlissError::BlankUncertainty {
-            index: 2
-        }))
-    );
+    for first in [T::ZERO, least, T::ONE] {
+        let invalid = info_span!("arrange", ?first).in_scope(|| {
+            let mut records = observations([first, T::ZERO, T::ZERO]);
+            records[2].uncertainty = Some(" ");
+            records
+        });
+        let panel = CellKillPanel {
+            assay: &assay,
+            monotherapies: &invalid,
+        };
+        let (core, adapter) =
+            info_span!("act").in_scope(|| (panel.expected_kill(), expected_kill(&panel)));
+        info_span!("assert").in_scope(|| {
+            let error = BlissError::BlankUncertainty { index: 2 };
+            assert_eq!(core, Err(error));
+            assert_eq!(adapter, Err(PanelError::Evidence(error)));
+        });
+    }
     let tiny = observations([least, least, T::ZERO]);
     let reference = CellKillPanel {
         assay: &assay,

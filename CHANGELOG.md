@@ -5,8 +5,8 @@
 ### Changed
 
 - [patch] Share the [Bliss panel fold](https://github.com/ryancinsight/panacea/issues/54)
-  across both crates. Use constant scratch space and verify small effects
-  against exact references through panels, courses and interval corners.
+  across both crates. Skip neutral effects after validation, use constant
+  scratch space and verify panels, courses and corners against exact references.
 
 ## 0.7.0-alpha.17
 

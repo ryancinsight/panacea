@@ -39,11 +39,13 @@ quantity and Eunomia scalar types intact.
 
 `panacea_response::expected_kill(&panel)` calls `panel.expected_kill()`
 and translates its errors. Validate all records before composition, even
-after a unit effect. Start with the first probability and feed each
-subsequent record to `IndependentInsults::<2>` in order. Reconstructing
-checked probabilities from the borrowed records costs a second linear
-pass and avoids an N-element scratch array. The fold uses N−1 pair
-calls, constant stack space and no heap. The separate duplicate-agent
+after a unit effect. Zero effects are neutral. Return zero if all
+effects are zero. Otherwise start with the first positive probability
+and feed each subsequent positive effect to `IndependentInsults::<2>`
+in order. Reconstructing checked probabilities from borrowed records
+costs a second linear pass and avoids an N-element scratch array.
+For K positive effects the fold uses max(K−1, 0) pair calls,
+constant stack space and no heap. The separate duplicate-agent
 check still takes up to N(N−1)/2 identity comparisons.
 
 For current total c and next effect p, let h = max(c,p), l = min(c,p).
