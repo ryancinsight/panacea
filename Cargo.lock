@@ -649,7 +649,8 @@ dependencies = [
 [[package]]
 name = "prometheus-kinetics"
 version = "0.1.0"
-source = "git+https://github.com/ryancinsight/prometheus?rev=a7e6b3019764e7ac9e6457575383eaf48f52125b#a7e6b3019764e7ac9e6457575383eaf48f52125b"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dd9b5bf3f60e898c98806645025afac10320219382611c6c76c0e31f22a78388"
 dependencies = [
  "aequitas",
  "eunomia",
