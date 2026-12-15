@@ -27,43 +27,85 @@ $$
 p_{\mathrm{kill}} = 1 - \prod_i(1-p_i).
 $$
 
-Validate every record first. With no positive effects the union is empty.
-With exactly one positive effect the union equals that effect, including
-a positive subnormal. Returning this identity avoids cancellation from
-rounding a complement twice. A malformed later record still fails.
+## Ordered composition
 
-With multiple positive effects Asclepius 0.6.0 uses the statically dispatched
-IndependentInsults strategy over a fixed-size stack array of validated
-probabilities. Aequitas owns the exposure and dimensionless outcome
-quantities. Eunomia owns the native precision. Panacea validates and
-associates the pharmacological observations. Affinity, occupancy,
-enzyme turnover and half-effect concentration describe distinct
-endpoints. The calculation gives an independence reference at the
-recorded exposures.
+For [issue 54](https://github.com/ryancinsight/panacea/issues/54),
+[PR 66](https://github.com/ryancinsight/panacea/pull/66) brought the
+fused Asclepius 0.6 provider to both crates through crates.io. A local
+copy of the arithmetic would create a second rounding contract.
+Documenting the previous split alone would leave a positive response
+unresolved for some inputs. The shared provider keeps the Aequitas
+quantity and Eunomia scalar types intact.
 
-The provider accumulates the union as $h + (1-h)\ell$ with
-$h = \max(c, p)$ and $\ell = \min(c, p)$, starting from zero, instead
-of subtracting a rounded survival product from one. For IEEE
-round-to-nearest arithmetic on the unit interval, the rounded
-complement and the fused result each add at most half of machine
-epsilon in absolute error, and each step propagates an earlier error
-with a factor of at most one. The forward error relative to the exact
-effect of the represented inputs is therefore at most $(N-1)\epsilon$,
-within the earlier $(2N+1)\epsilon/2$ bound. Every step is at least
-its larger input, so positive effects cannot produce zero expected
-kill. The `UnresolvedPositiveResponse` diagnostic remains as a guard.
+`panacea_response::expected_kill(&panel)` calls `panel.expected_kill()`
+and translates its errors. Validate all records before composition, even
+after a unit effect. Zero effects are neutral. Return zero if all
+effects are zero. Otherwise start with the first positive probability
+and feed each subsequent positive effect to `IndependentInsults::<2>`
+in order. Reconstructing checked probabilities from borrowed records
+costs a second linear pass and avoids an N-element scratch array.
+For K positive effects the fold uses max(K−1, 0) pair calls,
+constant stack space and no heap. The separate duplicate-agent
+check still takes up to N(N−1)/2 identity comparisons.
 
-[Joint exposure intervals](joint-exposure.md) use the same pairwise
-independent response and its per-step error bound.
+For current total c and next effect p, let h = max(c,p), l = min(c,p).
+Asclepius computes `fma(round(1 − h), l, h)`. In real arithmetic,
+$1 - (h + (1-h)l) = (1-c)(1-p)$, proving the survival identity by
+induction. Each provider call starts from zero, so its first update
+reproduces the running total exactly. Zero is neutral and one absorbing.
+Under round-to-nearest with gradual underflow the result cannot fall
+below h. A sole positive effect survives exactly. For the least
+subnormal q the exact pair union $2q-q^2$ rounds to $2q$.
+`UnresolvedPositiveResponse` guards a positive panel returning zero.
 
-For observations, use `panacea_response::expected_kill(&panel)` to
-select the same fused strategy as modeled trajectories. Both paths
-validate the same panel through panacea-core. With two least positive
-subnormal effects and one zero, both paths return twice the least
-positive value. On Asclepius 0.5 the registry method returned
-`BlissError::UnresolvedPositiveResponse` there.
+[Joint interval corners](joint-exposure.md#numerical-enclosure) and
+[course samples](response-course.md) use the same ordered pairs.
+Compare native predictions for the same represented marginals. Interval
+bounds additionally include outward rounding. Neither permutation
+invariance beyond a pair nor correctly rounded arbitrary products is
+guaranteed.
+
+Let ε be machine epsilon and y the final computed result. For a pair
+returning r, the rounded complement contributes at most εl/2 and the
+FMA at most εr/2 + q/2. Since l ≤ r ≤ y and the exact update has slope
+1 − p in [0,1], the total absolute error is at most
+$(N-1)(\epsilon y + q/2)$ on represented inputs.
 
 ## Independent verification
+
+The course regression fixes each concentration at EC50 and sets its
+ceiling to twice the desired probability. For marginals a/D and b/D,
+there are aD + (D−a)b killed outcomes among D². Round the integer count
+once and scale by an exact power of two. Both orders of (1,3) test
+overlap at D = 2²⁰ and 2⁴⁰. For (17,53) at D = 2²⁰ and 2⁴⁹ respectively,
+rounding the product before addition would give one ulp too much.
+
+The panel regression uses the six decimal examples in issue 54. To
+regenerate their expected bits, round each input to its native format,
+multiply survival fractions exactly and choose the nearest encoding
+with ties to even. The binary64 conversion below only locates the
+neighborhood for these positive, normal results.
+
+```python
+from fractions import Fraction
+from math import prod
+from struct import pack, unpack
+
+def reference(fmt, effects):
+    width = len(pack(fmt, 0))
+    def bits(x):
+        return int.from_bytes(pack(fmt, x), "big")
+    def value(i):
+        return Fraction(unpack(fmt, i.to_bytes(width, "big"))[0])
+    exact = 1 - prod(1 - value(bits(x)) for x in effects)
+    i = bits(exact)
+    return hex(min((i-1, i, i+1), key=lambda j: (abs(value(j)-exact), j % 2)))
+
+for effects in [(1e-6, 3e-6), (1e-5, 2e-5, 3e-5), (1e-3, 1e-3), (1e-9, 2e-9)]:
+    print(reference(">f", effects))
+for effects in [(1e-12, 5e-13), (1e-17, 1e-17)]:
+    print(reference(">d", effects))
+```
 
 [Pomeroy et al., *Drug independence and the curability of cancer by
 combination chemotherapy*](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588605/)
@@ -102,3 +144,4 @@ to also account for conversion of decimal inputs and outputs.
 Run the verification suite with this command.
 
     cargo test --locked -p panacea-core --features pharmacodynamics --test bliss_response
+    cargo test --locked -p panacea-response --test panel --test course --test joint

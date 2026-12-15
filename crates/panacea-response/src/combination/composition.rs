@@ -4,7 +4,7 @@ use asclepius::{
 };
 use eunomia::RealField;
 
-/// The pinned Asclepius strategy folds pairs left to right, preserving
+/// The Asclepius strategy folds pairs left to right, preserving
 /// a singleton exactly. Folding two at a time lets each intermediate
 /// rounding error enter the enclosure without allocating an agent array.
 #[inline]
