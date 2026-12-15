@@ -7,6 +7,9 @@
 - [patch] Share the [Bliss panel fold](https://github.com/ryancinsight/panacea/issues/54)
   across both crates. Skip neutral effects after validation, use constant
   scratch space and verify panels, courses and corners against exact references.
+- [patch] Take prometheus-kinetics 0.1.0 from crates.io in the compartment-pk
+  verification crate instead of its git revision. The released crate carries
+  the same code.
 
 ## 0.7.0-alpha.17
 
