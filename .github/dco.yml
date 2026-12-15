@@ -1,0 +1,5 @@
+# DCO GitHub App configuration (https://github.com/apps/dco).
+# The repository owner's own commits need no Signed-off-by line; commits
+# from anyone else still do.
+require:
+  members: false
