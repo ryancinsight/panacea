@@ -1,4 +1,18 @@
-# Checklist · 0.7.0-alpha.17
+# Checklist · 0.7.0-alpha.18
+
+Source baseline [0.7.0-alpha.17](https://github.com/ryancinsight/panacea/commit/d53b31eb5ac17e69b734ad6737f0266d252a90de).
+
+- [x] [patch] Complete [Bliss parity](https://github.com/ryancinsight/panacea/issues/54)
+  through one observed-panel fold with constant scratch space. Check
+  binary32 and binary64 against exact products and integer counts through
+  both panel calls, course samples and interval corners.
+
+### Next sprint
+
+- [ ] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+
+## 0.7.0-alpha.17
 
 Source baseline [0.7.0-alpha.16](https://github.com/ryancinsight/panacea/commit/16ae437c045ddc80929ffc63c532b217b6a8a9c2).
 
@@ -28,17 +42,10 @@ Source baseline [0.7.0-alpha.15](https://github.com/ryancinsight/panacea/commit/
 - [x] [patch] Retain a single positive effect exactly after full validation.
 - [x] [patch] Verify directed rounding and compare the allocation-free
   Moirai folds against alpha.13 and alpha.14.
-- [ ] [minor] Complete [provider parity](https://github.com/ryancinsight/panacea/issues/54)
-  after Asclepius publishes its fused law.
 - [x] [minor] Check [input and turnover identity](https://github.com/ryancinsight/panacea/issues/55)
   across scenarios, estimates and uncertainties. Keep one typed SI bridge.
 - [ ] [minor] Adopt the upstream turnover tag when the registry cohort
   supports typed multiplication by the assay concentration.
-
-### Next sprint
-
-- [ ] [minor] Bound the longest run of consecutive scheduled readouts
-  at or above a declared response threshold within each scenario.
 
 ## 0.7.0-alpha.14
 

@@ -59,7 +59,7 @@ the input origin and that the independence assumption is appropriate.
 
 Borrow the schedule, tracer evidence and fixed models. Stream indexed
 samples in native precision. One tracer yields its direct prediction.
-For multiple tracers, fold the same pinned Asclepius independent response
+For multiple tracers, fold the same registry Asclepius independent response
 used by [joint intervals](joint-exposure.md) in agent order. One sample
 uses O(N) storage for N monotherapies, independent of schedule length.
 Do not materialize an agents-by-times matrix or retain solver history.

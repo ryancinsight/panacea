@@ -1,5 +1,45 @@
 # Response qualification · 0.7 series
 
+## 0.7.0-alpha.18 · observed and modeled Bliss parity
+
+[Issue 54](https://github.com/ryancinsight/panacea/issues/54) spans
+two baselines. On [3754186](https://github.com/ryancinsight/panacea/commit/3754186277cd8cd06bea43377efdec1ce8d42d78)
+the original tests pass because they expect the core error for two least
+subnormals and a control. Replaying the corrected assertions on that
+source fails with `UnresolvedPositiveResponse`. For binary32 effects
+(1e−6, 0, 3e−6) core gives 3.993511e−6 against 3.9999973e−6 from the
+[exact rational reference](bliss-response.md#independent-verification).
+The adapter matches the reference. On [d53b31e](https://github.com/ryancinsight/panacea/commit/d53b31eb5ac17e69b734ad6737f0266d252a90de)
+both routes already pass after [PR 66](https://github.com/ryancinsight/panacea/pull/66).
+The remaining duplication was in the observed-panel traversal.
+
+The shared fold passes all six issue fixtures and both orders of the
+integer-count pairs in binary32 and binary64. The latter compare the
+course sample, both interval corners and both panel calls on the same
+represented monotherapies. The core test distinguishes ordered rounding
+at a tie and its neighbors. Evidence errors retain their record indices.
+
+A clean Rust 1.95 release consumer resolved the Git revisions of both
+Panacea crates with registry Asclepius 0.6.0 and Eunomia 0.13.5. The
+workspace locks Eunomia 0.13.2. On each revision, measure both public
+panel calls together inside a `stats_alloc` 0.1.10 region after building
+the records. Both alpha.17 and alpha.18 requested zero allocations.
+The native results agreed across calls and revisions.
+
+For each precision, form every ordered triple from 0, q, 2q, the least
+normal and its two neighbors, ε/2 and its two neighbors, 1e−17, 1e−12,
+1e−9, 1e−6, 3e−6, 1e−3, 0.5, the predecessor of 1 and 1. Add all six
+issue examples with zero padding, giving 18³ + 6 = 5,838 cases.
+Compare the results with one minus the exact survival product using Python
+`Fraction` on represented values. All results satisfy the derived
+$2\epsilon y + q$ absolute bound. The table distinguishes this guarantee
+from rounding the entire expression once.
+
+| Precision | Equal to one final rounding | Maximum relative error for positive unions |
+| --- | ---: | ---: |
+| binary32 | 5,610 / 5,838 | 1.192093e−7 |
+| binary64 | 5,485 / 5,838 | 2.220446e−16 |
+
 ## 0.7.0-alpha.17 · provider cohort
 
 Core and the response adapter now resolve one Asclepius 0.6 on
@@ -36,9 +76,9 @@ remains the only bridge to the response provider.
 [Issue 54](https://github.com/ryancinsight/panacea/issues/54) reproduces
 on alpha.14 with one positive least subnormal among controls. The core
 reported unresolved response. Both public methods now return that input
-exactly in all three positions. With two positive subnormals, only the
-fused adapter resolves the pair. The [provider release](https://github.com/ryancinsight/asclepius/pull/157)
-remains on hold. No alternate response law was added.
+exactly in all three positions. At alpha.15 only the fused adapter
+resolved two positive subnormals. The [provider release](https://github.com/ryancinsight/asclepius/pull/157)
+was then on hold. No alternate response law was added.
 
 [Issue 55](https://github.com/ryancinsight/panacea/issues/55) now has a
 [typed clock](response-course.md#projecting-a-sampling-clock). Reuse its
@@ -213,10 +253,10 @@ boxes require an explicit product domain and calibrated levels for the
 coverage guarantee. No PK parameter or fit uncertainty is inferred.
 
 [Provider parity](https://github.com/ryancinsight/panacea/issues/54)
-now has a fused observed-panel entry point. The registry method remains
+gained a fused observed-panel entry point. The registry method remained
 on Asclepius 0.5.0. The [0.6 release plan](https://github.com/ryancinsight/asclepius/actions/runs/48943575136)
-still selects the 0.5.0 cohort and the adapter requires unindexed Coeus
-0.16 crates. Keep the Git provider isolated until registry qualification.
+then selected the 0.5.0 cohort and the adapter required unindexed Coeus
+0.16 crates. Alpha.17 removed the Git provider.
 
 [Unit typing](https://github.com/ryancinsight/panacea/issues/55) now
 uses one scale-checked bridge with Eunomia 0.12.2 across both versions.
@@ -236,7 +276,7 @@ the first witness on a tie each fails the late-failure test.
 Only declared joint alternatives contribute. The course uses the fused response adapter for
 small effects. [Core provider parity](https://github.com/ryancinsight/panacea/issues/54)
 and [clock and unit typing](https://github.com/ryancinsight/panacea/issues/55)
-remain open. Offsets must refer to a common origin established by the caller.
+were open at alpha.10. Offsets must refer to a common origin established by the caller.
 
 ## 0.7.0-alpha.9 time-indexed response
 

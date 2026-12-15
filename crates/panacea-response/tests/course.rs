@@ -407,3 +407,83 @@ fn three_tracers_agree_with_matched_point_domains_at_adjacent_times() {
         });
     });
 }
+
+fn small_effects<T: RealField>(k: i32, a: i64, b: i64) {
+    use panacea_core::pd::{CellKillExposure, CellKillPanel, ExposureDomain, JointExposure};
+    use panacea_response::{BlissInterval, expected_kill};
+
+    let assay = assay();
+    let (pk, fits, marginals, effects, expected) = info_span!("arrange", k, a, b).in_scope(|| {
+        // At EC50 each effect is exactly half its ceiling. Of D² independent
+        // outcomes, aD die from A and (D-a)b more die from B. Round the
+        // integer count once, then scale by an exact power of two.
+        let d = 1_i64 << k;
+        let killed = a * d + (d - a) * b;
+        let expected = T::from_integer(killed).scale_binary(-2 * k);
+        let effects = [a, b].map(|n| T::from_integer(n).scale_binary(-k));
+        let one = T::ONE;
+        let pk = compartment(one, one, T::ZERO);
+        let agents = ["A", "B"].map(CellKillAgent::Reported);
+        let fits = core::array::from_fn(|i| CellKillFit {
+            agent: agents[i],
+            ..fit(&assay, one, one, effects[i] + effects[i])
+        });
+        let marginals = agents.map(|agent| CellKillExposure {
+            agent,
+            ..fixture::exposure(one, one)
+        });
+        (pk, fits, marginals, effects, expected)
+    });
+    let models = fits.each_ref().map(|f| DirectCellKill::new(f).unwrap());
+    let input = ExposureCourse {
+        origin: horae::time::Instant::new(Time::from_base(T::ZERO)).unwrap(),
+        tracers: &[tracer("A", &pk), tracer("B", &pk)],
+        offsets: &[Time::from_base(T::ZERO)],
+    };
+    let domain = JointExposure {
+        marginals: &marginals,
+        domain: ExposureDomain::Cartesian,
+        source: assay.source,
+        evidence: EvidenceKind::Assumed,
+    };
+    let (sample, band) = info_span!("act").in_scope(|| {
+        let course = ResponseCourse::new(&models, &input).unwrap();
+        (
+            course.samples().next().unwrap().unwrap(),
+            BlissInterval::predict(&models, &domain).unwrap(),
+        )
+    });
+    let panel = CellKillPanel {
+        assay: &assay,
+        monotherapies: &sample.monotherapies,
+    };
+    let (core, adapter) =
+        info_span!("act").in_scope(|| (panel.expected_kill(), expected_kill(&panel)));
+    info_span!("assert", k, a, b).in_scope(|| {
+        assert_eq!(
+            sample.monotherapies.map(|r| r.fraction_killed.into_base()),
+            effects
+        );
+        assert_eq!(sample.fraction_killed.into_base(), expected);
+        assert_eq!(band.corner_extrema, [sample.fraction_killed; 2]);
+        assert!(band.lower.into_base() <= expected && expected <= band.upper.into_base());
+        assert_eq!(adapter.unwrap().into_base(), expected);
+        assert_eq!(core.unwrap().into_base(), expected);
+    });
+}
+
+#[test]
+fn small_bliss_effects_match_integer_counts_across_public_routes() {
+    trace::traced(|| {
+        for (a, b) in [(1, 3), (3, 1)] {
+            small_effects::<f32>(20, a, b);
+            small_effects::<f64>(40, a, b);
+        }
+        // In both formats a separately rounded multiply followed by an
+        // addition lands one ulp above the correctly rounded count.
+        for (a, b) in [(17, 53), (53, 17)] {
+            small_effects::<f32>(20, a, b);
+            small_effects::<f64>(49, a, b);
+        }
+    });
+}

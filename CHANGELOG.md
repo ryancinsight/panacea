@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0-alpha.18
+
+### Changed
+
+- [patch] Share the [Bliss panel fold](https://github.com/ryancinsight/panacea/issues/54)
+  across both crates. Use constant scratch space and verify small effects
+  against exact references through panels, courses and interval corners.
+
 ## 0.7.0-alpha.17
 
 ### Breaking

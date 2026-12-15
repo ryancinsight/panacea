@@ -240,15 +240,24 @@ fn edges<T: RealField + UnitScalar>(least: T) {
     let zero = T::ZERO;
     let one = T::ONE;
     let half = one / T::from_integer(2);
+    // At h=1/2 the union with l=eps/2 lies halfway to the next
+    // representable number. Probe both neighbors of l and the even tie.
+    let step = T::EPSILON.scale_binary(-1);
+    let below = step * (one - step);
+    let above = step * (one + T::EPSILON);
     for (input, expected) in info_span!("arrange").in_scope(|| {
         [
             ([zero; 3], Ok(zero)),
             ([half, zero, zero], Ok(half)),
+            ([half, below, zero], Ok(half)),
+            ([half, step, zero], Ok(half)),
+            ([above, zero, half], Ok(half + step)),
+            // Two successive ties round down. Combining the two small
+            // effects first instead advances the result by one ulp.
+            ([half, step, step], Ok(half)),
+            ([step, step, half], Ok(half + step)),
             ([half, one, least], Ok(one)),
-            // Asclepius 0.6 accumulates the union `h + (1 - h) * l` instead of
-            // subtracting the rounded survival product from one, so two least
-            // positive effects keep their exact union. Asclepius 0.5 lost them
-            // and this case reported `UnresolvedPositiveResponse`.
+            // For least subnormal q, 2q − q² rounds to 2q since q² < q/2.
             ([least, least, zero], Ok(least + least)),
             ([T::EPSILON, zero, zero], Ok(T::EPSILON)),
             ([one, one, one], Ok(one)),

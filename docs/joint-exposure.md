@@ -32,7 +32,7 @@ include unreachable intermediate responses. Independence of effects
 conditional on concentrations does not imply freely combinable exposures.
 
 The workspace adapter reuses the direct endpoint evaluation and its
-[numerical allowance](bounded-exposure.md). It calls the pinned Asclepius
+[numerical allowance](bounded-exposure.md). It calls the registry Asclepius
 IndependentInsults law to fold pairs in column order. The adapter stores
 borrowed evidence and models, native corner extrema, outward bounds and
 the indices of the regions giving the bounds. Equal bounds keep the
@@ -45,7 +45,7 @@ Excluded endpoints never enter the provider.
 Use the same IEEE and elementary-function assumptions as for the direct
 interval. Write ε for machine epsilon and η for the least subnormal.
 Given two represented probabilities, let h be the larger and l the
-smaller. The [pinned provider](https://github.com/ryancinsight/asclepius/blob/4418c1318b1f1d0c826c0404a140b9e02defe408/crates/asclepius/src/response/composition/independent.rs)
+smaller. The [Asclepius 0.6.0 provider](https://github.com/ryancinsight/asclepius/blob/186e64d04ae5b2881fc67bf30d50a6575345691a/crates/asclepius/src/response/composition/independent.rs)
 computes p by fusing the rounded complement of h times l with h.
 Its first step from zero is exact, so composing pairs reproduces its
 ordered N-agent fold. The complement contributes at most ε l / 2.

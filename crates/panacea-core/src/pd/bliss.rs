@@ -53,15 +53,6 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
     /// Returns the first failing panel, assay or observation check.
     #[inline]
     pub fn validate(&self) -> Result<(), BlissError<'source, T>> {
-        self.validate_into(None)
-    }
-
-    /// Optionally collect validated probabilities for the registry provider.
-    #[inline]
-    fn validate_into(
-        &self,
-        mut output: Option<&mut [Probability<T>; N]>,
-    ) -> Result<(), BlissError<'source, T>> {
         if N < 2 {
             return Err(BlissError::TooFewAgents);
         }
@@ -91,16 +82,12 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
                 return Err(BlissError::Concentration { index });
             }
             let fraction = record.fraction_killed.into_base();
-            let probability = Probability::new(fraction)
-                .map_err(|source| BlissError::Fraction { index, source })?;
+            Probability::new(fraction).map_err(|source| BlissError::Fraction { index, source })?;
             if concentration == Some(T::ZERO) && fraction > T::ZERO {
                 return Err(BlissError::NonzeroControl { index });
             }
             if record.uncertainty.is_some_and(|value| !has_text(value)) {
                 return Err(BlissError::BlankUncertainty { index });
-            }
-            if let Some(ref mut values) = output {
-                values[index] = probability;
             }
         }
 
@@ -112,38 +99,35 @@ impl<'source, T: RealField, const N: usize> CellKillPanel<'_, 'source, T, N> {
     /// All observations belong to the same specimen, assay and control basis.
     /// The expectation refers to the combination of the recorded monotherapy exposures.
     ///
-    /// A single positive effect among controls is returned exactly.
-    /// For two or more positive effects, Asclepius 0.6 accumulates the
-    /// union with one fused rounding per step, so positive effects never
-    /// vanish. For the same fused strategy as modeled courses, use
-    /// `panacea_response::expected_kill` on this panel.
+    /// After full validation, fold in record order using the same Asclepius
+    /// pairs as modeled responses. For h ≥ l the fused step h + (1 − h)l
+    /// preserves h when l is zero and cannot decrease h. A sole positive
+    /// effect therefore survives exactly, including a subnormal.
     ///
     /// # Errors
     /// Returns the first failing assay or observation check, or a numerical diagnostic
     /// for an unresolved or invalid expectation.
     pub fn expected_kill(&self) -> Result<Dimensionless<T>, BlissError<'source, T>> {
-        let zero =
-            Probability::new(T::ZERO).map_err(|source| BlissError::Provider(source.into()))?;
-        let mut probabilities = [zero; N];
-        self.validate_into(Some(&mut probabilities))?;
-        // Empty events are neutral. With one nonempty event the union
-        // is that event, so even a subnormal probability is exact. Check
-        // this only after validating every observation, including controls.
-        let mut active = probabilities
+        self.validate()?;
+        // Validation guarantees N >= 2. Reborrow the fractions after all
+        // evidence checks so only the current pair needs stack storage.
+        let first = Probability::from_dimensionless(self.monotherapies[0].fraction_killed)
+            .map_err(|source| BlissError::Provider(source.into()))?;
+        let result = self.monotherapies[1..]
             .iter()
-            .map(|p| p.get())
-            .filter(|&p| p > T::ZERO);
-        let first = active.next().unwrap_or(T::ZERO);
-        if active.next().is_none() {
-            return Ok(Dimensionless::from_base(first));
-        }
-        let result = IndependentInsults::<N>
-            .evaluate(&probabilities)
-            .map_err(BlissError::Provider)?
-            .get();
-        if result == T::ZERO {
+            .try_fold(first, |total, record| {
+                let next = Probability::from_dimensionless(record.fraction_killed)?;
+                IndependentInsults::<2>.evaluate(&[total, next])
+            })
+            .map_err(BlissError::Provider)?;
+        if result.get() == T::ZERO
+            && self
+                .monotherapies
+                .iter()
+                .any(|r| r.fraction_killed.into_base() > T::ZERO)
+        {
             return Err(BlissError::UnresolvedPositiveResponse);
         }
-        Ok(Dimensionless::from_base(result))
+        Ok(result.as_dimensionless())
     }
 }

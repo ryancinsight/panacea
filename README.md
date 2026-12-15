@@ -93,7 +93,7 @@ The panel retains reported exposures, assay context and evidence status.
 The same feature qualifies EC50, slope and maximum-effect evidence in
 CellKillFit. The [direct concentration response](docs/direct-response.md)
 uses DirectCellKill in the separate panacea-response workspace crate.
-This adapter pins the Asclepius source until its registry cohort is ready.
+Core and the adapter share the registry Asclepius 0.6 provider.
 Run the independent two-curve and combination replay with
 `cargo test --locked -p panacea-response --test direct`.
 
@@ -132,8 +132,11 @@ For [paired changes](docs/paired-change.md), call
 destination minus origin and identifies the scenarios attaining both
 native extremes. Use `IntervalChange::predict` only when all combinations
 of the two concentration boxes are admissible. For observed panels,
-`panacea_response::expected_kill(&panel)` uses the same fused provider
-as the course, preserving small effects the registry provider can lose.
+`panel.expected_kill()` and `panacea_response::expected_kill(&panel)`
+share one allocation-free fold. Courses and interval corners use the
+same fused pairs for the same ordered effects. Run
+`cargo test --locked -p panacea-response --test panel --test course` for
+[small-effect parity](docs/bliss-response.md#independent-verification).
 
 For the [maximum response decline](docs/window-decline.md), call
 `set.maximum_decline(first, last)` with inclusive schedule indices.

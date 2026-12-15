@@ -9,7 +9,7 @@ use tracing::info_span;
 #[path = "../../panacea-core/tests/common/trace.rs"]
 mod trace;
 
-fn panel<T: RealField>(least: T) {
+fn panel<T: RealField>(least: T, cases: &[([T; 3], T)]) {
     let assay = info_span!("arrange").in_scope(|| CellKillAssay {
         source: "Independent outcome counts",
         specimen: "Synthetic",
@@ -56,6 +56,21 @@ fn panel<T: RealField>(least: T) {
             });
         }
     }
+    // Exact survival products on represented inputs, rounded once.
+    // See docs/bliss-response.md for the independent rational oracle.
+    for &(effects, expected) in cases {
+        let records = info_span!("arrange", ?effects).in_scope(|| observations(effects));
+        let panel = CellKillPanel {
+            assay: &assay,
+            monotherapies: &records,
+        };
+        let (core, adapter) =
+            info_span!("act").in_scope(|| (panel.expected_kill(), expected_kill(&panel)));
+        info_span!("assert", ?effects).in_scope(|| {
+            assert_eq!(adapter.unwrap().into_base(), expected);
+            assert_eq!(core.unwrap().into_base(), expected);
+        });
+    }
     let mut invalid = observations([least, T::ZERO, T::ZERO]);
     invalid[2].uncertainty = Some(" ");
     let invalid_panel = CellKillPanel {
@@ -66,19 +81,23 @@ fn panel<T: RealField>(least: T) {
         invalid_panel.expected_kill(),
         Err(BlissError::BlankUncertainty { index: 2 })
     );
+    assert_eq!(
+        expected_kill(&invalid_panel),
+        Err(PanelError::Evidence(BlissError::BlankUncertainty {
+            index: 2
+        }))
+    );
     let tiny = observations([least, least, T::ZERO]);
     let reference = CellKillPanel {
         assay: &assay,
         monotherapies: &tiny,
     };
-    let (registry, fused) =
+    let (core, adapter) =
         info_span!("act").in_scope(|| (reference.expected_kill(), expected_kill(&reference)));
     info_span!("assert").in_scope(|| {
-        // Both paths now compose through Asclepius 0.6, which keeps the
-        // exact union of two least positive effects. The registry method
-        // reported `UnresolvedPositiveResponse` on Asclepius 0.5.
-        assert_eq!(registry.unwrap().into_base(), least + least);
-        assert_eq!(fused.unwrap().into_base(), least + least);
+        // The exact union 2q − q² rounds to 2q in both precisions.
+        assert_eq!(core.unwrap().into_base(), least + least);
+        assert_eq!(adapter.unwrap().into_base(), least + least);
         let mut regular = observations([
             T::ONE.scale_binary(-1),
             T::ONE.scale_binary(-2),
@@ -115,7 +134,21 @@ fn panel<T: RealField>(least: T) {
 #[test]
 fn fused_panels_retain_subnormal_effects_and_evidence_checks() {
     trace::traced(|| {
-        panel(f32::from_bits(1));
-        panel(f64::from_bits(1));
+        panel(
+            f32::from_bits(1),
+            &[
+                ([1e-6, 0., 3e-6], f32::from_bits(0x3686_37b7)),
+                ([1e-5, 2e-5, 3e-5], f32::from_bits(0x387b_a754)),
+                ([1e-3, 1e-3, 0.], f32::from_bits(0x3b03_01a8)),
+                ([1e-9, 2e-9, 0.], f32::from_bits(0x314e_288e)),
+            ],
+        );
+        panel(
+            f64::from_bits(1),
+            &[
+                ([1e-12, 0., 5e-13], f64::from_bits(0x3d7a_6366_41c4_d56e)),
+                ([1e-17, 1e-17, 0.], f64::from_bits(0x3c77_0ef5_4646_d497)),
+            ],
+        );
     });
 }
