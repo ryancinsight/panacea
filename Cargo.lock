@@ -264,9 +264,9 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "horae-time"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa7f11277debf3fc0ed281f163fd1d3401c5db8bb01e77949ce5dcc73fd8bbb1"
+checksum = "7039dbd43fe59c12a8df22ab35e295362e39b5b01e6d870384bdc7c68d1d16a8"
 dependencies = [
  "aequitas",
  "eunomia",
@@ -648,9 +648,9 @@ dependencies = [
 
 [[package]]
 name = "prometheus-kinetics"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dd9b5bf3f60e898c98806645025afac10320219382611c6c76c0e31f22a78388"
+checksum = "fb414618fafaee6cea7aa4ce4135ac65e695d5a53e29e9b5a2a0d0b62e6a27cc"
 dependencies = [
  "aequitas",
  "eunomia",
