@@ -1,4 +1,4 @@
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use eunomia::RealField;
 use panacea_core::pk::{OneCompartment, PkError};
 use tracing::info_span;
@@ -25,7 +25,7 @@ fn compare<T: RealField>(
         OneCompartment::new(
             AmountOfSubstance::from_base(decode(amount)),
             Volume::from_base(decode(volume)),
-            Frequency::from_base(decode(rate)),
+            FirstOrderRateConstant::from_base(decode(rate)),
         )
         .unwrap()
     });
@@ -115,7 +115,7 @@ fn signed_zero<T: RealField>() {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(T::ONE),
             Volume::from_base(T::ONE),
-            Frequency::from_base(T::ONE),
+            FirstOrderRateConstant::from_base(T::ONE),
         )
         .unwrap();
         (model, negative_zero)

@@ -1,9 +1,9 @@
 use aequitas::{
     systems::si::{
-        quantities::{AmountOfSubstance, Frequency, Time, Volume},
-        units::{Liter, Minute, Mole, One},
+        quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume},
+        units::{Liter, Minute, Mole, PerMinute},
     },
-    unit::{Prefixed, Quotient, prefixes::Micro},
+    unit::{Prefixed, prefixes::Micro},
 };
 use eunomia::{RealField, UnitScalar};
 use panacea_core::pk::OneCompartment;
@@ -61,7 +61,7 @@ fn replay<T: RealField + UnitScalar>(case: Case, rows: &[[f64; 8]; SAMPLES]) {
             AmountOfSubstance::from_unit::<Prefixed<Micro, Mole>>(T::from_integer(i64::from(value)))
         });
         let volume = Volume::from_unit::<Liter>(T::from_integer(i64::from(case.volume_l)));
-        let rate = Frequency::from_unit::<Quotient<One, Minute>>(T::from_f64(0.01));
+        let rate = FirstOrderRateConstant::from_unit::<PerMinute>(T::from_f64(0.01));
         (OneCompartment::new(a0, volume, rate).unwrap(), b0, a0 + b0)
     });
     let native_error = T::from_integer(8) * T::EPSILON;

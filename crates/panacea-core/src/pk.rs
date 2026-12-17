@@ -1,6 +1,6 @@
 //! Analytical one-compartment mass balance for an abstract research tracer.
 use aequitas::systems::si::quantities::{
-    AmountOfSubstance, Frequency, MolarConcentration, Time, Volume,
+    AmountOfSubstance, FirstOrderRateConstant, MolarConcentration, Time, Volume,
 };
 use eunomia::RealField;
 
@@ -44,7 +44,7 @@ pub enum PkError {
 pub struct OneCompartment<T: RealField> {
     initial: AmountOfSubstance<T>,
     volume: Volume<T>,
-    rate: Frequency<T>,
+    rate: FirstOrderRateConstant<T>,
 }
 
 /// State of the one-compartment reference model.
@@ -59,14 +59,43 @@ pub struct CompartmentState<T: RealField> {
 }
 
 impl<T: RealField> OneCompartment<T> {
-    /// Set initial amount, volume, and first-order elimination rate (inverse seconds in SI).
+    /// Set initial amount, volume, and first-order elimination rate.
+    ///
+    /// The rate is an Aequitas [`FirstOrderRateConstant`], stored as s⁻¹.
+    /// A frequency, including hertz, does not type-check, and neither does a
+    /// nuclear decay constant. [`FirstOrderRateConstant::from_half_life`]
+    /// builds `k` from a half-life. `PerMinute` and `PerHour` read clinical
+    /// min⁻¹ and h⁻¹ values.
+    ///
+    /// ```compile_fail,E0308
+    /// use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Volume};
+    /// use aequitas::systems::si::units::Kilohertz;
+    /// use panacea_core::pk::OneCompartment;
+    /// let acoustic = Frequency::from_unit::<Kilohertz>(1.0_f64);
+    /// let _ = OneCompartment::new(
+    ///     AmountOfSubstance::from_base(1.0),
+    ///     Volume::from_base(1.0),
+    ///     acoustic,
+    /// );
+    /// ```
+    ///
+    /// ```compile_fail,E0308
+    /// use aequitas::systems::si::quantities::{AmountOfSubstance, DecayConstant, Volume};
+    /// use panacea_core::pk::OneCompartment;
+    /// let nuclear = DecayConstant::from_base(1.0e-3_f64);
+    /// let _ = OneCompartment::new(
+    ///     AmountOfSubstance::from_base(1.0),
+    ///     Volume::from_base(1.0),
+    ///     nuclear,
+    /// );
+    /// ```
     ///
     /// # Errors
     /// Returns an error for nonfinite inputs, negative amounts or rates, or nonpositive volume.
     pub fn new(
         initial: AmountOfSubstance<T>,
         volume: Volume<T>,
-        rate: Frequency<T>,
+        rate: FirstOrderRateConstant<T>,
     ) -> Result<Self, PkError> {
         let (a, v, k) = (initial.into_base(), volume.into_base(), rate.into_base());
         if !finite_nonnegative(a) {
@@ -161,7 +190,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(8.0_f64),
             Volume::from_base(4.0),
-            Frequency::from_base(core::f64::consts::LN_2),
+            FirstOrderRateConstant::from_base(core::f64::consts::LN_2),
         )
         .unwrap();
         let initial = model.at(Time::from_base(0.0)).unwrap();
@@ -179,7 +208,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(1.0_f32),
             Volume::from_base(1.0),
-            Frequency::from_base(1.0),
+            FirstOrderRateConstant::from_base(1.0),
         )
         .unwrap();
         let after = model.at(Time::from_base(1e-9)).unwrap();
@@ -192,7 +221,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(4.0_f64),
             Volume::from_base(2.0),
-            Frequency::from_base(0.0),
+            FirstOrderRateConstant::from_base(0.0),
         )
         .unwrap();
         assert_eq!(
@@ -218,7 +247,7 @@ mod tests {
                 OneCompartment::new(
                     AmountOfSubstance::from_base(x),
                     Volume::from_base(1.0),
-                    Frequency::from_base(1.0)
+                    FirstOrderRateConstant::from_base(1.0)
                 ),
                 Err(PkError::InitialAmount)
             ));
@@ -226,7 +255,7 @@ mod tests {
                 OneCompartment::new(
                     AmountOfSubstance::from_base(1.0),
                     Volume::from_base(1.0),
-                    Frequency::from_base(x)
+                    FirstOrderRateConstant::from_base(x)
                 ),
                 Err(PkError::EliminationRate)
             ));
@@ -235,14 +264,14 @@ mod tests {
             OneCompartment::new(
                 AmountOfSubstance::from_base(1.0_f64),
                 Volume::from_base(0.0),
-                Frequency::from_base(1.0)
+                FirstOrderRateConstant::from_base(1.0)
             ),
             Err(PkError::Volume)
         ));
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(f64::MAX),
             Volume::from_base(0.5),
-            Frequency::from_base(f64::MAX),
+            FirstOrderRateConstant::from_base(f64::MAX),
         )
         .unwrap();
         assert!(matches!(
@@ -259,7 +288,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(700.0_f64.exp()),
             Volume::from_base(1.0),
-            Frequency::from_base(1.0),
+            FirstOrderRateConstant::from_base(1.0),
         )
         .unwrap();
         let remaining = model
@@ -272,7 +301,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(1e-300_f64),
             Volume::from_base(1e-300),
-            Frequency::from_base(1.0),
+            FirstOrderRateConstant::from_base(1.0),
         )
         .unwrap();
         let state = model.at(Time::from_base(100.0)).unwrap();
@@ -282,7 +311,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(1e300_f64),
             Volume::from_base(1.0),
-            Frequency::from_base(1e-200),
+            FirstOrderRateConstant::from_base(1e-200),
         )
         .unwrap();
         let eliminated = model
@@ -299,7 +328,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(tiny),
             Volume::from_base(tiny),
-            Frequency::from_base(1.0),
+            FirstOrderRateConstant::from_base(1.0),
         )
         .unwrap();
         let state = model.at(Time::from_base((4.0_f64 / 3.0).ln())).unwrap();
@@ -318,7 +347,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(tiny),
             Volume::from_base(tiny),
-            Frequency::from_base(1.0),
+            FirstOrderRateConstant::from_base(1.0),
         )
         .unwrap();
         let state = model.at(Time::from_base((4.0_f32 / 3.0).ln())).unwrap();
@@ -337,7 +366,7 @@ mod tests {
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(amount),
             Volume::from_base(1.0),
-            Frequency::from_base(1.0),
+            FirstOrderRateConstant::from_base(1.0),
         )
         .unwrap();
         let elapsed = 1074.0 * core::f64::consts::LN_2 - 0.75_f64.ln();
@@ -345,5 +374,73 @@ mod tests {
         let state = model.at(Time::from_base(elapsed)).unwrap();
         assert!((state.remaining.into_base() / expected - 1.0).abs() < 1e-12);
         assert!((state.concentration.into_base() / expected - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn half_life_and_per_time_units_match_the_base_si_rate() {
+        use aequitas::{
+            systems::si::{
+                quantities::Frequency,
+                units::{Hour, Minute, One, PerHour, PerMinute},
+            },
+            unit::Quotient,
+        };
+
+        assert_eq!(
+            FirstOrderRateConstant::from_half_life(Time::from_base(1.0_f64)).into_base(),
+            core::f64::consts::LN_2
+        );
+        assert_eq!(
+            FirstOrderRateConstant::from_half_life(Time::from_base(1.0_f32)).into_base(),
+            core::f32::consts::LN_2
+        );
+
+        let amount = AmountOfSubstance::from_base(8.0_f64);
+        let volume = Volume::from_base(4.0);
+        let by_half_life = FirstOrderRateConstant::from_half_life(Time::from_base(1.0));
+        let by_ln2 = FirstOrderRateConstant::from_base(core::f64::consts::LN_2);
+        let typed = OneCompartment::new(amount, volume, by_half_life).unwrap();
+        let base = OneCompartment::new(amount, volume, by_ln2).unwrap();
+        for seconds in [0.0, 1.0, 2.0] {
+            let left = typed.at(Time::from_base(seconds)).unwrap();
+            let right = base.at(Time::from_base(seconds)).unwrap();
+            assert_eq!(left.remaining.into_base(), right.remaining.into_base());
+            assert_eq!(left.eliminated.into_base(), right.eliminated.into_base());
+            assert_eq!(
+                left.concentration.into_base(),
+                right.concentration.into_base()
+            );
+        }
+
+        let per_minute = FirstOrderRateConstant::from_unit::<PerMinute>(0.01_f64);
+        let legacy = Frequency::from_unit::<Quotient<One, Minute>>(0.01);
+        assert_eq!(per_minute.into_base(), legacy.into_base());
+        let from_unit = OneCompartment::new(amount, volume, per_minute).unwrap();
+        let from_legacy = OneCompartment::new(
+            amount,
+            volume,
+            FirstOrderRateConstant::from_base(legacy.into_base()),
+        )
+        .unwrap();
+        let at_fifteen_minutes = Time::from_unit::<Minute>(15.0);
+        let left = from_unit.at(at_fifteen_minutes).unwrap();
+        let right = from_legacy.at(at_fifteen_minutes).unwrap();
+        assert_eq!(left.remaining.into_base(), right.remaining.into_base());
+        assert_eq!(left.eliminated.into_base(), right.eliminated.into_base());
+        assert_eq!(
+            left.concentration.into_base(),
+            right.concentration.into_base()
+        );
+
+        let per_hour = FirstOrderRateConstant::from_unit::<PerHour>(1.0);
+        assert_eq!(
+            per_hour.mean_life().into_base(),
+            Time::from_unit::<Hour>(1.0).into_base()
+        );
+        let one_per_minute = FirstOrderRateConstant::from_unit::<PerMinute>(1.0);
+        assert_eq!(
+            one_per_minute.mean_life().into_base(),
+            Time::from_unit::<Minute>(1.0).into_base()
+        );
     }
 }

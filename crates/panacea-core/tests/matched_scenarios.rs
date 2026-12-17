@@ -1,5 +1,5 @@
 #![cfg(feature = "pharmacodynamics")]
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use panacea_core::{
     EvidenceKind,
     pd::{
@@ -19,7 +19,7 @@ fn qualify_the_whole_set_before_using_a_scenario() {
             OneCompartment::new(
                 AmountOfSubstance::from_base(2.),
                 Volume::from_base(1.),
-                Frequency::from_base(0.5),
+                FirstOrderRateConstant::from_base(0.5),
             )
             .unwrap()
         });

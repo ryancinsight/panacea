@@ -1,7 +1,7 @@
 #![cfg(feature = "compartment-pk")]
 
 use aequitas::systems::si::quantities::{
-    AmountOfSubstance, Dimensionless, Frequency, Time, Volume,
+    AmountOfSubstance, Dimensionless, FirstOrderRateConstant, Time, Volume,
 };
 use eunomia::RealField;
 use horae::{
@@ -12,7 +12,7 @@ use horae::{
     system::ExplicitSystem,
     time::{Instant, StepSize},
 };
-use panacea_core::pk::oral_exposure::{OralExposure, OralExposureError, STATE_LEN};
+use panacea_core::pk::oral_exposure::{OralExposure, OralExposureError, OralRates, STATE_LEN};
 use tracing::info_span;
 
 #[path = "common/trace.rs"]
@@ -21,8 +21,10 @@ mod trace;
 fn fixture<T: RealField>(ke: T) -> OralExposure<T> {
     let two = T::from_integer(2);
     OralExposure::new(
-        Frequency::from_base(T::ONE),
-        Frequency::from_base(ke),
+        OralRates {
+            absorption: FirstOrderRateConstant::from_base(T::ONE),
+            elimination: FirstOrderRateConstant::from_base(ke),
+        },
         Volume::from_base(two),
         Dimensionless::from_base(T::ONE / two),
     )
@@ -201,8 +203,10 @@ fn range_and_invalid_state<T: RealField>(minimum_exponent: i32) {
     let (model, input, minimum) = info_span!("arrange").in_scope(|| {
         let minimum = T::ONE.scale_binary(minimum_exponent);
         let model = OralExposure::new(
-            Frequency::from_base(T::from_integer(2)),
-            Frequency::from_base(T::ZERO),
+            OralRates {
+                absorption: FirstOrderRateConstant::from_base(T::from_integer(2)),
+                elimination: FirstOrderRateConstant::from_base(T::ZERO),
+            },
             Volume::from_base(minimum),
             Dimensionless::from_base(minimum),
         )
@@ -242,16 +246,20 @@ fn range_and_invalid_state<T: RealField>(minimum_exponent: i32) {
         );
         assert!(matches!(
             OralExposure::new(
-                Frequency::from_base(T::ONE),
-                Frequency::from_base(T::ZERO),
+                OralRates {
+                    absorption: FirstOrderRateConstant::from_base(T::ONE),
+                    elimination: FirstOrderRateConstant::from_base(T::ZERO),
+                },
                 Volume::from_base(T::ONE),
                 Dimensionless::from_base(T::ONE + T::EPSILON),
             ),
             Err(OralExposureError::UnboundFraction)
         ));
         let tiny_volume = OralExposure::new(
-            Frequency::from_base(T::ZERO),
-            Frequency::from_base(T::from_integer(2)),
+            OralRates {
+                absorption: FirstOrderRateConstant::from_base(T::ZERO),
+                elimination: FirstOrderRateConstant::from_base(T::from_integer(2)),
+            },
             Volume::from_base(minimum),
             Dimensionless::from_base(T::ONE),
         )
@@ -287,8 +295,10 @@ fn zero_absorption_and_zero_unbound_fraction_have_zero_rates() {
     trace::traced(|| {
         let (model, initial) = info_span!("arrange").in_scope(|| {
             let model = OralExposure::new(
-                Frequency::from_base(0.0_f64),
-                Frequency::from_base(0.0),
+                OralRates {
+                    absorption: FirstOrderRateConstant::from_base(0.0_f64),
+                    elimination: FirstOrderRateConstant::from_base(0.0),
+                },
                 Volume::from_base(2.0),
                 Dimensionless::from_base(0.0),
             )
@@ -306,6 +316,54 @@ fn zero_absorption_and_zero_unbound_fraction_have_zero_rates() {
             assert_eq!(sample.plasma_amount.into_base(), 8.0);
             assert_eq!(sample.unbound_plasma.into_base(), 0.0);
             assert_eq!(sample.unbound_exposure.into_base(), 2.0);
+        });
+    });
+}
+
+#[test]
+fn named_rates_keep_absorption_and_elimination_on_their_fields() {
+    trace::traced(|| {
+        let ka = FirstOrderRateConstant::from_half_life(Time::from_base(1.0));
+        let ke = FirstOrderRateConstant::from_base(0.5);
+        assert_eq!(ka.into_base(), core::f64::consts::LN_2);
+        let volume = Volume::from_base(1.0);
+        let fraction = Dimensionless::from_base(1.0);
+        let (named, swapped, state) = info_span!("arrange").in_scope(|| {
+            let named = OralExposure::new(
+                OralRates {
+                    absorption: ka,
+                    elimination: ke,
+                },
+                volume,
+                fraction,
+            )
+            .unwrap();
+            let swapped = OralExposure::new(
+                OralRates {
+                    absorption: ke,
+                    elimination: ka,
+                },
+                volume,
+                fraction,
+            )
+            .unwrap();
+            (named, swapped, [4.0, 4.0, 0.0, 0.0])
+        });
+        let (forward, flipped) = info_span!("act").in_scope(|| {
+            let mut forward = [f64::NAN; STATE_LEN];
+            let mut flipped = [f64::NAN; STATE_LEN];
+            named.evaluate(start(), &state, &mut forward).unwrap();
+            swapped.evaluate(start(), &state, &mut flipped).unwrap();
+            (forward, flipped)
+        });
+        info_span!("assert").in_scope(|| {
+            let absorbed = 4.0 * core::f64::consts::LN_2;
+            assert_eq!(forward[0], -absorbed);
+            assert_eq!(forward[2], 2.0);
+            assert_eq!(flipped[0], -2.0);
+            assert_eq!(flipped[2], absorbed);
+            assert_ne!(forward[2], flipped[2]);
+            assert_eq!(ke.half_life().into_base(), core::f64::consts::LN_2 / 0.5);
         });
     });
 }

@@ -1,10 +1,10 @@
 //! Time-indexed PK → fixed functional assay response.
 use aequitas::{
     systems::si::{
-        quantities::{AmountOfSubstance, Frequency, MolarConcentration, Time, Volume},
-        units::{Liter, MicromolePerLiter, Minute, Mole, One},
+        quantities::{AmountOfSubstance, FirstOrderRateConstant, MolarConcentration, Time, Volume},
+        units::{Liter, MicromolePerLiter, Minute, Mole, PerMinute},
     },
-    unit::{Prefixed, Quotient, prefixes::Micro},
+    unit::{Prefixed, prefixes::Micro},
 };
 use asclepius::{ResponseError, ValueKind};
 use eunomia::{RealField, UnitScalar};
@@ -40,7 +40,7 @@ fn compartment<T: RealField>(amount: T, volume: T, rate: T) -> OneCompartment<T>
     OneCompartment::new(
         AmountOfSubstance::from_base(amount),
         Volume::from_base(volume),
-        Frequency::from_base(rate),
+        FirstOrderRateConstant::from_base(rate),
     )
     .unwrap()
 }
@@ -54,7 +54,7 @@ fn replay<T: RealField + UnitScalar>() {
         let pk = OneCompartment::new(
             AmountOfSubstance::from_unit::<Prefixed<Micro, Mole>>(T::from_integer(30)),
             Volume::from_unit::<Liter>(T::from_integer(10)),
-            Frequency::from_unit::<Quotient<One, Minute>>(T::from_f64(0.01)),
+            FirstOrderRateConstant::from_unit::<PerMinute>(T::from_f64(0.01)),
         )
         .unwrap();
         let k = MolarConcentration::from_unit::<MicromolePerLiter>(T::ONE).into_base();

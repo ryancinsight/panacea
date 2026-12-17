@@ -1,6 +1,6 @@
 use std::{hint::black_box, mem::size_of};
 
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use eunomia::RealField;
 use panacea_core::pk::{CompartmentState, OneCompartment};
 
@@ -11,7 +11,7 @@ fn model<T: RealField>(amount: T, rate: T, volume: T) -> OneCompartment<T> {
     OneCompartment::new(
         AmountOfSubstance::from_base(amount),
         Volume::from_base(volume),
-        Frequency::from_base(rate),
+        FirstOrderRateConstant::from_base(rate),
     )
     .expect("valid benchmark model")
 }

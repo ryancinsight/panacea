@@ -370,12 +370,12 @@ proptest! {
 #[cfg(feature = "compartment-pk")]
 mod brain {
     use aequitas::systems::si::quantities::{
-        Dimensionless, Frequency, Time, Volume, VolumetricFlowRate,
+        Dimensionless, FirstOrderRateConstant, Time, Volume, VolumetricFlowRate,
     };
     use horae::{system::ExplicitSystem, time::Instant};
     use panacea_core::pk::{
         brain_exposure::{BrainBarrier, BrainExposure, CompetitiveEfflux, STATE_LEN},
-        oral_exposure::OralExposure,
+        oral_exposure::{OralExposure, OralRates},
     };
 
     use super::*;
@@ -395,8 +395,10 @@ mod brain {
                 )
                 .unwrap();
                 let oral = OralExposure::new(
-                    Frequency::from_base(T::ZERO),
-                    Frequency::from_base(T::ZERO),
+                    OralRates {
+                        absorption: FirstOrderRateConstant::from_base(T::ZERO),
+                        elimination: FirstOrderRateConstant::from_base(T::ZERO),
+                    },
                     Volume::from_base(T::ONE),
                     Dimensionless::from_base(T::ONE),
                 )

@@ -1,7 +1,7 @@
 #![cfg(feature = "compartment-pk")]
 
 use aequitas::systems::si::quantities::{
-    Dimensionless, Frequency, MolarConcentration, Time, Volume, VolumetricFlowRate,
+    Dimensionless, FirstOrderRateConstant, MolarConcentration, Time, Volume, VolumetricFlowRate,
 };
 use eunomia::RealField;
 use horae::{
@@ -12,7 +12,7 @@ use horae::{
 use panacea_core::pk::{
     brain_exposure::{BrainBarrier, BrainExposure, CompetitiveEfflux, MolarAmountRate},
     metabolite_accounting::{MetaboliteAccounting, STATE_LEN},
-    oral_exposure::OralExposure,
+    oral_exposure::{OralExposure, OralRates},
 };
 use tracing::info_span;
 
@@ -100,8 +100,10 @@ impl Case<'_> {
         ] = self.input.map(T::from_f64);
 
         let oral = OralExposure::new(
-            Frequency::from_base(absorption),
-            Frequency::from_base(removal),
+            OralRates {
+                absorption: FirstOrderRateConstant::from_base(absorption),
+                elimination: FirstOrderRateConstant::from_base(removal),
+            },
             Volume::from_base(plasma_volume),
             Dimensionless::from_base(plasma_free),
         )
@@ -125,7 +127,7 @@ impl Case<'_> {
         let model = MetaboliteAccounting::new(
             parent,
             Dimensionless::from_base(yield_fraction),
-            Frequency::from_base(elimination),
+            FirstOrderRateConstant::from_base(elimination),
             Volume::from_base(metabolite_volume),
             Dimensionless::from_base(metabolite_free),
         )

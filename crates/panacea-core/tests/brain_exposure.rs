@@ -1,7 +1,7 @@
 #![cfg(feature = "compartment-pk")]
 
 use aequitas::systems::si::quantities::{
-    AmountOfSubstance, Dimensionless, Frequency, MolarConcentration, Time, Volume,
+    AmountOfSubstance, Dimensionless, FirstOrderRateConstant, MolarConcentration, Time, Volume,
     VolumetricFlowRate,
 };
 use eunomia::RealField;
@@ -18,7 +18,7 @@ use panacea_core::pk::{
         BrainBarrier, BrainExposure, BrainExposureError, CompetitiveEfflux, MolarAmountRate,
         STATE_LEN,
     },
-    oral_exposure::OralExposure,
+    oral_exposure::{OralExposure, OralRates},
 };
 use tracing::info_span;
 
@@ -32,8 +32,10 @@ fn fixture<T: RealField>(
     efflux: Option<CompetitiveEfflux<T>>,
 ) -> BrainExposure<T> {
     let oral = OralExposure::new(
-        Frequency::from_base(T::ZERO),
-        Frequency::from_base(T::ZERO),
+        OralRates {
+            absorption: FirstOrderRateConstant::from_base(T::ZERO),
+            elimination: FirstOrderRateConstant::from_base(T::ZERO),
+        },
         Volume::from_base(plasma.0),
         Dimensionless::from_base(plasma.1),
     )
@@ -264,8 +266,10 @@ fn oral_ledger<T: RealField>() {
     let (eight, two, one, zero) = (T::from_integer(8), T::from_integer(2), T::ONE, T::ZERO);
     let (model, state, step, mut workspace) = info_span!("arrange").in_scope(|| {
         let oral = OralExposure::new(
-            Frequency::from_base(one),
-            Frequency::from_base(one / two),
+            OralRates {
+                absorption: FirstOrderRateConstant::from_base(one),
+                elimination: FirstOrderRateConstant::from_base(one / two),
+            },
             Volume::from_base(two),
             Dimensionless::from_base(one),
         )
