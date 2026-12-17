@@ -23,8 +23,8 @@ only when comparing the reported total product.
 | `Organism` | 40 | 10 | 1 |
 
 The test reads all 21 checkpoints from 0 to 300 minutes at 15-minute
-intervals. Aequitas converts minutes to seconds, inverse minutes to
-inverse seconds, litres to cubic metres, and micromoles to moles.
+intervals. Aequitas converts minutes to seconds, min⁻¹ to s⁻¹ with
+`PerMinute`, litres to cubic metres, and micromoles to moles.
 The export's micromoles per litre correspond to 10⁻³ mol/m³.
 The typed concentration is total A divided by the fixed volume.
 The comparison covers these two reaction paths and their reported outputs.

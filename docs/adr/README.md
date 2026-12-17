@@ -20,3 +20,4 @@
 | [0009](0009-incremental-response-reduction.md) | Incremental response reduction | Accepted |
 | [0010](0010-ordered-scenario-stages.md) | Ordered scenario stages | Accepted |
 | [0011](0011-course-and-turnover-identity.md) | Preserve the input instant and catalytic turnover identity | Accepted |
+| [0012](0012-first-order-pk-rates.md) | Distinguish first-order PK rate constants from frequency | Accepted |

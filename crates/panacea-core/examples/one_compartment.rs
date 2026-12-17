@@ -1,4 +1,4 @@
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use panacea_core::pk::OneCompartment;
 
 fn main() {
@@ -6,7 +6,7 @@ fn main() {
     let model = OneCompartment::new(
         AmountOfSubstance::from_base(8.0_f64),
         Volume::from_base(4.0),
-        Frequency::from_base(std::f64::consts::LN_2),
+        FirstOrderRateConstant::from_half_life(Time::from_base(1.0)),
     )
     .expect("valid analytical fixture");
     for seconds in [0.0, 1.0, 2.0] {

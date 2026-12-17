@@ -8,8 +8,9 @@ reference. [Garrett, 1994](https://pubmed.ncbi.nlm.nih.gov/7815308/)
 
 A single initial amount enters a depot. A positive constant plasma volume
 $V$ and a time-independent unbound fraction $f$ in $[0,1]$ characterize the
-observation. The caller supplies these assumptions and both nonnegative rate
-constants. The four states are depot amount $D$, plasma amount $P$, cumulative
+observation. The caller supplies these assumptions as the named fields of
+`OralRates`, each an Aequitas `FirstOrderRateConstant` in s⁻¹. The four
+states are depot amount $D$, plasma amount $P$, cumulative
 eliminated amount $E$, and cumulative unbound plasma exposure $U$.
 
 $$

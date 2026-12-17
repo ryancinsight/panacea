@@ -1,5 +1,5 @@
 use aequitas::systems::si::quantities::{
-    AmountOfSubstance, Dimensionless, Frequency, MolarConcentration, Volume,
+    AmountOfSubstance, Dimensionless, FirstOrderRateConstant, MolarConcentration, Volume,
 };
 use eunomia::RealField;
 
@@ -26,7 +26,7 @@ pub enum MetaboliteError {
     Parent(BrainExposureError),
     /// The molar formation yield must be finite and in [0, 1].
     YieldFraction,
-    /// The elimination frequency must be finite and nonnegative.
+    /// The first-order elimination rate must be finite and nonnegative.
     EliminationRate,
     /// The metabolite volume must be finite and strictly positive.
     Volume,
@@ -54,7 +54,7 @@ pub enum MetaboliteError {
 pub struct MetaboliteAccounting<T: RealField> {
     pub(super) parent: BrainExposure<T>,
     pub(super) yield_fraction: Dimensionless<T>,
-    pub(super) elimination: Frequency<T>,
+    pub(super) elimination: FirstOrderRateConstant<T>,
     volume: Volume<T>,
     unbound_fraction: Dimensionless<T>,
 }
@@ -79,12 +79,30 @@ pub struct MetaboliteState<T: RealField> {
 impl<T: RealField> MetaboliteAccounting<T> {
     /// Add one circulating metabolite to the parent exposure model.
     ///
+    /// The elimination constant is an Aequitas [`FirstOrderRateConstant`].
+    /// A frequency does not type-check.
+    ///
+    /// ```compile_fail,E0308
+    /// use aequitas::systems::si::quantities::{Dimensionless, Frequency, Volume};
+    /// use panacea_core::pk::brain_exposure::BrainExposure;
+    /// use panacea_core::pk::metabolite_accounting::MetaboliteAccounting;
+    /// fn reject(parent: BrainExposure<f64>, rate: Frequency<f64>) {
+    ///     let _ = MetaboliteAccounting::new(
+    ///         parent,
+    ///         Dimensionless::from_base(1.0),
+    ///         rate,
+    ///         Volume::from_base(1.0),
+    ///         Dimensionless::from_base(1.0),
+    ///     );
+    /// }
+    /// ```
+    ///
     /// # Errors
-    /// Rejects an invalid yield, elimination frequency, volume, or unbound fraction.
+    /// Rejects an invalid yield, elimination rate, volume, or unbound fraction.
     pub fn new(
         parent: BrainExposure<T>,
         yield_fraction: Dimensionless<T>,
-        elimination: Frequency<T>,
+        elimination: FirstOrderRateConstant<T>,
         volume: Volume<T>,
         unbound_fraction: Dimensionless<T>,
     ) -> Result<Self, MetaboliteError> {

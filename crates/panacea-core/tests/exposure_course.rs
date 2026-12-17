@@ -1,5 +1,5 @@
 #![cfg(feature = "pharmacodynamics")]
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use panacea_core::{
     EvidenceKind,
     pd::{CellKillAgent, CourseError as Error, ExposureCourse, TracerExposure},
@@ -16,7 +16,7 @@ fn validate_entire_clock_and_all_tracers_before_sampling() {
             OneCompartment::new(
                 AmountOfSubstance::from_base(3.0_f64),
                 Volume::from_base(2.0),
-                Frequency::from_base(0.25),
+                FirstOrderRateConstant::from_base(0.25),
             )
             .unwrap()
         });

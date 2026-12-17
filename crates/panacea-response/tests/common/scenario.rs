@@ -1,4 +1,4 @@
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use eunomia::RealField;
 use panacea_core::{
     EvidenceKind,
@@ -10,7 +10,7 @@ pub(super) fn pk<T: RealField>(initial: T, rate: T) -> OneCompartment<T> {
     OneCompartment::new(
         AmountOfSubstance::from_base(initial),
         Volume::from_base(T::ONE),
-        Frequency::from_base(rate),
+        FirstOrderRateConstant::from_base(rate),
     )
     .unwrap()
 }

@@ -3,7 +3,9 @@ use aequitas::{
     dimension::MultiplyDimension,
     systems::si::{
         dimensions,
-        quantities::{AmountOfSubstance, Dimensionless, Frequency, MolarConcentration, Volume},
+        quantities::{
+            AmountOfSubstance, Dimensionless, FirstOrderRateConstant, MolarConcentration, Volume,
+        },
     },
 };
 use eunomia::RealField;
@@ -49,11 +51,24 @@ pub enum OralExposureError {
     FreeConcentrationOutOfRange,
 }
 
+/// Named absorption and elimination constants for one oral tracer.
+///
+/// [`OralExposure::new`] takes this struct, so `k_a` and `k_e` are written
+/// by field name. Both values are [`FirstOrderRateConstant`]s. A frequency
+/// does not type-check.
+#[derive(Clone, Copy, Debug)]
+pub struct OralRates<T: RealField> {
+    /// First-order depot absorption constant, `k_a`.
+    pub absorption: FirstOrderRateConstant<T>,
+    /// First-order plasma elimination constant, `k_e`.
+    pub elimination: FirstOrderRateConstant<T>,
+}
+
 /// First-order depot input into one well-mixed, fixed-volume plasma compartment.
 #[derive(Clone, Copy, Debug)]
 pub struct OralExposure<T: RealField> {
-    pub(super) absorption: Frequency<T>,
-    pub(super) elimination: Frequency<T>,
+    pub(super) absorption: FirstOrderRateConstant<T>,
+    pub(super) elimination: FirstOrderRateConstant<T>,
     volume: Volume<T>,
     unbound_fraction: Dimensionless<T>,
 }
@@ -74,16 +89,35 @@ pub struct OralExposureState<T: RealField> {
 }
 
 impl<T: RealField> OralExposure<T> {
-    /// Set the two rates, plasma volume and constant unbound fraction.
+    /// Set the named rates, plasma volume and constant unbound fraction.
+    ///
+    /// Absorption and elimination are fields of [`OralRates`]. Passing the
+    /// two constants as adjacent arguments does not type-check.
+    ///
+    /// ```compile_fail,E0308
+    /// use aequitas::systems::si::quantities::{Dimensionless, FirstOrderRateConstant, Volume};
+    /// use panacea_core::pk::oral_exposure::OralExposure;
+    /// let absorption = FirstOrderRateConstant::from_base(1.0_f64);
+    /// let elimination = FirstOrderRateConstant::from_base(0.1);
+    /// let _ = OralExposure::new(
+    ///     absorption,
+    ///     elimination,
+    ///     Volume::from_base(1.0),
+    ///     Dimensionless::from_base(1.0),
+    /// );
+    /// ```
     ///
     /// # Errors
     /// Rejects invalid rates, volume or fraction.
     pub fn new(
-        absorption: Frequency<T>,
-        elimination: Frequency<T>,
+        rates: OralRates<T>,
         volume: Volume<T>,
         unbound_fraction: Dimensionless<T>,
     ) -> Result<Self, OralExposureError> {
+        let OralRates {
+            absorption,
+            elimination,
+        } = rates;
         if !finite_nonnegative(*absorption.as_base()) {
             return Err(OralExposureError::AbsorptionRate);
         }

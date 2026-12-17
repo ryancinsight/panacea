@@ -11,7 +11,7 @@ exposures use mol·s/m³.
 A constant molar yield y in [0, 1] sends a fraction of parent plasma removal
 to the metabolite. Each converted parent molecule contributes one metabolite
 molecule. The parent removal flux F is the existing k_e P, including both
-converted and unconverted parent. With metabolite elimination frequency k_m,
+converted and unconverted parent. With metabolite first-order elimination rate k_m,
 volume V_m, and unbound fraction f_m, the added equations are
 
     M' = yF − k_m M,   W' = k_m M,   U' = f_m M / V_m.
@@ -40,7 +40,7 @@ A scalar cannot report a nonfinite concentration or metabolite elimination
 flux. Native roundoff applies to a represented step and its ledgers.
 
 The model parameters in the tests are assumed synthetic values. One fixed
-yield and one elimination frequency describe a single circulating primary
+yield and one first-order elimination rate describe a single circulating primary
 metabolite. Organ-specific formation and compound calibration require separate
 models and evidence. For a more general linear treatment of
 parent and metabolite residence times after oral or intravenous input, see
@@ -49,8 +49,8 @@ parent and metabolite residence times after oral or intravenous input, see
 ## Reference calculation
 
 The passive barrier is closed for the continuous reference. Start with
-one mol in parent plasma and set both elimination frequencies to one
-inverse second and the yield to one half. Write p = exp(−t) when time is
+one mol in parent plasma and set both first-order elimination rates to one
+per second and the yield to one half. Write p = exp(−t) when time is
 measured in seconds. The active parent and metabolite amounts are p and
 tp/2, respectively. The unconverted parent is (1 − p)/2, and eliminated
 metabolite is (1 − p − tp)/2. With f_m/V_m = 1/4 m⁻³, metabolite AUC in
@@ -94,8 +94,8 @@ with those analytical expressions, including a replay that resumes from
 the first checkpoint with a fresh Horae workspace.
 
 For the routing limits, keep exchange and absorption zero, use a step
-h = 1/4 s and parent elimination frequency k_e = 1/2 s⁻¹. For
-metabolite elimination frequency k_m of 1/4 s⁻¹ or zero, write
+h = 1/4 s and parent first-order elimination rate k_e = 1/2 s⁻¹. For
+metabolite first-order elimination rate k_m of 1/4 s⁻¹ or zero, write
 a = 1 − h k_e = 7/8 and b = 1 − h k_m = 15/16 or 1. After n Euler
 steps the parent amount is P₀ aⁿ. Summing the formed amounts weighted
 by remaining clearance steps gives

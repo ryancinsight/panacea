@@ -1,4 +1,4 @@
-use aequitas::systems::si::quantities::{AmountOfSubstance, Frequency, Time, Volume};
+use aequitas::systems::si::quantities::{AmountOfSubstance, FirstOrderRateConstant, Time, Volume};
 use eunomia::{F32, F64, RealField};
 use panacea_core::pk::OneCompartment;
 use tracing::info_span;
@@ -13,7 +13,7 @@ fn preserves_elimination<T: RealField>(quantum: T, quarter: T, amount_exponent: 
         let model = OneCompartment::new(
             AmountOfSubstance::from_base(initial),
             Volume::from_base(T::ONE),
-            Frequency::from_base(rate),
+            FirstOrderRateConstant::from_base(rate),
         )
         .unwrap();
         // Exact powers of two scale the three subnormal quanta without loss.
@@ -40,13 +40,13 @@ fn midpoint_cases<T: RealField>(quantum: T, half: T) {
         let elimination = OneCompartment::new(
             AmountOfSubstance::from_base(one),
             Volume::from_base(one),
-            Frequency::from_base(three * quantum),
+            FirstOrderRateConstant::from_base(three * quantum),
         )
         .unwrap();
         let concentration = OneCompartment::new(
             AmountOfSubstance::from_base(three * quantum),
             Volume::from_base(two),
-            Frequency::from_base(quantum),
+            FirstOrderRateConstant::from_base(quantum),
         )
         .unwrap();
         (elimination, concentration)
@@ -90,7 +90,7 @@ fn integer_half_quanta<T: RealField>(quantum: T, half: T) {
             let model = OneCompartment::new(
                 AmountOfSubstance::from_base(T::ONE),
                 Volume::from_base(T::ONE),
-                Frequency::from_base(rate),
+                FirstOrderRateConstant::from_base(rate),
             )
             .unwrap();
             // Even n gives an exact lattice point before the exponentially

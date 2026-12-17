@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0-alpha.19
+
+### Breaking
+
+- [minor] Type pharmacokinetic absorption and elimination constants as
+  Aequitas `FirstOrderRateConstant` (s⁻¹). A frequency, including hertz,
+  and a nuclear `DecayConstant` no longer type-check.
+  `OneCompartment::new` and `MetaboliteAccounting::new` take that
+  quantity. `OralExposure::new` takes `OralRates { absorption, elimination }`
+  so `k_a` and `k_e` are written by field name. Build `k` from a half-life
+  with `FirstOrderRateConstant::from_half_life`, and read min⁻¹ and h⁻¹
+  with `PerMinute` and `PerHour`. The base-SI value each solver uses is
+  unchanged.
+  [Issue 63](https://github.com/ryancinsight/panacea/issues/63),
+  [aequitas#259](https://github.com/ryancinsight/aequitas/issues/259).
+  `ryancinsight/atlas` `verification/panacea-reference` still passes
+  `Frequency` to `OneCompartment::new` and needs this version.
+
 ## 0.7.0-alpha.18
 
 ### Changed

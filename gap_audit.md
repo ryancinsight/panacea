@@ -1,5 +1,15 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.19 · first-order rate constants
+
+[Issue 63](https://github.com/ryancinsight/panacea/issues/63) typed
+pharmacokinetic absorption and elimination as `Frequency`, so a hertz
+value type-checked and `OralExposure::new` accepted `k_a` and `k_e`
+exchanged by position. Aequitas 0.11 supplies `FirstOrderRateConstant`.
+The constructors take that quantity, and oral rates are the named fields
+of `OralRates`. Each solver still receives the same base-SI value. See
+[ADR 0012](docs/adr/0012-first-order-pk-rates.md).
+
 ## 0.7.0-alpha.18 · Bliss parity
 
 [Issue 54](https://github.com/ryancinsight/panacea/issues/54) reproduced

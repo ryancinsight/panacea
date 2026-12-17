@@ -9,4 +9,6 @@ mod system;
 
 pub(super) const REMOVAL_COORDINATE: usize = 2;
 
-pub use model::{MolarExposure, OralExposure, OralExposureError, OralExposureState, STATE_LEN};
+pub use model::{
+    MolarExposure, OralExposure, OralExposureError, OralExposureState, OralRates, STATE_LEN,
+};

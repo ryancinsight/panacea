@@ -1,4 +1,17 @@
-# Checklist · 0.7.0-alpha.18
+# Checklist · 0.7.0-alpha.19
+
+Source baseline [0.7.0-alpha.18](https://github.com/ryancinsight/panacea/commit/e51ce936ab22106812524e95b531f7873cb183f9).
+
+- [x] [minor] Type absorption and elimination constants as Aequitas
+  `FirstOrderRateConstant` and pass oral `k_a`/`k_e` through `OralRates`.
+  [Issue 63](https://github.com/ryancinsight/panacea/issues/63).
+
+### Next sprint
+
+- [ ] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+
+## 0.7.0-alpha.18
 
 Source baseline [0.7.0-alpha.17](https://github.com/ryancinsight/panacea/commit/d53b31eb5ac17e69b734ad6737f0266d252a90de).
 
@@ -6,11 +19,6 @@ Source baseline [0.7.0-alpha.17](https://github.com/ryancinsight/panacea/commit/
   through one observed-panel fold with constant scratch space. Check
   binary32 and binary64 against exact products and integer counts through
   both panel calls, course samples and interval corners.
-
-### Next sprint
-
-- [ ] [minor] Bound the longest run of consecutive scheduled readouts
-  at or above a declared response threshold within each scenario.
 
 ## 0.7.0-alpha.17
 
