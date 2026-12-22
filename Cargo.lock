@@ -52,9 +52,9 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "aequitas"
-version = "0.11.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6e3faed630fb2e7b938e5aea5164ac71cfb2a562ee6935e810d930ac2e18c7a"
+checksum = "c9d3de224411dfa8748443c096de82a673a875611ce6e506381d4e777651bba3"
 dependencies = [
  "eunomia",
  "typenum",
@@ -71,9 +71,9 @@ dependencies = [
 
 [[package]]
 name = "asclepius"
-version = "0.6.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b0a37098f7df061893b8706e42387883755676b0a6aecc39675c0dc2e972060e"
+checksum = "e877e6dd151b4a974d3d39afa0510bb3106d4316b3a171932c33e7c37586d5ef"
 dependencies = [
  "aequitas",
  "eunomia",
@@ -162,9 +162,9 @@ dependencies = [
 
 [[package]]
 name = "eunomia"
-version = "0.13.2"
+version = "0.13.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "894fe6d85758f5dbb15253b8b319e4ae52dfc1ae0c349d09749cbc87f3997f4a"
+checksum = "42f73f01ffa03ed09c681420e662f01313c158d5241f865280765cb7fd3e9b72"
 dependencies = [
  "bytemuck",
  "libm",
@@ -264,9 +264,9 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "horae-time"
-version = "0.7.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7039dbd43fe59c12a8df22ab35e295362e39b5b01e6d870384bdc7c68d1d16a8"
+checksum = "3010b3971a40ce623d7e36f3e42d53fe36cf54026349602cf1d0a712693822d1"
 dependencies = [
  "aequitas",
  "eunomia",
@@ -297,9 +297,9 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "leto"
-version = "0.53.0"
+version = "0.56.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "241e56733b7e11d1db6d7aeecd1e9bb7ace2907e64ac605b128714ae237a0a57"
+checksum = "10499b4263c447964c24ff88c2592e779bdc1b1906aa6f2f60083356ada13a2f"
 dependencies = [
  "aequitas",
  "eunomia",
@@ -600,7 +600,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "panacea-compartment-verification"
-version = "0.7.0-alpha.19"
+version = "0.7.0-alpha.20"
 dependencies = [
  "aequitas",
  "eunomia",
@@ -613,7 +613,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-core"
-version = "0.7.0-alpha.19"
+version = "0.7.0-alpha.20"
 dependencies = [
  "aequitas",
  "asclepius",
@@ -631,7 +631,7 @@ dependencies = [
 
 [[package]]
 name = "panacea-response"
-version = "0.7.0-alpha.19"
+version = "0.7.0-alpha.20"
 dependencies = [
  "aequitas",
  "asclepius",
@@ -664,9 +664,9 @@ dependencies = [
 
 [[package]]
 name = "prometheus-kinetics"
-version = "0.2.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb414618fafaee6cea7aa4ce4135ac65e695d5a53e29e9b5a2a0d0b62e6a27cc"
+checksum = "72b7306442e4904091552e38a2e9fca291a921c49444b95c844bd4996f9c4408"
 dependencies = [
  "aequitas",
  "eunomia",

@@ -8,7 +8,10 @@ use horae::{
 use panacea_core::pk::compartment::{
     BalanceError, Compartment, CompartmentIndex, CompartmentSystem, SoluteTransfer,
 };
-use prometheus::{FirstOrderConstant, RateConstant, ReactionNetwork, StoichiometricMatrix};
+use prometheus::{
+    FirstOrderConstant, Order, RateConstant, Reactant, ReactionNetwork, SpeciesIndex,
+    StoichiometricMatrix,
+};
 use tracing::info_span;
 
 #[path = "../../../crates/panacea-core/tests/common/trace.rs"]
@@ -19,7 +22,14 @@ fn tracer_conversion<T: RealField>() -> ReactionNetwork<T> {
         StoichiometricMatrix::try_from_entries(2, 1, [(0, 0, -T::ONE), (1, 0, T::ONE)]).unwrap();
     let half = T::ONE / T::from_integer(2);
     let rate = RateConstant::from(FirstOrderConstant::from_base(half));
-    ReactionNetwork::new(stoichiometry, vec![(rate, vec![(0, 1)])]).unwrap()
+    ReactionNetwork::new(
+        stoichiometry,
+        vec![(
+            rate,
+            vec![Reactant::new(SpeciesIndex::new(0), Order::new(1))],
+        )],
+    )
+    .unwrap()
 }
 
 fn coupled_reference<T: RealField>() {
@@ -132,7 +142,8 @@ fn provider_dimension_error_retains_compartment_context() {
                     error: prometheus::StateDimensionMismatch {
                         n_species: 2,
                         state: 1,
-                        output: 1
+                        output: 1,
+                        expected_output: 2,
                     },
                 }
             );
