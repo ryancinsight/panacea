@@ -1,20 +1,16 @@
-use aequitas::{
-    Quantity, dimension::Dimension, systems::si::quantities::CatalyticActivityConcentration,
-};
+use aequitas::systems::si::quantities::CatalyticActivityConcentration;
 use eunomia::RealField;
-use typenum::{N1, Z0};
 
 use crate::{Affinity, AssayContext, EvidenceKind};
 
 /// Assay semantic marker for events on the reported enzyme basis.
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
-pub struct CatalyticTurnover;
+pub type CatalyticTurnover = aequitas::dimension::TurnoverRateSemantics;
 
 /// Turnovers per second. Use `TurnoverRate::from_base` for a source
-/// reporting inverse seconds. Only the semantic marker is assay-specific.
-/// Aequitas adds the SI exponents on multiplication by enzyme molarity,
-/// yielding amount per volume per time with no unit or scalar conversion.
-pub type TurnoverRate<T> = Quantity<T, Dimension<Z0, Z0, N1, Z0, Z0, Z0, Z0, CatalyticTurnover>>;
+/// reporting inverse seconds. Aequitas adds the SI exponents on
+/// multiplication by enzyme molarity, yielding amount per volume per time
+/// with no unit or scalar conversion.
+pub type TurnoverRate<T> = aequitas::systems::si::quantities::TurnoverRate<T>;
 
 /// Change in molar concentration per unit time, in mol/(m³·s).
 pub type MolarConcentrationRate<T> = CatalyticActivityConcentration<T>;

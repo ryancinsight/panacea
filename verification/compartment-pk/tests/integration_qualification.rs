@@ -2,8 +2,8 @@ use aequitas::systems::si::quantities::{Time, Volume, VolumetricFlowRate};
 use eunomia::RealField;
 use horae::{
     integration::{
-        BackwardEuler, ImplicitStepError, ImplicitWorkspace, StepWorkspace, step_implicit_into,
-        step_into, tableau::Rk4,
+        BackwardEuler, ImplicitStepError, ImplicitWorkspace, ResidualTolerance, StepWorkspace,
+        step_implicit_into, step_into, tableau::Rk4,
     },
     system::{ExplicitSystem, ImplicitSystem},
     time::{Instant, StepSize},
@@ -165,7 +165,7 @@ fn backward_euler_stiff_mode<T: RealField>() {
                 &initial,
                 &mut state,
                 &mut workspace,
-                tolerance,
+                ResidualTolerance::absolute(tolerance),
             )
             .unwrap();
             let mut explicit = [T::NAN; 2];
@@ -232,7 +232,7 @@ fn backward_euler_stiff_mode<T: RealField>() {
             &concentration(T::ONE),
             &mut [T::NAN; 2],
             &mut workspace,
-            tolerance,
+            ResidualTolerance::absolute(tolerance),
         )
     });
     info_span!("assert").in_scope(|| {
