@@ -20,7 +20,7 @@ pub use course::{
     CooperativeScenarios, DeclineError, MaximumDecline, PairedChange, PairedChangeError,
     ResponseCourse, ResponseCourseError, ResponseSample, ResponseScenarios, SampleError,
     SampleFailure, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
-    ScenarioSampleError, ScenarioTrajectory,
+    ScenarioSampleError, ScenarioTrajectory, ThresholdError, ThresholdRun,
 };
 
 #[cfg(test)]

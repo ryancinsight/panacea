@@ -7,7 +7,7 @@ pub use sample::{ResponseSample, SampleError, SampleFailure};
 pub use scenario::{
     CooperativeScenarios, DeclineError, MaximumDecline, PairedChange, PairedChangeError,
     ResponseScenarios, ScenarioEnvelope, ScenarioPoint, ScenarioRange, ScenarioResponseError,
-    ScenarioSampleError, ScenarioTrajectory,
+    ScenarioSampleError, ScenarioTrajectory, ThresholdError, ThresholdRun,
 };
 
 #[cfg(feature = "stages")]
