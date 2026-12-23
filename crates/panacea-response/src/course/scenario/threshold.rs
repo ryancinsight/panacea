@@ -229,3 +229,38 @@ impl<'s, T: RealField, const N: usize> ResponseScenarios<'_, 's, T, N> {
         Ok(scan.finish())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_tracker_handles_splits_ties_and_trailing_runs() {
+        // Equal-length split runs: [1, 2] and [4, 5] -> keep earliest [1, 2].
+        let mut tracker = RunTracker::default();
+        for (i, hit) in [false, true, true, false, true, true, false]
+            .into_iter()
+            .enumerate()
+        {
+            tracker.push(i, hit);
+        }
+        assert_eq!(tracker.best, 2);
+        assert_eq!(tracker.best_indices, Some([1, 2]));
+
+        // Strictly longer trailing run: [0] then [2, 4].
+        let mut trailing = RunTracker::default();
+        for (i, hit) in [true, false, true, true, true].into_iter().enumerate() {
+            trailing.push(i, hit);
+        }
+        assert_eq!(trailing.best, 3);
+        assert_eq!(trailing.best_indices, Some([2, 4]));
+
+        // All misses stay empty.
+        let mut empty = RunTracker::default();
+        for i in 0..4 {
+            empty.push(i, false);
+        }
+        assert_eq!(empty.best, 0);
+        assert_eq!(empty.best_indices, None);
+    }
+}

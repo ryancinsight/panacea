@@ -1,15 +1,18 @@
-# Checklist · 0.7.0-alpha.19
+# Checklist · 0.7.0-alpha.21
+
+Source baseline [0.7.0-alpha.20](https://github.com/ryancinsight/panacea/commit/0d6d4d3f032eb9c0364cdf31ddec9debdf473311).
+
+- [x] [minor] Bound the longest run of consecutive scheduled readouts
+  at or above a declared response threshold within each scenario.
+  See [threshold-run reference](docs/threshold-run.md).
+
+## 0.7.0-alpha.19
 
 Source baseline [0.7.0-alpha.18](https://github.com/ryancinsight/panacea/commit/e51ce936ab22106812524e95b531f7873cb183f9).
 
 - [x] [minor] Type absorption and elimination constants as Aequitas
   `FirstOrderRateConstant` and pass oral `k_a`/`k_e` through `OralRates`.
   [Issue 63](https://github.com/ryancinsight/panacea/issues/63).
-
-### Next sprint
-
-- [ ] [minor] Bound the longest run of consecutive scheduled readouts
-  at or above a declared response threshold within each scenario.
 
 ## 0.7.0-alpha.18
 
