@@ -36,7 +36,7 @@ order. Zero is exact. At the midpoint compare twice the prediction with
 m to select the adjacent subnormal when halving m rounds a tie.
 
 The following forward error budget is conditional on the
-[Asclepius 0.9.0 Hill implementation](https://github.com/ryancinsight/asclepius/blob/ada5871af2b490e787394c73a8b5a559caadf11f/crates/asclepius/src/response/pharmacology/hill.rs),
+[Asclepius 0.10.0 Hill implementation](https://github.com/ryancinsight/asclepius/blob/f5261e1d3faf90933d185bf259dccaab8a38ac37/crates/asclepius/src/response/pharmacology/hill.rs),
 IEEE binary32 or binary64 round-to-nearest with gradual underflow and
 at most two ulps per native log, log1p and exp. Recheck those assumptions
 on a provider or arithmetic change. It covers represented inputs after

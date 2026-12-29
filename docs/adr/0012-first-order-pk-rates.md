@@ -7,7 +7,7 @@ Status: Accepted
 Panacea 0.7.0-alpha.19 adopted Aequitas 0.11 for typed absorption and
 elimination constants ([aequitas#259](https://github.com/ryancinsight/aequitas/issues/259)).
 The [locked Aequitas release](../direct-response.md#response-dependencies)
-defines [`FirstOrderRateConstant`](https://github.com/ryancinsight/aequitas/blob/de63eec7f02ae98d1715521ac0fd8695d85d06d3/src/systems/si/quantities.rs#L252)
+defines [`FirstOrderRateConstant`](https://github.com/ryancinsight/aequitas/blob/c14b4f16a1e946a26fc02bd5f4cc7fc6481c9223/src/systems/si/quantities.rs#L252)
 separately from `Frequency` and nuclear `DecayConstant`.
 
 ## Decision

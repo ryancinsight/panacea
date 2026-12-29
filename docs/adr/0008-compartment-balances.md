@@ -104,5 +104,5 @@ uses that network without adding Prometheus to the published core graph.
 
 The [lockfile](../../Cargo.lock) resolves both packages from crates.io.
 The corresponding sources are the
-[`horae-time` 0.10.0 `ExplicitSystem` contract](https://github.com/ryancinsight/horae/blob/5bd5096d82aa8babf9c8acd74c9d6ac5c73214b5/src/system/explicit.rs#L10)
-and the [`prometheus-kinetics` 0.4.0 `ReactionNetwork`](https://github.com/ryancinsight/prometheus/blob/31553435e7d25f6a31b4da8cefe540e9c855c986/src/network.rs#L221).
+[`horae-time` 0.10.2 `ExplicitSystem` contract](https://github.com/ryancinsight/horae/blob/d2ae285bc8dd7383ef90a331ed093ac733edf248/src/system/explicit.rs#L10)
+and the [`prometheus-kinetics` 0.5.0 `ReactionNetwork`](https://github.com/ryancinsight/prometheus/blob/d929bd518aa417727b61e9a75eca034e073333e2/src/network.rs#L221).

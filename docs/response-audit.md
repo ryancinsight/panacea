@@ -1,9 +1,16 @@
 # Response qualification · 0.7 series
 
-[PR 73](https://github.com/ryancinsight/panacea/pull/73) upgraded
-Asclepius to 0.9.0 in alpha.20. See the [current response dependencies](direct-response.md#response-dependencies)
-for the locked versions. Version numbers in the results below refer
-to the original test environments.
+See the [current response dependencies](direct-response.md#response-dependencies)
+for the locked versions. The results below describe their original test environments.
+
+## 0.7.0-alpha.23 · registry providers
+
+[PR 81](https://github.com/ryancinsight/panacea/pull/81) moved both response paths
+from Asclepius 0.9.0 ([alpha.20](https://github.com/ryancinsight/panacea/pull/73))
+to 0.10.0. The published [Hill](bounded-exposure.md) and
+[composition](joint-exposure.md) source files are byte-identical across those
+versions. The workspace tests passed with Eunomia 0.14.1, including the panel,
+interval and course checks. See the [separate consumer result](../gap_audit.md#070-alpha23--registry-resolution).
 
 ## 0.7.0-alpha.18 · observed and modeled Bliss parity
 

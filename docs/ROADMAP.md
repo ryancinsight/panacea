@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.22**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.23**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -39,11 +39,12 @@ eighteenth qualifies [fused panel parity](bliss-response.md) for
 Alpha.20 updates the [response dependencies](direct-response.md#response-dependencies)
 to Asclepius 0.9.0. Alpha.21 bounds [consecutive qualifying readouts](threshold-run.md)
 within each scenario, without interpolation. Alpha.22 raises the Eunomia
-requirement to 0.13.18.
+requirement to 0.13.18. Alpha.23 [aligns the providers](https://github.com/ryancinsight/panacea/issues/79)
+on Eunomia 0.14.1 and [restores fresh registry resolution](../gap_audit.md#070-alpha23--registry-resolution).
 
-- [patch] Repeat the [fresh consumer check](../gap_audit.md#070-alpha22--registry-resolution)
-  after [provider alignment](https://github.com/ryancinsight/panacea/issues/79)
-  without adjusting the consumer lockfile.
+- [patch] After each provider release affecting Panacea, repeat the
+  [consumer check](../verification/registry_consumer.py) against the
+  published core without adjusting the consumer lockfile.
 
 The [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.

@@ -95,10 +95,10 @@ The panel retains reported exposures, assay context and evidence status.
 The same feature qualifies EC50, slope and maximum-effect evidence in
 CellKillFit. The [direct concentration response](docs/direct-response.md)
 uses DirectCellKill in the separate panacea-response workspace crate.
-The [workspace lockfile](Cargo.lock) resolves Asclepius 0.9.0 from
-crates.io for both crates. See [response dependencies](docs/direct-response.md#response-dependencies)
-for the locked versions and the [registry consumer check](gap_audit.md#070-alpha22--registry-resolution)
-before resolving a new application lockfile.
+Both crates share the same [Asclepius release](docs/direct-response.md#response-dependencies).
+After publication, run `python3 verification/registry_consumer.py` with
+Python 3.11 or newer to [check fresh resolution](gap_audit.md#070-alpha23--registry-resolution)
+of the released core outside the workspace.
 Run the independent two-curve and combination replay with
 `cargo test --locked -p panacea-response --test direct`.
 

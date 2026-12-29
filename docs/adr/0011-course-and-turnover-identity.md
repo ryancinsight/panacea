@@ -27,7 +27,7 @@ basis. Panacea originally used a local marker because adopting
 [the provider type](https://github.com/ryancinsight/aequitas/pull/253)
 would have required a second Aequitas package. Since [alpha.20](https://github.com/ryancinsight/panacea/pull/73),
 [the enzyme fit](../../crates/panacea-core/src/enzyme/fit.rs) uses
-[Aequitas’s `TurnoverRate`](https://github.com/ryancinsight/aequitas/blob/de63eec7f02ae98d1715521ac0fd8695d85d06d3/src/systems/si/quantities.rs#L249)
+[Aequitas’s `TurnoverRate`](https://github.com/ryancinsight/aequitas/blob/c14b4f16a1e946a26fc02bd5f4cc7fc6481c9223/src/systems/si/quantities.rs#L249)
 and `TurnoverRateSemantics` from the same package as enzyme concentration.
 
 ## Verification
