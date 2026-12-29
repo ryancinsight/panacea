@@ -31,12 +31,12 @@ at a series of modeled concentrations.
 ## Response dependencies
 
 The [workspace manifest](../Cargo.toml) sets the dependency requirements.
-The [lockfile](../Cargo.lock) resolves Asclepius 0.9.0, Aequitas 0.14.0,
-Eunomia 0.13.18 and `horae-time` 0.10.0 from crates.io. These versions
-describe the workspace. See the [fresh consumer check](../gap_audit.md#070-alpha22--registry-resolution)
-for downstream resolution. With `pharmacodynamics`
-enabled, `panacea-core` and `panacea-response` use the same Asclepius
-package. Check the shared dependency with
+The [lockfile](../Cargo.lock) resolves Asclepius 0.10.0, Aequitas 0.14.4,
+Eunomia 0.14.1 and `horae-time` 0.10.2 from crates.io. A
+[fresh consumer](../gap_audit.md#070-alpha23--registry-resolution)
+of `panacea-core` 0.7.0-alpha.23 resolved the same four versions.
+With `pharmacodynamics` enabled, `panacea-core` and `panacea-response` use the
+same Asclepius package. Check the shared dependency with
 `cargo tree --locked -p panacea-response -i asclepius`.
 
 The adapter passes the fit's Aequitas molar concentration and validated

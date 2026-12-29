@@ -4,7 +4,7 @@ This first 0.7.0 increment maps a qualified dissociation constant and an
 explicit free ligand concentration to equilibrium occupancy. Panacea owns
 the affinity, compound and target identities, and mapping from exposure to
 engagement. Aequitas owns quantities and Eunomia supplies native arithmetic.
-[Asclepius owns biological response contracts](https://github.com/ryancinsight/asclepius/blob/ada5871af2b490e787394c73a8b5a559caadf11f/crates/asclepius/src/contract/response.rs).
+[Asclepius owns biological response contracts](https://github.com/ryancinsight/asclepius/blob/f5261e1d3faf90933d185bf259dccaab8a38ac37/crates/asclepius/src/contract/response.rs).
 The occupancy is a site fraction. Functional inhibition, efficacy and
 downstream response require separate evidence and laws.
 

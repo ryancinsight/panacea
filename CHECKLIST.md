@@ -1,4 +1,15 @@
-# Checklist · 0.7.0-alpha.22
+# Checklist · 0.7.0-alpha.23
+
+Source baseline [0.7.0-alpha.22](https://github.com/ryancinsight/panacea/commit/fe356cd4891708bbf23453ee7163cb571d7450e2).
+
+- [x] [patch] Align the [issue 79](https://github.com/ryancinsight/panacea/issues/79)
+  providers in [PR 81](https://github.com/ryancinsight/panacea/pull/81) and verify the
+  [response sources](docs/response-audit.md#070-alpha23--registry-providers).
+- [x] [patch] Reproduce the alpha.22 conflict and [check the published core](verification/registry_consumer.py)
+  with all three features and a fresh consumer lockfile. Verify that the graph
+  resolves one Eunomia version and excludes Prometheus.
+
+## 0.7.0-alpha.22
 
 Source baseline [0.7.0-alpha.21](https://github.com/ryancinsight/panacea/commit/1fa3aa8dc5cfff7a59b7a21f64cb5e211e3a9823).
 
@@ -7,7 +18,7 @@ Source baseline [0.7.0-alpha.21](https://github.com/ryancinsight/panacea/commit/
   and [compartment](docs/adr/0008-compartment-balances.md#verification-and-distribution)
   source links against registry archives.
 - [x] [patch] Compare [fresh and locked registry resolution](gap_audit.md#070-alpha22--registry-resolution)
-  for the published core. Track provider alignment in [issue 79](https://github.com/ryancinsight/panacea/issues/79).
+  for the published core. See [issue 79](https://github.com/ryancinsight/panacea/issues/79).
 
 ## 0.7.0-alpha.21
 

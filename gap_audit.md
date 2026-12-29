@@ -1,16 +1,17 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.23 · registry resolution
+
+[PR 81](https://github.com/ryancinsight/panacea/pull/81) resolved [issue 79](https://github.com/ryancinsight/panacea/issues/79).
+A [fresh consumer](verification/registry_consumer.py) compiled the [published core](https://crates.io/crates/panacea-core/0.7.0-alpha.23)
+with `chembl`, `compartment-pk` and `pharmacodynamics`. Cargo resolved the [same four providers](docs/direct-response.md#response-dependencies)
+as the workspace, including a single Eunomia 0.14.1, without overrides or Prometheus.
+
 ## 0.7.0-alpha.22 · registry resolution
 
-[PR 78](https://github.com/ryancinsight/panacea/pull/78) raised the Eunomia floor to 0.13.18.
-The [workspace](docs/direct-response.md#response-dependencies) resolves a single version.
-A fresh crates.io consumer of `panacea-core = "=0.7.0-alpha.22"` with `chembl`,
-`compartment-pk` and `pharmacodynamics` selected Aequitas 0.14.4 and Horae 0.10.2.
-Those packages used Eunomia 0.14.1 alongside 0.13.18. Asclepius 0.9.0 failed
-to compile because the scalar traits differed. In that consumer, running
-`cargo update -p horae-time --precise 0.10.0` then `cargo update -p aequitas --precise 0.14.0`
-removed the duplicate and `cargo check --locked` passed. Recheck fresh resolution
-after [issue 79](https://github.com/ryancinsight/panacea/issues/79).
+[Alpha.22](https://github.com/ryancinsight/panacea/pull/78) locked Eunomia 0.13.18. A fresh consumer also pulled in 0.14.1
+via Aequitas 0.14.4 and Horae 0.10.2. Asclepius 0.9.0 failed to compile with the split scalar traits.
+Selecting Horae 0.10.0 and Aequitas 0.14.0 in the consumer lockfile worked around that conflict.
 
 ## 0.7.0-alpha.19 · first-order rate constants
 
@@ -44,7 +45,6 @@ The [response audit](docs/response-audit.md) records independent numerical
 checks, allocation and timing for the four policies, and earlier 0.7 results.
 The portable default remains allocation-free. Worker startup dominates
 small windows. Scheduled tasks also need an owned shared clock.
-Next [minor], qualify consecutive threshold runs per scenario.
 
 ## 0.6.2 reference interoperability
 
