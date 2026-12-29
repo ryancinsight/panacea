@@ -75,7 +75,7 @@ the analytical one-compartment solver.
 ## Verification and distribution
 
 The non-publishable `panacea-compartment-verification` consumer binds the
-model to the real pinned Prometheus network. Its two-volume tracer converts
+model to the Prometheus reaction network. Its two-volume tracer converts
 one solute into another and transfers the first solute to the second volume.
 The independent closed form checks trajectory, positivity, volume-weighted
 conservation and the native scalar modes. Horae owns the stepper and its
@@ -95,10 +95,14 @@ binary32 and binary64. The suite also checks the adjacent representable
 clearances around zero and the adjacent Horae forward Euler steps around
 the exactly representable one-second positivity limit for one transfer.
 
-The published core depends on the registry Horae interface. The verification
-consumer owns the exact Prometheus source pin while its crate is unavailable
-on crates.io. Once the provider publishes, its registry integration can be
-qualified independently of Panacea's package graph.
+The [core manifest](../../crates/panacea-core/Cargo.toml) enables
+`horae-time` for `compartment-pk`. Only the
+[verification manifest](../../verification/compartment-pk/Cargo.toml)
+declares `prometheus-kinetics`, as a dev-dependency with `std` enabled.
+The [coupled tracer](../../verification/compartment-pk/tests/compartment_pk.rs)
+uses that network without adding Prometheus to the published core graph.
 
-See the [Horae system contract](https://docs.rs/horae-time/0.4.0/horae/system/trait.ExplicitSystem.html)
-and the [pinned Prometheus network](https://github.com/ryancinsight/prometheus/blob/90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978/src/network.rs).
+The [lockfile](../../Cargo.lock) resolves both packages from crates.io.
+The corresponding sources are the
+[`horae-time` 0.10.0 `ExplicitSystem` contract](https://github.com/ryancinsight/horae/blob/5bd5096d82aa8babf9c8acd74c9d6ac5c73214b5/src/system/explicit.rs#L10)
+and the [`prometheus-kinetics` 0.4.0 `ReactionNetwork`](https://github.com/ryancinsight/prometheus/blob/31553435e7d25f6a31b4da8cefe540e9c855c986/src/network.rs#L221).

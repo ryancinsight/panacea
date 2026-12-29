@@ -29,11 +29,15 @@ remain inline to avoid the extra reference.
 
 ## Provider resolution
 
-Aequitas 0.5.0 and Eunomia 0.12.1 use crates.io for this sprint. Cargo removes a
-Git source when packaging, and the published Aequitas archive differs from the
-previous Git tree. Building and testing directly against the published source
-makes Panacea's checked dependency graph the same graph used for packaging.
-Both quantities and scalar traits remain owned by their providers.
+Panacea 0.3.0 required Aequitas `=0.5.0` and Eunomia `=0.12.1` from
+crates.io. Cargo removes a Git source when packaging, and the published
+Aequitas archive differed from the previous Git tree.
+
+The [workspace manifest](../../Cargo.toml) specifies registry version ranges.
+The [lockfile](../../Cargo.lock) records the
+[resolved packages](../direct-response.md#response-dependencies).
+A downstream application resolves its own graph. Check that the Aequitas
+quantities and Panacea use the same Eunomia traits in that graph too.
 
 ## Verification
 

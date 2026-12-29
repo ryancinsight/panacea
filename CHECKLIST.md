@@ -1,4 +1,15 @@
-# Checklist · 0.7.0-alpha.21
+# Checklist · 0.7.0-alpha.22
+
+Source baseline [0.7.0-alpha.21](https://github.com/ryancinsight/panacea/commit/1fa3aa8dc5cfff7a59b7a21f64cb5e211e3a9823).
+
+- [x] [patch] Check the [Eunomia update](https://github.com/ryancinsight/panacea/pull/78)
+  against the lockfile and verify the [response](docs/direct-response.md#response-dependencies)
+  and [compartment](docs/adr/0008-compartment-balances.md#verification-and-distribution)
+  source links against registry archives.
+- [x] [patch] Compare [fresh and locked registry resolution](gap_audit.md#070-alpha22--registry-resolution)
+  for the published core. Track provider alignment in [issue 79](https://github.com/ryancinsight/panacea/issues/79).
+
+## 0.7.0-alpha.21
 
 Source baseline [0.7.0-alpha.20](https://github.com/ryancinsight/panacea/commit/0d6d4d3f032eb9c0364cdf31ddec9debdf473311).
 

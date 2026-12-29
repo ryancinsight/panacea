@@ -30,7 +30,8 @@ provider-source migration. Reproduce the validation microbenchmarks with
 The optional `compartment-pk` feature adds
 [fixed-volume compartment balances](docs/adr/0008-compartment-balances.md)
 with typed clearance and the Horae stepping interface. The coupled tracer
-test uses Prometheus from its pinned source. Run it with
+test uses [`prometheus-kinetics` from crates.io](docs/adr/0008-compartment-balances.md#verification-and-distribution)
+only in the verification crate. Run it with
 `cargo test --locked -p panacea-compartment-verification`. Measure the
 transport path with
 `cargo bench --locked -p panacea-core --features compartment-pk --bench compartment_pk`.
@@ -95,7 +96,9 @@ The same feature qualifies EC50, slope and maximum-effect evidence in
 CellKillFit. The [direct concentration response](docs/direct-response.md)
 uses DirectCellKill in the separate panacea-response workspace crate.
 The [workspace lockfile](Cargo.lock) resolves Asclepius 0.9.0 from
-crates.io for both crates. See [response dependencies](docs/direct-response.md#response-dependencies).
+crates.io for both crates. See [response dependencies](docs/direct-response.md#response-dependencies)
+for the locked versions and the [registry consumer check](gap_audit.md#070-alpha22--registry-resolution)
+before resolving a new application lockfile.
 Run the independent two-curve and combination replay with
 `cargo test --locked -p panacea-response --test direct`.
 

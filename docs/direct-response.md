@@ -32,7 +32,9 @@ at a series of modeled concentrations.
 
 The [workspace manifest](../Cargo.toml) sets the dependency requirements.
 The [lockfile](../Cargo.lock) resolves Asclepius 0.9.0, Aequitas 0.14.0,
-Eunomia 0.13.13 and Horae 0.10.0 from crates.io. With `pharmacodynamics`
+Eunomia 0.13.18 and `horae-time` 0.10.0 from crates.io. These versions
+describe the workspace. See the [fresh consumer check](../gap_audit.md#070-alpha22--registry-resolution)
+for downstream resolution. With `pharmacodynamics`
 enabled, `panacea-core` and `panacea-response` use the same Asclepius
 package. Check the shared dependency with
 `cargo tree --locked -p panacea-response -i asclepius`.
@@ -45,16 +47,18 @@ parameter, `DirectError::Law` carries its `InvalidValue<T>`. The
 course errors retain the same provider error type.
 
 The [adapter manifest](../crates/panacea-response/Cargo.toml) sets
-`publish = false`. Both the default Moirai stream dependency and the
-optional iterator dependency for `stages` come from crates.io.
+`publish = false`. The lockfile resolves `moirai-stream` 0.12.0 for
+the portable fold and `moirai-iter` 0.12.1 for the optional `stages`
+feature, both from crates.io.
 
 ## Independent software reference
 
-The [synergy 1.0.0 Hill model](https://synergy.readthedocs.io/en/latest/api/single/hill.html)
+The [synergy 1.0.0 Hill model](https://github.com/djwooten/synergy/blob/363025ed2adf2907e28d6315f735e97a51c75021/synergy/single/hill.py)
 provides a separate implementation. Use two assumed parameter sets with
 different slopes, ceilings and midpoints. The Rust replay supplies EC50 in
 mol/L and evaluates the curves in µmol/L. The software reference uses
-µmol/L throughout. For the combination, pass survival curves into Bliss
+µmol/L throughout. For the combination, pass survival curves into
+[Bliss](https://github.com/djwooten/synergy/blob/363025ed2adf2907e28d6315f735e97a51c75021/synergy/combination/bliss.py)
 and complement the resulting survival. These are synthetic predictions.
 
 ```sh
