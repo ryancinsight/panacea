@@ -17,8 +17,10 @@ features. Apply one transition per observation in declaration order, then
 in increasing time order within a scenario. A completed path contributes
 one candidate. Discard its prefix before starting the next path.
 
-The source-only panacea-response crate pins the provider. panacea-core
-retains its registry-only dependencies. Asclepius owns the response law,
+The [response adapter](../../crates/panacea-response/Cargo.toml) uses
+`moirai-stream` from crates.io for both paths. Only the optional
+[ordered stages](0010-ordered-scenario-stages.md) require `moirai-iter`.
+Neither dependency enters `panacea-core`. Asclepius owns the response law,
 Eunomia the scalar operations and Aequitas the units.
 
 ## Consequences

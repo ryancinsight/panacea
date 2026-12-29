@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.21**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.22**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -38,7 +38,13 @@ eighteenth qualifies [fused panel parity](bliss-response.md) for
 [issue 54](https://github.com/ryancinsight/panacea/issues/54).
 Alpha.20 updates the [response dependencies](direct-response.md#response-dependencies)
 to Asclepius 0.9.0. Alpha.21 bounds [consecutive qualifying readouts](threshold-run.md)
-within each scenario, without interpolation.
+within each scenario, without interpolation. Alpha.22 raises the Eunomia
+requirement to 0.13.18.
+
+- [patch] Repeat the [fresh consumer check](../gap_audit.md#070-alpha22--registry-resolution)
+  after [provider alignment](https://github.com/ryancinsight/panacea/issues/79)
+  without adjusting the consumer lockfile.
+
 The [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 
@@ -100,7 +106,7 @@ versions, permissions, and acceptance criteria are recorded.
 | Line | Scope of the `.0` milestone and its exit gate | Planned compatible patch work and individual exits |
 | --- | --- | --- |
 | **0.4.x** | **0.4.0 [minor] · Evidence ingestion.** [Ingest qualified ChEMBL literature binding observations](adr/0007-chembl-evidence-snapshots.md) through a versioned evidence format. Preserve source attribution, registry identity, units, qualifiers, uncertainty, and missing fields. Verify source-to-record-to-persistence round trips on real, cited fixtures. | **0.4.1 [patch] · Import validation.** Use source fixtures to verify rejection and attribution for malformed, duplicate, ambiguous, and incomplete records. **0.4.2 [patch] · Format compatibility.** Verify lossless round trips for supported schema revisions and replay interrupted or repeated imports without duplicating accepted evidence. **0.4.3 [patch] · Normal PK decay precision.** Compare native rate-time residuals with the independent Decimal corpus and qualify the complementary evaluation against the same benchmark inputs. |
-| **0.5.x** | **0.5.0 [minor] · Compartment PK.** [Evaluate typed fixed-volume compartment balances](adr/0008-compartment-balances.md) through Horae and verify stoichiometric coupling against the pinned Prometheus source. Keep the verification dependency outside the core registry graph. Use the analytical tracer before qualifying stiff integration. | **0.5.1 [patch] · Conservation and positivity.** Qualifies closed and open systems against the integer amount ledger, the zero-clearance boundary, and Horae's forward Euler positivity limit. **0.5.2 [patch] · Integration qualification.** Verify RK4 convergence and backward Euler stiff-step error against the [two-volume transport reference](compartment-integration-reference.md), including the negative-predictor boundary. |
+| **0.5.x** | **0.5.0 [minor] · Compartment PK.** [Evaluate typed fixed-volume compartment balances](adr/0008-compartment-balances.md) through Horae and verify stoichiometric coupling with the [Prometheus verification consumer](adr/0008-compartment-balances.md#verification-and-distribution). Keep the verification dependency outside the core registry graph. Use the analytical tracer before qualifying stiff integration. | **0.5.1 [patch] · Conservation and positivity.** Qualifies closed and open systems against the integer amount ledger, the zero-clearance boundary, and Horae's forward Euler positivity limit. **0.5.2 [patch] · Integration qualification.** Verify RK4 convergence and backward Euler stiff-step error against the [two-volume transport reference](compartment-integration-reference.md), including the negative-predictor boundary. |
 | **0.6.x** | **0.6.0 [minor] · PBPK and exposure.** Qualify absorption, elimination, free plasma and brain exposure, barrier competition, and metabolite accounting within the supported model. Use independently documented PK reference cases before expanding coverage. | **0.6.1 [patch] · Exposure and balance.** Qualify exact closed, fully bound and clearance limits with nonzero loss and exposure histories in both native precisions. **0.6.2 [patch] · Reference interoperability.** Replay the [two pinned MoBi reaction paths](mobi-reference.md) with explicit tracer and unit mappings and quantified residuals. |
 | **0.7.x** | **0.7.0 [minor] · Target engagement and pharmacodynamics.** Qualify binding, inhibition, transport, and enzyme kinetics against measured evidence. Establish supported links to response, feedback, interactions, and exposure uncertainty through the applicable providers. | **0.7.1 [patch] · Kinetic boundaries.** Verify analytical limits, dimensional consistency, and distinct handling of binding and response endpoints. **0.7.2 [patch] · Response reproducibility.** Replay supported time courses and uncertainty cases against reference values. Verify that invalid conditions produce explicit diagnostics. |
 | **0.8.x** | **0.8.0 [minor] · Parkinson QSP.** Qualify the planned transporter, enzyme, vesicle, protein-modification, synuclein, mitochondrial, and lysosomal modules individually before coupling. Establish a coupled reference case with explicit boundaries between initiation, progression, symptoms, and irreversible loss. | **0.8.1 [patch] · Component and coupling checks.** Verify dimensional closure, component conservation laws, and the supported solver convergence properties. **0.8.2 [patch] · Calibration replay.** Reproduce stated calibration and held-out results with recorded initialization, seeds, provider revisions, and uncertainty. Preserve the interpretation limits of exploratory models. |

@@ -1,14 +1,23 @@
 # Gap audit · Panacea development
 
+## 0.7.0-alpha.22 · registry resolution
+
+[PR 78](https://github.com/ryancinsight/panacea/pull/78) raised the Eunomia floor to 0.13.18.
+The [workspace](docs/direct-response.md#response-dependencies) resolves a single version.
+A fresh crates.io consumer of `panacea-core = "=0.7.0-alpha.22"` with `chembl`,
+`compartment-pk` and `pharmacodynamics` selected Aequitas 0.14.4 and Horae 0.10.2.
+Those packages used Eunomia 0.14.1 alongside 0.13.18. Asclepius 0.9.0 failed
+to compile because the scalar traits differed. In that consumer, running
+`cargo update -p horae-time --precise 0.10.0` then `cargo update -p aequitas --precise 0.14.0`
+removed the duplicate and `cargo check --locked` passed. Recheck fresh resolution
+after [issue 79](https://github.com/ryancinsight/panacea/issues/79).
+
 ## 0.7.0-alpha.19 · first-order rate constants
 
-[Issue 63](https://github.com/ryancinsight/panacea/issues/63) typed
-pharmacokinetic absorption and elimination as `Frequency`, so a hertz
-value type-checked and `OralExposure::new` accepted `k_a` and `k_e`
-exchanged by position. Aequitas 0.11 supplies `FirstOrderRateConstant`.
-The constructors take that quantity, and oral rates are the named fields
-of `OralRates`. Each solver still receives the same base-SI value. See
-[ADR 0012](docs/adr/0012-first-order-pk-rates.md).
+[Issue 63](https://github.com/ryancinsight/panacea/issues/63) showed that callers could pass hertz
+as a first-order rate and swap absorption and elimination by position.
+[ADR 0012](docs/adr/0012-first-order-pk-rates.md) adopted Aequitas 0.11 `FirstOrderRateConstant`
+and named `OralRates` fields while preserving each solver’s base-SI input.
 
 ## 0.7.0-alpha.18 · Bliss parity
 
@@ -18,21 +27,16 @@ Recheck the Hill and Bliss bounds on each [provider change](docs/direct-response
 
 ## 0.7.0-alpha.16 · input and assay identity
 
-[Issue 55](https://github.com/ryancinsight/panacea/issues/55) now checks
-the input instant and distinguishes turnover at compile time. See the
-[decision](docs/adr/0011-course-and-turnover-identity.md) and
-[verification](docs/response-audit.md). Alpha.17 superseded the
-registry dependency hold.
+[Issue 55](https://github.com/ryancinsight/panacea/issues/55) added input instant checks and
+[typed turnover](docs/adr/0011-course-and-turnover-identity.md). [Alpha.17](docs/response-audit.md#070-alpha17--provider-cohort) lifted the registry hold.
 
 ## 0.7.0-alpha.15 precision and sampling
 
-[The response audit](docs/response-audit.md) records the portable timing
-comparison and the concurrent test runner correction. Single positive
-effects survive panel validation. Multiple positive effects then required
-the fused adapter for reliable relative accuracy near zero. The new
-clock rejects offset collisions before writing. A projected course stores
-only offsets. Keep the clock to retain the origin. Turnover still uses
-Frequency. Next [minor], qualify consecutive threshold runs per scenario.
+[Measurements](docs/response-audit.md) cover timing and the test runner correction.
+Panel validation preserved single positive effects. Multiple positive effects then
+needed the fused adapter near zero. Clock projection rejected collisions before writing
+and stored only offsets. Alpha.16 retained the origin and replaced turnover `Frequency`.
+Alpha.21 qualified [consecutive threshold runs](docs/threshold-run.md).
 
 ## 0.7.0-alpha.14 ordered scenario stages
 
@@ -246,12 +250,10 @@ and derivative bits, including partial buffers on arithmetic failure.
 The committed tests verify first-invalid attribution across block boundaries,
 open and internal transport in multiple species, and the derived footprint.
 
-The registry core graph includes Horae 0.4.0, Aequitas 0.5.0, and Eunomia
-0.12.1. The separate verification consumer uses Prometheus at
-`90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978`. Cargo still reports that
-`prometheus-kinetics` is absent from crates.io. The source-pinned consumer
-qualifies the coupled behavior, and the core package resolves separately
-through published dependencies.
+In 0.5.0, core resolved Horae 0.4.0, Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io.
+Verification used Prometheus `90cf0e72bf3e0bc490f99e46a110fd1b8b4c4978` before publication.
+[PR 68](https://github.com/ryancinsight/panacea/pull/68) moved verification to crates.io.
+See [ADR 0008](docs/adr/0008-compartment-balances.md#verification-and-distribution) for current sources.
 
 ## 0.4.4 ChEMBL import and storage
 
@@ -332,7 +334,7 @@ identifier attribution, native-precision values, and unknown schema rejection.
 | Affinity uncertainty and assay comparability | The qualified ChEMBL adapter retains raw source records and explicit qualifiers. Cross-source comparability, batch replay, and duplicate adjudication remain separate gates. |
 | Numerical qualification beyond the analytical PK reference | The 0.3.2 analytical and independent fixture checks qualify the reference arithmetic. Model calibration against independent observations remains a separate gate. |
 | Atlas promotion | Atlas ADR 0056 requires a named first consumer and interface, an ownership audit, an accepted contract, and an acyclic architecture check. Generic species reaction-network laws are Prometheus's responsibility under ADR 0058. Asclepius owns biological-response laws under ADR 0028. |
-| Registry distribution | The crate archive builds with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Registry publication and the post-publication consumer check remain separate release steps. |
+| Registry distribution | The 0.4.2 archive built with Aequitas 0.5.0 and Eunomia 0.12.1 from crates.io. Publication and consumer verification were separate steps. |
 
 ## 0.4.1 import validation
 
@@ -354,10 +356,8 @@ candidate. Reload medians were 111.48 and 125.00 µs. The sample ranges
 overlapped substantially for import and reload. This run establishes no
 throughput difference for either operation.
 
-Atlas main at `3c967cc7559e3f565404d0986ac2a71e1e14cea2` has no Panacea
-gitlink. Registration under ADR 0056 still requires a reviewed ownership
-boundary, named first consumer and integration surface, and a committed
-cross-package cycle check.
+Atlas `3c967cc7559e3f565404d0986ac2a71e1e14cea2` had no Panacea gitlink.
+[Registration](docs/ROADMAP.md#atlas-integration) followed at Panacea 0.5.2.
 
 ## 0.4.0 ChEMBL qualification
 

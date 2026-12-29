@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Scope
 
-The unreleased 0.7 pharmacodynamics surface exposes the same elapsed
+The 0.7 prerelease pharmacodynamics API exposes the same elapsed
 schedule as the closed-form PK model. The published 0.6.0 API has
 neither the exposure course nor the enzyme fit.
 
@@ -23,10 +23,12 @@ Give catalytic turnover a distinct assay marker on Aequitas quantities.
 A reciprocal-time alias alone unifies with frequency. The marker costs
 no value storage and preserves the provider's concentration product.
 [The kinetic contract](../enzyme-initial-rate.md) defines the enzyme
-basis. Adopting [Aequitas's named type](https://github.com/ryancinsight/aequitas/pull/253)
-requires a compatible registry cohort for the other assay quantities.
-An extra copy of Aequitas for this field alone would prevent typed
-multiplication by the current enzyme concentration.
+basis. Panacea originally used a local marker because adopting
+[the provider type](https://github.com/ryancinsight/aequitas/pull/253)
+would have required a second Aequitas package. Since [alpha.20](https://github.com/ryancinsight/panacea/pull/73),
+[the enzyme fit](../../crates/panacea-core/src/enzyme/fit.rs) uses
+[Aequitas’s `TurnoverRate`](https://github.com/ryancinsight/aequitas/blob/de63eec7f02ae98d1715521ac0fd8695d85d06d3/src/systems/si/quantities.rs#L249)
+and `TurnoverRateSemantics` from the same package as enzyme concentration.
 
 ## Verification
 

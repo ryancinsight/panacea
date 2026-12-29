@@ -2,12 +2,18 @@
 
 Status: Accepted
 
-Panacea uses Aequitas MolarConcentration with canonical mol/m³ storage. Input units are converted through Aequitas, never a duplicated scale table. Measure discriminants retain assay semantics; a Ki is not interchangeable with a Km merely because dimensions coincide. The affinity record is generic over the Eunomia RealField scalar with f64 as its default (ADR 0002). Aequitas resolves from crates.io under the exact requirement `=0.5.0` (ADR 0006).
+Panacea uses Aequitas `MolarConcentration` with canonical mol/m³ storage.
+Aequitas converts input units. Measure discriminants retain assay semantics.
+A Ki and a Km have the same dimensions but distinct meanings. The affinity
+record is generic over the Eunomia `RealField` scalar with f64 as its default
+([ADR 0002](0002-eunomia-scalar-contract.md)). See
+[provider resolution](0006-qualified-affinity-evidence.md#provider-resolution)
+for the registry requirements.
 
-Revision 2026-12-04: The record was concrete f64 and Aequitas was pinned to
-Git commit 4a3dd1d4cf79771c9d8af6c3540d80e47d3ba3b3, with registry
-availability as a separate release gate. ADR 0002 made the record generic
-once Eunomia's scalar bounds were verified (09a944d58829, affinity.rs:30).
-ADR 0006 moved Aequitas to crates.io because Cargo removes a Git source
-when packaging and the published archive differs from the Git tree
-(9175099e1879, Cargo.toml:13). The registry gate is therefore met.
+## Revision of 2026-12-04
+
+Originally the record used f64 and Aequitas came from
+Git commit `4a3dd1d4cf79771c9d8af6c3540d80e47d3ba3b3`. ADR 0002 made
+[the record generic](https://github.com/ryancinsight/panacea/blob/09a944d58829bece11f5cfe455ca912bea3eef01/crates/panacea-core/src/affinity.rs#L25)
+over Eunomia’s scalar bounds. The [0.3.0 manifest](https://github.com/ryancinsight/panacea/blob/9175099e18791008b5109f0aa2d52f0e9d35b92c/Cargo.toml#L13-L14)
+records the switch to crates.io under ADR 0006.
