@@ -1,6 +1,6 @@
 # Incremental roadmap
 
-The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.19**. The
+The [checklist](../CHECKLIST.md) tracks **0.7.0-alpha.21**. The
 [PBPK comparison](pbpk-qualification.md) qualifies the supported research
 models with independent trajectories. The **0.6.1** patch verifies
 [exposure and mass-balance limits](metabolite-accounting-reference.md#exposure-and-balance-limits).
@@ -36,8 +36,9 @@ The sixteenth increment verifies [input and turnover identity](adr/0011-course-a
 The seventeenth increment unifies the registry provider graph. The
 eighteenth qualifies [fused panel parity](bliss-response.md) for
 [issue 54](https://github.com/ryancinsight/panacea/issues/54).
-Next [minor], bound the longest run of scheduled readouts meeting a
-declared threshold within each scenario, without interpolation.
+Alpha.20 updates the [response dependencies](direct-response.md#response-dependencies)
+to Asclepius 0.9.0. Alpha.21 bounds [consecutive qualifying readouts](threshold-run.md)
+within each scenario, without interpolation.
 The [gap audit](../gap_audit.md) records verification and provider readiness.
 The [changelog](../CHANGELOG.md) records completed code changes.
 

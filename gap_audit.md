@@ -12,12 +12,9 @@ of `OralRates`. Each solver still receives the same base-SI value. See
 
 ## 0.7.0-alpha.18 · Bliss parity
 
-[Issue 54](https://github.com/ryancinsight/panacea/issues/54) reproduced
-on the parent of [PR 66](https://github.com/ryancinsight/panacea/pull/66).
-Alpha.17 resolved the provider split. Alpha.18 shares the observed-panel
-fold with constant scratch space and [verifies small effects](docs/response-audit.md)
-against exact references. Parity requires the same represented inputs in
-the same order. Next [minor], bound consecutive qualifying readouts per scenario.
+[PR 66](https://github.com/ryancinsight/panacea/pull/66) unified the provider. [PR 67](https://github.com/ryancinsight/panacea/pull/67) resolved [issue 54](https://github.com/ryancinsight/panacea/issues/54)
+with a [verified constant-space fold](docs/response-audit.md) for the same ordered inputs.
+Recheck the Hill and Bliss bounds on each [provider change](docs/direct-response.md#response-dependencies).
 
 ## 0.7.0-alpha.16 · input and assay identity
 

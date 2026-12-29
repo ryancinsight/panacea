@@ -28,18 +28,25 @@ uncertainty, clinical efficacy and synergy remain outside this model.
 The [response course](response-course.md) evaluates the same fixed fit
 at a series of modeled concentrations.
 
-Core and the adapter share one registry graph: Asclepius 0.6, Aequitas
-0.11, Eunomia 0.13.1 and Horae 0.6. The adapter instantiates the one
-Asclepius `Hill<T, D>` law over molar concentration and passes the fit's
-own Aequitas concentration and a validated `HillSlope` to it, so no unit
-bridge or rescaling sits between them. Provider failures use the
-Asclepius error family: `DirectError::Law` carries the rejected
-`InvalidValue<T>`, and `predict` returns `ResponseError<T>`, so an
-invalid concentration reports its `HillObservation` value and violated
-domain, and a lost positive effect reports `UnresolvedPositive` for a
-probability. Interval and course failures carry the same type. The adapter remains a
-non-publishable workspace member because its Moirai stages are pinned
-to Git.
+## Response dependencies
+
+The [workspace manifest](../Cargo.toml) sets the dependency requirements.
+The [lockfile](../Cargo.lock) resolves Asclepius 0.9.0, Aequitas 0.14.0,
+Eunomia 0.13.13 and Horae 0.10.0 from crates.io. With `pharmacodynamics`
+enabled, `panacea-core` and `panacea-response` use the same Asclepius
+package. Check the shared dependency with
+`cargo tree --locked -p panacea-response -i asclepius`.
+
+The adapter passes the fit's Aequitas molar concentration and validated
+`HillSlope` directly to `Hill<T, D>`. If Asclepius rejects a fit
+parameter, `DirectError::Law` carries its `InvalidValue<T>`. The
+`predict` method returns `ResponseError<T>` for an invalid
+`HillObservation` or an `UnresolvedPositive` probability. Interval and
+course errors retain the same provider error type.
+
+The [adapter manifest](../crates/panacea-response/Cargo.toml) sets
+`publish = false`. Both the default Moirai stream dependency and the
+optional iterator dependency for `stages` come from crates.io.
 
 ## Independent software reference
 

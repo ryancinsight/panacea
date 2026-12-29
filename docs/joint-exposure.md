@@ -45,7 +45,7 @@ Excluded endpoints never enter the provider.
 Use the same IEEE and elementary-function assumptions as for the direct
 interval. Write ε for machine epsilon and η for the least subnormal.
 Given two represented probabilities, let h be the larger and l the
-smaller. The [Asclepius 0.6.0 provider](https://github.com/ryancinsight/asclepius/blob/186e64d04ae5b2881fc67bf30d50a6575345691a/crates/asclepius/src/response/composition/independent.rs)
+smaller. The [Asclepius 0.9.0 `IndependentInsults` implementation](https://github.com/ryancinsight/asclepius/blob/ada5871af2b490e787394c73a8b5a559caadf11f/crates/asclepius/src/response/composition/independent.rs)
 computes p by fusing the rounded complement of h times l with h.
 Its first step from zero is exact, so composing pairs reproduces its
 ordered N-agent fold. The complement contributes at most ε l / 2.

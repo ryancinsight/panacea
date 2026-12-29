@@ -2,8 +2,9 @@
 
 Given a qualified zero-baseline Hill fit and an explicit finite concentration
 interval [a,b], DirectCellKill::predict_interval maps both endpoints through
-the pinned Asclepius law. The fit, source, agent, exposure evidence and any
-reported confidence level remain available by reference. The adapter returns
+the [Asclepius Hill law](direct-response.md#response-dependencies).
+The fit, source, agent, exposure evidence and any reported confidence
+level remain available by reference. The adapter returns
 the two native predictions and a separate outward enclosure in dimensionless
 kill fractions. The result is a conditional prediction. The only varying
 quantity is concentration. Parameter uncertainty, temporal dependence,
@@ -34,8 +35,8 @@ This retains both native estimates even when rounding reverses their
 order. Zero is exact. At the midpoint compare twice the prediction with
 m to select the adjacent subnormal when halving m rounds a tie.
 
-The following forward error budget is conditional on the [pinned
-Asclepius implementation](https://github.com/ryancinsight/asclepius/blob/4418c1318b1f1d0c826c0404a140b9e02defe408/crates/asclepius/src/response/pharmacology/hill.rs),
+The following forward error budget is conditional on the
+[Asclepius 0.9.0 Hill implementation](https://github.com/ryancinsight/asclepius/blob/ada5871af2b490e787394c73a8b5a559caadf11f/crates/asclepius/src/response/pharmacology/hill.rs),
 IEEE binary32 or binary64 round-to-nearest with gradual underflow and
 at most two ulps per native log, log1p and exp. Recheck those assumptions
 on a provider or arithmetic change. It covers represented inputs after

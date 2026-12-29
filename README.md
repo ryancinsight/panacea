@@ -94,7 +94,8 @@ The panel retains reported exposures, assay context and evidence status.
 The same feature qualifies EC50, slope and maximum-effect evidence in
 CellKillFit. The [direct concentration response](docs/direct-response.md)
 uses DirectCellKill in the separate panacea-response workspace crate.
-Core and the adapter share the registry Asclepius 0.6 provider.
+The [workspace lockfile](Cargo.lock) resolves Asclepius 0.9.0 from
+crates.io for both crates. See [response dependencies](docs/direct-response.md#response-dependencies).
 Run the independent two-curve and combination replay with
 `cargo test --locked -p panacea-response --test direct`.
 

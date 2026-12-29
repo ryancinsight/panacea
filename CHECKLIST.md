@@ -6,6 +6,12 @@ Source baseline [0.7.0-alpha.20](https://github.com/ryancinsight/panacea/commit/
   at or above a declared response threshold within each scenario.
   See [threshold-run reference](docs/threshold-run.md).
 
+## 0.7.0-alpha.20
+
+- [x] [patch] Document the [response dependencies](docs/direct-response.md#response-dependencies)
+  introduced by [PR 73](https://github.com/ryancinsight/panacea/pull/73)
+  and verify the Hill and Bliss source links against the registry archive.
+
 ## 0.7.0-alpha.19
 
 Source baseline [0.7.0-alpha.18](https://github.com/ryancinsight/panacea/commit/e51ce936ab22106812524e95b531f7873cb183f9).
