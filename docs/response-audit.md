@@ -1,5 +1,10 @@
 # Response qualification · 0.7 series
 
+[PR 73](https://github.com/ryancinsight/panacea/pull/73) upgraded
+Asclepius to 0.9.0 in alpha.20. See the [current response dependencies](direct-response.md#response-dependencies)
+for the locked versions. Version numbers in the results below refer
+to the original test environments.
+
 ## 0.7.0-alpha.18 · observed and modeled Bliss parity
 
 [Issue 54](https://github.com/ryancinsight/panacea/issues/54) spans
@@ -42,7 +47,7 @@ from rounding the entire expression once.
 
 ## 0.7.0-alpha.17 · provider cohort
 
-Core and the response adapter now resolve one Asclepius 0.6 on
+In alpha.17, core and the response adapter shared Asclepius 0.6 on
 Aequitas 0.11, Eunomia 0.13 and Horae 0.6. With two least positive
 subnormal effects and one zero, the registry panel method returned
 `UnresolvedPositiveResponse` on Asclepius 0.5. It now returns twice

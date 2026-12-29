@@ -29,13 +29,12 @@ $$
 
 ## Ordered composition
 
-For [issue 54](https://github.com/ryancinsight/panacea/issues/54),
-[PR 66](https://github.com/ryancinsight/panacea/pull/66) brought the
-fused Asclepius 0.6 provider to both crates through crates.io. A local
-copy of the arithmetic would create a second rounding contract.
-Documenting the previous split alone would leave a positive response
-unresolved for some inputs. The shared provider keeps the Aequitas
-quantity and Eunomia scalar types intact.
+[PR 66](https://github.com/ryancinsight/panacea/pull/66) unified the
+registry provider for both crates. [PR 67](https://github.com/ryancinsight/panacea/pull/67)
+resolved [issue 54](https://github.com/ryancinsight/panacea/issues/54)
+by sharing the panel fold. Both observed and modeled effects use the
+same [Asclepius provider](direct-response.md#response-dependencies)
+for each fused pair.
 
 `panacea_response::expected_kill(&panel)` calls `panel.expected_kill()`
 and translates its errors. Validate all records before composition, even
